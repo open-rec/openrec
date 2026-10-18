@@ -26,7 +26,7 @@ class FixtureSampleTests(unittest.TestCase):
                 "model/recall/item/content_i2i.csv": "scene,left_item\nscene_0,missing\nscene_0,valid\n",
                 "model/recall/item/item_seq_emb.csv": "scene,item\nscene_0,valid\n",
                 "model/recall/item/user_cf_u2i.csv": "scene,user\nscene_0,user_0\nscene_0,fixture_user\n",
-                "example/data/test/event.csv": (
+                "openrec/data/test/event.csv": (
                     "scene,type,user_id,item_id\n"
                     "scene_0,click,fixture_user,missing\n"
                     "scene_0,click,fixture_user,valid\n"
@@ -84,7 +84,17 @@ class RunnerTests(unittest.TestCase):
         cases = run.plan(args)
         self.assertEqual([name for name, _ in cases], ["preflight", "startup", "smoke", *run.CLUSTER, *run.FUNCTIONAL])
         self.assertEqual(cases[1][1][-1], "--local")
+        self.assertEqual(cases[1][1][1], "/workspace with spaces/openrec/cluster/start.sh")
+        self.assertEqual(cases[3][1][1], "/workspace with spaces/openrec/cluster/verify_entity_delete.sh")
         self.assertIn("workspace with spaces", cases[3][1][-1])
+
+    def test_startup_reuses_images_unless_build_explicitly_requested(self):
+        for mode in ("standalone", "cluster"):
+            args = argparse.Namespace(workspace=Path("/workspace"), mode=mode,
+                                      start=True, local=False, case=None, suite="smoke")
+            self.assertIn("--reuse-images", run.plan(args)[0][1])
+            args.build_images = True
+            self.assertNotIn("--reuse-images", run.plan(args)[0][1])
 
     def test_subprocess_failures_timeouts_and_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -122,6 +132,8 @@ class RunnerTests(unittest.TestCase):
         names = [name for name, _ in run.plan(args)]
         self.assertEqual(names, ["preflight", "stop-standalone", "stop-cluster", "startup", "smoke", "ui"])
         self.assertIn("--keep-platform", run.plan(args)[2][1])
+        self.assertEqual(run.plan(args)[1][1][1], "/workspace/openrec/standalone/stop.sh")
+        self.assertEqual(run.plan(args)[2][1][1], "/workspace/openrec/cluster/stop.sh")
 
     def test_test_results_preserve_fixture_errors_and_skip_reasons(self):
         with tempfile.TemporaryDirectory() as tmp:

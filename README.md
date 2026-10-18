@@ -17,7 +17,7 @@ python3 -m venv .venv
 
 The framework does not install packages or system dependencies automatically. Before UI tests, preflight launches headless Chromium; missing dependencies fail preflight and block subsequent startup and data writes. Set the browser cache with `PLAYWRIGHT_BROWSERS_PATH` or `--browser-path /path/to/cache`.
 
-See the adjacent `example/` and `bigdata-platform/` repositories for deployment dependencies. Docker / Compose, Java 21, Maven, initialization data, and the services for the selected mode are required. `../example/release/openrec.json` defines source references and compatible versions; reports also record actual Git HEADs and uncommitted changes.
+See the adjacent `openrec/` and `bigdata-platform/` repositories for deployment dependencies. Docker / Compose, Java 21, Maven, initialization data, and the services for the selected mode are required. `../openrec/release/openrec.json` defines source references and compatible versions; reports also record actual Git HEADs and uncommitted changes.
 
 ## Common commands
 
@@ -47,7 +47,7 @@ python3 run.py cluster
 python3 run.py cluster --restart --local --suite full --dry-run
 ```
 
-`--start` only starts applications and requires existing example applications to be stopped. `--restart` calls the stop scripts for both modes before starting the selected mode. Cluster shutdown uses `--keep-platform`; volumes are retained and `down -v` is never invoked. Startup imports fixtures, builds images, and triggers initialization jobs. Do not run this against a production environment.
+`--start` only starts applications and requires existing example applications to be stopped. `--restart` calls the stop scripts for both modes before starting the selected mode. Cluster shutdown uses `--keep-platform`; volumes are retained and `down -v` is never invoked. Startup imports fixtures, compiles current code, reuses local images by default, and triggers initialization jobs. Do not run this against a production environment.
 
 | Suite | Contents |
 | --- | --- |
@@ -107,6 +107,21 @@ python3 -m unittest discover -s tests -v
 
 By default, `pytest` discovers only `tests/`, avoiding accidental service connections. GitHub Actions checks framework unit tests, CLI plans, and test collection in both modes. Full integration tests require a dedicated execution host with the entire workspace and platform resources; ordinary PR runners do not start the big data cluster.
 
-See [VALIDATION_20261017.md](VALIDATION_20261017.md) for the latest acceptance: standalone 42 passed / 23 mode-specific skips; cluster 65 passed / 0 skips, plus all five end-to-end checks. Cluster reused local images with current source mounts and compiled artifacts; its image rebuild was canceled. Airflow publication task IDs now use `publish-<tableName>`.
+See [VALIDATION_20261018.md](VALIDATION_20261018.md) for the latest acceptance: standalone 42 passed / 23 mode-specific skips; cluster 65 passed / 0 skips, plus all five end-to-end checks. Both modes used existing local images with current source, compiled artifacts, frontend assets, and the refreshed Spark algorithm ZIP. [The previous acceptance](VALIDATION_20261017.md) is retained for history.
 
 See [VALIDATION_FIXES.md](VALIDATION_FIXES.md#documentation-and-console-directory-regression-2026-10-15) for the earlier regression: standalone had 41 passes and 22 mode-specific skips; cluster had 63 passes and no skips, with all five end-to-end scripts passing. These results apply to the sources recorded in those reports; the latest runs reused existing images and jars with updated console source files mounted read-only. [VALIDATION_FRAMEWORK.md](VALIDATION_FRAMEWORK.md) preserves the initial framework runs, including failures, and [VALIDATION.md](VALIDATION.md) preserves the original acceptance record. Functional test startup can explicitly use `RECOMMEND_DEADLINE_MS=10000 OPENREC_GRAPH_NODE_TIMEOUT_MS=1000`. This is not acceptance of the default latency/performance SLA; the framework does not silently change service budgets.
+
+### Reusing local images
+
+`--start` and `--restart` reuse installed local images by default. The launchers compile current
+Java code and console frontend assets, mount current Python code, and refresh the Spark algorithm
+ZIP. Images are neither built nor pulled; missing images fail explicitly. Existing image dependencies
+must match the current code. Use `--build-images` when dependencies or Dockerfiles change.
+`--local` selects download mirrors; it does not mean image reuse.
+
+```bash
+python run.py cluster --restart --suite full
+python run.py standalone --restart --suite full
+# Explicit image build when needed:
+python run.py cluster --restart --build-images --local --suite full
+```

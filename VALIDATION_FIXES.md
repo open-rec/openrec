@@ -60,7 +60,7 @@ Both modes were rebuilt as requested, with `--local` used for cluster startup. T
 Cluster restart exposed a state dependency after repeated acceptance runs: the ten most recent clicks for `user_0` were all `daily_accept_*` test items from earlier runs. Reinitialized fixture recall indexes did not contain these items, leaving the item-CF, content, and item-sequence embedding channels without candidates.
 
 - [First cluster restart report](reports/20261015T082522Z-cluster-2e24c2a1/index.html): Airflow startup acceptance failed, and subsequent cases were correctly skipped.
-- `example_cluster/airflow/dags/openrec_cluster_bootstrap.py` was corrected to pass explicit fixture trigger items in warmup and smoke requests instead of depending on mutable recent-click history. Assertions for all six required channels and actual ranking were retained.
+- `cluster/airflow/dags/openrec_cluster_bootstrap.py` was corrected to pass explicit fixture trigger items in warmup and smoke requests instead of depending on mutable recent-click history. Assertions for all six required channels and actual ranking were retained.
 - [Next restart report](reports/20261015T084545Z-cluster-d762e191/index.html): `start.sh --local` passed, after which auto-test smoke exposed the same history dependency. `checks.py` was updated to select a trigger item present in the item-CF, content, and embedding fixture CSVs and pass it explicitly in recommendation requests. Existing history and assertion strength were preserved.
 - All 4 example recall acceptance tests passed, including local model fixture consistency checks. All 21 auto-test framework tests passed.
 

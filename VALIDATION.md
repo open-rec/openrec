@@ -42,12 +42,12 @@ The following key steps were run from `auto-test/`, in chronological order:
 
 ```bash
 # Stop existing cluster applications, retain platform/data, then run full startup acceptance
-bash ../example/example_cluster/stop.sh --keep-platform
+bash ../openrec/cluster/stop.sh --keep-platform
 RECOMMEND_DEADLINE_MS=10000 OPENREC_GRAPH_NODE_TIMEOUT_MS=1000 \
   python3 run.py cluster --start --local --suite full
 
 # After fixing and rebuilding the algorithm runner, restore scoring through the existing warmup workflow
-python3 ../example/scripts/wait-recommendation-ready.py --user-id user_0
+python3 ../openrec/scripts/runtime/wait-recommendation-ready.py --user-id user_0
 RECOMMEND_DEADLINE_MS=10000 OPENREC_GRAPH_NODE_TIMEOUT_MS=1000 \
   python3 run.py cluster --suite full
 

@@ -66,7 +66,7 @@ def fixture_sample(workspace, mode):
                  if row["scene"] == "scene_0"}
     users = {row["user"] for row in rows(workspace / "model/recall/item/user_cf_u2i.csv")
              if row["scene"] == "scene_0"}
-    for row in rows(workspace / "example/data/test/event.csv"):
+    for row in rows(workspace / "openrec/data/test/event.csv"):
         if (row["scene"] == "scene_0" and row["type"] == "click"
                 and row["item_id"] in left and row["user_id"] in users):
             user = "user_0" if mode == "cluster" else row["user_id"]

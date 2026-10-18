@@ -32,7 +32,7 @@ The following lists implemented test entry points, not a claim that every case h
 | Model feature center, runtime, versions, training list, parameter validation | C | api model_catalog, ui model_tabs |
 | LR / FM / LightGBM UI training, job success, artifact summaries, gate checks, no automatic deployment after training | C | models-ui (4 users x 4 items in a dedicated scene) |
 | UI deployment of all three model types, recommendation ranking scores, rollback, feature configuration copying, original model restoration | C | models-ui |
-| Delete propagation: Redis / HBase / Hive | C | entity-delete -> example_cluster/verify_entity_delete.sh |
+| Delete propagation: Redis / HBase / Hive | C | entity-delete -> cluster/verify_entity_delete.sh |
 | Online/offline feature parity | C | feature-parity -> verify_feature_parity_e2e.sh |
 | Statistics and business summaries | C | analytics -> verify_data_analytics.sh |
 | Daily recall jobs, publishing, activation | C | daily-recall -> verify_daily_recall.sh |

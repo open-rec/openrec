@@ -31,7 +31,7 @@ FUNCTIONAL = {"api": ["integration/test_api.py"],
               "models-ui": ["integration/test_models_ui.py"]}
 
 def plan(args):
-    example = args.workspace / "example"
+    distribution = args.workspace / "openrec"
     cases = []
     selected = args.case or (
         ([*CLUSTER] if args.mode == "cluster" else []) + list(FUNCTIONAL)
@@ -42,11 +42,13 @@ def plan(args):
         cases.append(("preflight", [sys.executable, "-m", "openrec_test.preflight", *functional]))
     if getattr(args, "restart", False):
         cases.extend([
-            ("stop-standalone", ["bash", str(example / "example_standalone/stop.sh")]),
-            ("stop-cluster", ["bash", str(example / "example_cluster/stop.sh"), "--keep-platform"]),
+            ("stop-standalone", ["bash", str(distribution / "standalone/stop.sh")]),
+            ("stop-cluster", ["bash", str(distribution / "cluster/stop.sh"), "--keep-platform"]),
         ])
     if args.start:
-        command = ["bash", str(example / f"example_{args.mode}/start.sh")]
+        command = ["bash", str(distribution / f"{args.mode}/start.sh")]
+        if not getattr(args, "build_images", False):
+            command.append("--reuse-images")
         if args.local:
             command.append("--local")
         cases.append(("startup", command))
@@ -57,7 +59,7 @@ def plan(args):
             cases.append((name, [sys.executable, "-m", "pytest", *FUNCTIONAL[name],
                 "--mode", args.mode, "-v", "--tb=short"]))
         else:
-            cases.append((name, ["bash", str(example / "example_cluster" / CLUSTER[name])]))
+            cases.append((name, ["bash", str(distribution / "cluster" / CLUSTER[name])]))
     return cases
 
 
@@ -95,9 +97,9 @@ def execute(command, cwd, logfile, timeout):
 
 
 def metadata(workspace):
-    manifest = json.loads((workspace / "example/release/openrec.json").read_text())
+    manifest = json.loads((workspace / "openrec/release/openrec.json").read_text())
     revisions = {}
-    for name in ["example", "auto-test", *manifest["components"]]:
+    for name in ["openrec", "auto-test", *manifest["components"]]:
         path = workspace / name
         def git(*arguments):
             result = subprocess.run(["git", "-C", str(path), *arguments],
@@ -170,6 +172,7 @@ def main():
     parser.add_argument("--case", action="append", choices=[*FUNCTIONAL, *CLUSTER])
     parser.add_argument("--start", action="store_true", help="run example startup including bootstrap acceptance")
     parser.add_argument("--restart", action="store_true", help="stop both example applications, keep platform volumes, then start selected mode")
+    parser.add_argument("--build-images", action="store_true", help="rebuild images during startup; default reuses local images with current source")
     parser.add_argument("--local", action="store_true", help="cluster startup mirror defaults")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--timeout", type=int, default=7200, help="per-case seconds")
@@ -188,6 +191,8 @@ def main():
         parser.error("distribution verification cases require cluster")
     if args.local and (not args.start or args.mode != "cluster"):
         parser.error("--local requires cluster --start")
+    if args.build_images and not args.start:
+        parser.error("--build-images requires --start or --restart")
     cases = plan(args)
     for name, command in cases:
         print(f"{name}: {shlex.join(command)}", flush=True)
