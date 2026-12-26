@@ -21,6 +21,10 @@ are local. See [validation and outstanding checks](release/VALIDATION.md) before
 - Model rollback selects the previous distinct successful activation. The console confirms
   the target scene and version. Pending loads are reconciled with the runtime after an
   interrupted response or local write.
+- The Web Demo's hot and new tabs fetch active Elasticsearch recall data through a
+  token-protected rec-server endpoint. Set the same `SERVING_GRAPH_TOKEN` on both services.
+- Daily sequence checks verify every scene in the published batch. Unchanged scenes can
+  retain their prior versions.
 - Daily probes use dataset samples or a supplied run configuration. Alias checks run even
   when the online probe is skipped. Bootstrap and daily checks no longer delete exposures.
 
@@ -41,6 +45,11 @@ are local. See [validation and outstanding checks](release/VALIDATION.md) before
 5. Refresh the model view to resolve any pending load. If the runtime never received it,
    restore connectivity and retry that same deployment. Verify runtime and history before
    allowing further switches. Existing user and item models have independent histories.
+
+## Monitoring limitation
+
+The console proxies HTTP dashboard queries. Grafana Live WebSocket upgrades through
+`/grafana/api/live/ws` returned HTTP 400 in both deployment modes during local acceptance.
 
 ## Rollback
 
