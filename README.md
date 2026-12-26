@@ -58,6 +58,12 @@ python3 run.py cluster --restart --local --suite full --dry-run
 
 `--case` overrides the suite's group selection; duplicates are removed while preserving the specified order. See [COVERAGE.md](COVERAGE.md) for test cases and coverage limits. `full` runs all currently registered tests; it does not exhaust every possible product state combination.
 
+For the cluster full suite, populate the disposable Hive history for both `scene_0`
+and `scene_1` before the daily job. The demo navigation cases need hot and new candidates
+in both scenes after the job switches serving tables. Bootstrap alone populates the serving
+stores, while the daily acceptance fixture adds data only for `scene_0`. The v0.2.1 run
+used 48 recent items and 145 clicks per scene through the Push API before the suite.
+
 ## Failures, cleanup, and timeouts
 
 - Execution is fail-fast between groups by default. `--continue-on-failure` allows subsequent functional groups after assertion failures. Failures in preflight, shutdown, startup, smoke, or distribution scripts still block subsequent groups, as do pytest fixture errors. Restoration failures are reported separately as CleanupError and immediately stop the current pytest group and subsequent groups to prevent further environment changes.

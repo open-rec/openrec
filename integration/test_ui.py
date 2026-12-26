@@ -42,7 +42,8 @@ def test_demo_navigation(user, clients, page, tab):
     value = response(page, "/api/tab/" + tab,
                      lambda: page.locator(f'#tabs [data-tab="{tab}"]').click())
     assert value["count"] > 0, value
-    value = response(page, "/api/tab/" + tab, lambda: page.locator("#scene").select_option("scene_1"))
+    value = response(page, "/api/tab/" + tab + "?scene=scene_1",
+                     lambda: page.locator("#scene").select_option("scene_1"))
     assert value["scene"] == "scene_1" and value["count"] > 0, value
     response(page, "/api/tab/", lambda: page.locator("#reload").click())
     expect(page.locator("#grid .card").first).to_be_visible()

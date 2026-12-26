@@ -35,6 +35,16 @@ def test_user_update_and_console_query(user, push, clients, poll):
     assert clients["console"].request("/api/entities/users/" + user)["name"] == "updated"
 
 
+def test_invalid_push_cannot_delete_or_change_existing_user(user, clients):
+    server = clients["server"]
+    row = {"id": user, "name": "unexpected"}
+    for body in [{"cmd": cmd, "data": [row]} for cmd in (None, 2, "2")] + [
+            {"cmd": "DELETE", "data": [row, None]}, {"data": [row, None]}]:
+        server.request("/api/push/user", {"requestId": user, "body": body}, expected=400)
+    stored = business(server.request("/api/query/user/" + user))
+    assert stored and stored["name"] == "auto-test", stored
+
+
 def test_item_lifecycle(unique_id, push, clients, poll):
     path = "/api/query/item/" + unique_id
     row = {"id": unique_id, "title": "test item", "scene": "scene_0", "status": 1,
@@ -79,13 +89,17 @@ def test_event_push_and_query(user, clients, push, poll):
         "user_id": user, "scene": "scene_0", "event_type": "click"}), lambda data: item in str(data))
 
 
-def test_user_text_recommendation(clients, user):
+def test_user_text_recommendation(clients, user, mode):
     data = business(clients["server"].request("/api/recommend/user", {
         "requestId": user, "body": {"userId": user, "scene": "scene_0", "size": 8,
                                     "debug": True, "params": {"ab": "default", "query": "CN"}}}))
     results = data["results"]
     assert 0 < len(results) <= 8, data
     assert len({result["id"] for result in results}) == len(results), data
+    if mode == "cluster":
+        scores = [row["score"] for row in results]
+        assert all(row.get("rankScore") is not None for row in results), results
+        assert scores == sorted(scores, reverse=True), results
     assert any(node.get("channel") == "user_search" and node.get("status") == "SUCCESS"
                and node.get("candidateCount", 0) > 0 for node in data["recallDiagnostics"]), data
 

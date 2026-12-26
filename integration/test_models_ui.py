@@ -108,9 +108,17 @@ def test_model_training_deployment_rollback_copy(training_scene, clients, page, 
             data = business(clients["server"].request("/api/recommend/item", {"requestId": training_scene,
                 "body": {"userId": training_scene + "_u0", "scene": "scene_0", "size": 5, "params": {"ab": "default"}}}))
             assert data["results"] and all(item.get("rankScore") is not None for item in data["results"]), data
+        previous = versions[-2]
+        rollback_label = f"回滚到 {previous['scene']}/{previous['version']}"
+        confirmations = []
+        page.once("dialog", lambda dialog: confirmations.append(dialog.message))
         rolled = response(page, "/api/models/releases/rollback",
-            lambda: page.get_by_role("button", name="回滚保留版本", exact=True).click(), "POST")
-        assert rolled["active_version"] == versions[-2]["version"], rolled
+            lambda: page.get_by_role("button", name=rollback_label, exact=True).click(), "POST")
+        assert confirmations == [f"确认{rollback_label}？"]
+        assert rolled["active_version"] == previous["version"], rolled
+        assert rolled["active"]["scene"] == previous["scene"] and not rolled.get("pending"), rolled
+        runtime = clients["rank"].request("/model/current/item")["data"]
+        assert runtime["path"] == rolled["active"]["runtime"]["path"]
         row = page.locator(".model-version-list article").filter(has_text=training_scene + "/" + versions[0]["version"])
         row.locator("summary").click()
         row.get_by_role("button", name="复制特征配置并重新训练", exact=True).click()
