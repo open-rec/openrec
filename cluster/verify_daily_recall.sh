@@ -90,7 +90,9 @@ for attempt in {1..120}; do
 done
 
 note "Triggering ${RUN_ID} for cumulative data through ${BUSINESS_DATE}"
-CONF="{\"business_date\":\"${BUSINESS_DATE}\",\"revision\":\"${REVISION}\"}"
+# This isolated acceptance run supplies a sample matching the rows seeded above.
+CONF="$(printf '{"business_date":"%s","revision":"%s","probe":{"userId":"user_0","scene":"scene_0","query":"category_0"}}' \
+  "${BUSINESS_DATE}" "${REVISION}")"
 if docker exec airflow-api-server airflow dags list -o plain 2>/dev/null \
     | awk '$1 == "openrec_daily_recall" && $4 == "True" {found=1} END {exit !found}'; then
   DAG_WAS_PAUSED=true
