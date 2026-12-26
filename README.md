@@ -15,7 +15,7 @@ provides a reproducible sample dataset and Web Demo, and owns cross-repository e
 [Architecture](docs/architecture.md) · [Versioning](docs/versioning.md) ·
 [Releasing](docs/releasing.md) · [Organization overview](https://github.com/open-rec)
 
-> OpenRec v0.2.1 is a local release candidate with immutable component commits.
+> OpenRec v0.2.1 is a release candidate with immutable component commits.
 > The supplied cluster Compose is an integration/reference
 > topology and requires security and HA work before production use.
 

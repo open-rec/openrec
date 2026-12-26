@@ -1,7 +1,8 @@
 # OpenRec v0.2.1
 
 Source release candidate prepared on 2026-12-26. The [component commits](release/COMPONENTS.md)
-are local. See [validation and outstanding checks](release/VALIDATION.md) before publication.
+are on GitHub under `release/0.2.1`. See [validation and outstanding checks](release/VALIDATION.md)
+before publication.
 
 ## Changes since v0.2.0
 

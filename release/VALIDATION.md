@@ -1,8 +1,11 @@
 # OpenRec v0.2.1 candidate validation
 
-Local checks on 2026-12-26 used the [component commits](COMPONENTS.md), isolated build
-directories, JDK 21 and offline Maven 3.9.9. The CPU rank-engine suite used the pinned
-NumPy 2.3.5, pandas 2.3.3 and scikit-learn 1.7.2 versions. Spark ran locally for unit tests and on the Docker cluster for acceptance.
+Local checks on 2026-12-26 used isolated build directories, JDK 21 and offline Maven 3.9.9.
+The [component commits](COMPONENTS.md) include a subsequent SDK workflow-only fix.
+The SDK's Python 3.9 job uses Ubuntu 24.04 to retain minimum-version coverage.
+[SDK CI](https://github.com/open-rec/sdk/actions/runs/51934612514) passed on this revision.
+The CPU rank-engine suite used the pinned NumPy 2.3.5, pandas 2.3.3 and scikit-learn 1.7.2
+versions. Spark ran locally for unit tests and on the Docker cluster for acceptance.
 
 | Scope | Command | Passed | Skipped |
 |---|---|---:|---:|
@@ -81,7 +84,7 @@ targets. Live streaming through this proxy remains unavailable.
 
 ## Outstanding before publication
 
-Run hosted CI against the published component commits and confirm clean image builds.
+Confirm hosted CI results for the exact release commits and check clean image builds.
 Check optional GPU and live embedding deployments where enabled. Complete the
 [publication checklist](../docs/releasing.md), including remote checkout, dependency and
 image review, before creating tags. No tag or remote release was created here.

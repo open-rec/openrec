@@ -52,7 +52,7 @@
     },
     "sdk": {
       "repository": "https://github.com/open-rec/sdk.git",
-      "ref": "aa67fc06d43d9febb83faccce2b06cc9c224682f",
+      "ref": "5d1c8b33417326deb3f2fcca897db71d8982307e",
       "required_for": [
         "standalone",
         "cluster"
