@@ -14,21 +14,21 @@
     },
     "data-processor": {
       "repository": "https://github.com/open-rec/data-processor.git",
-      "ref": "3a05e36f921dde66d83d84b1f6f87328cb61197c",
+      "ref": "6d54e60f36bc9450385949b39e466ba4b771cb33",
       "required_for": [
         "cluster"
       ]
     },
     "rank-engine": {
       "repository": "https://github.com/open-rec/rank-engine.git",
-      "ref": "f9d07ac64943d4380e73041a19151b14015cc11f",
+      "ref": "4ab78b3417d9f3468b6f1bc0304ef81c7b902084",
       "required_for": [
         "cluster"
       ]
     },
     "rec-algorithm": {
       "repository": "https://github.com/open-rec/rec-algorithm.git",
-      "ref": "136455e622b2e15cd502efaa851188f5bd8ac399",
+      "ref": "1c224ec7efc47cbe53ce1a3a12d3ce0c33cc1bde",
       "required_for": [
         "standalone",
         "cluster"
@@ -44,7 +44,7 @@
     },
     "rec-server": {
       "repository": "https://github.com/open-rec/rec-server.git",
-      "ref": "a8889a6670212302c1b6120c43b5093901607724",
+      "ref": "e267ba1f4e7912298944d8cfd0aae869a93fca98",
       "required_for": [
         "standalone",
         "cluster"
@@ -52,7 +52,7 @@
     },
     "sdk": {
       "repository": "https://github.com/open-rec/sdk.git",
-      "ref": "0b5580d09e8c953f8a62abf21729da1dda461714",
+      "ref": "aa67fc06d43d9febb83faccce2b06cc9c224682f",
       "required_for": [
         "standalone",
         "cluster"

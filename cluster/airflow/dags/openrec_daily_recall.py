@@ -81,18 +81,21 @@ def openrec_daily_recall():
         )
         if response.get("status") != "success":
             raise RuntimeError("%s publish failed: %s" % (algorithm, response))
-        return {"algorithm": algorithm, "date": business_date, "revision": revision}
+        return {"algorithm": algorithm, "date": business_date, "revision": revision,
+                "sequence_aliases": response.get("sequence_aliases", [])}
 
     # Newly activated indexes and rank batches may need a cold-start request.
     # Keep checking all channels; retry transient latency just like bootstrap.
     @task(retries=6, retry_delay=timedelta(seconds=10))
-    def verify_aliases_and_online_recall(business_date, revision, algorithms, **context):
+    def verify_aliases_and_online_recall(business_date, revision, algorithms, sequence_release=None, **context):
         version = business_date.replace("-", "")
         for algorithm in algorithms:
             if algorithm == "item_seq_emb":
                 aliases = _request(REC_CONSOLE + "/api/recall/sequence-aliases")
-                if not aliases or any(indexes != [f"{alias}-{version}-{revision}"]
-                                      for alias, indexes in aliases.items()):
+                # A daily batch may cover only some of the bootstrapped scenes.
+                expected_aliases = (sequence_release or {}).get("sequence_aliases")
+                if not expected_aliases or any(aliases.get(alias) != [f"{alias}-{version}-{revision}"]
+                                               for alias in expected_aliases):
                     raise RuntimeError("sequence alias version mismatch: %s" % aliases)
                 continue
             serving_table = SERVING_TABLES[algorithm]
@@ -146,8 +149,9 @@ def openrec_daily_recall():
         CONFIG["default_revision"], CONFIG["default_revision"])
     published = [publish.override(task_id=publish_task_id(algorithm))(
         algorithm, business_date, revision) for algorithm in CONFIG["algorithms"]]
+    sequence_release = dict(zip(CONFIG["algorithms"], published)).get("item_seq_emb")
     verified = verify_aliases_and_online_recall(
-        business_date, revision, CONFIG["algorithms"])
+        business_date, revision, CONFIG["algorithms"], sequence_release)
     for upstream, downstream in zip(published, published[1:]):
         upstream >> downstream
     published[-1] >> verified

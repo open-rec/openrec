@@ -173,7 +173,9 @@ This publishes the shared fixture directly to the Kafka `event` topic with deter
 envelopes and one ordering key per user, then compares Redis user and item snapshots with the
 Python golden output. Direct Kafka publication deliberately preserves `occurredAt`, including the
 fixture's out-of-order DELETE/INSERT pair; going through the Push API would replace it with request
-arrival time and would not exercise mutation ordering.
+arrival time and would not exercise mutation ordering. The live check allows two minutes
+of delivery lag inside the 1-day and 30-day windows. It sends a future click to verify that
+Redis excludes it from the current snapshot. Fixed-clock tests cover the exact window boundaries.
 
 The same DAG directory defines `openrec_daily_recall` for `02:00 UTC`,
 `openrec_daily_user_recall` for `02:30 UTC`, and the manual `openrec_recall_rollback` DAG. New DAGs
@@ -184,7 +186,9 @@ internally named `user_als_u2u` ALS job, which publishes the `user-als-u2u` serv
 as `user_als_u2u`, plus `text_search` with `target_type=user` publishing `user-search`.
 Item `text_search` publishes `item-search`. Both read cumulative partitioned Hive data through `rec-algorithm-runner`, publish
 versioned Elasticsearch indexes and check their serving aliases. The sequence embedding publisher
-activates all its scenes together. The DAG verifies each alias via `GET /api/recall/sequence-aliases`.
+activates all its scenes together. The DAG checks every alias returned in the job's
+`sequence_aliases` against `GET /api/recall/sequence-aliases`. An empty list fails the check.
+Other scenes keep their previous sequence indexes.
 Other publishers use the console activation API.
 
 Startup writes the dataset's sample identity and queries to `probes.json` in the DAG config

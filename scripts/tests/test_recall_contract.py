@@ -134,7 +134,7 @@ class RecallContractTest(unittest.TestCase):
             probe = dict(scene="books", userId="reader", query="fiction")
             calls = []
             alias = 'books-item-seq-emb-index'
-            aliases = {alias: [alias + '-20261226-r001']}
+            aliases = {alias: [alias + '-20261226-r001'], 'other-item-seq-emb-index': ['bootstrap']}
 
             def request(url, **kwargs):
                 if url.endswith('sequence-aliases'):
@@ -152,6 +152,10 @@ class RecallContractTest(unittest.TestCase):
             verify = values['verify_aliases_and_online_recall']
             args = ('2026-12-26', 'r001', values['DEFAULT_CONFIG']['algorithms'])
             run = SimpleNamespace(conf={'probe': None})
+            if 'item_seq_emb' in args[-1]:
+                with self.assertRaisesRegex(RuntimeError, 'sequence alias'):
+                    verify(*args, dag_run=run)
+                args += ({'sequence_aliases': [alias]},)
             self.assertEqual(verify(*args, dag_run=run)['online'], 'skipped')
             self.assertEqual(calls, [])
             run.conf['probe'] = probe
@@ -159,7 +163,7 @@ class RecallContractTest(unittest.TestCase):
             self.assertEqual(calls[0]['userId'], 'reader')
             self.assertEqual(calls[0]['scene'], 'books')
             self.assertEqual(calls[0]['params']['query'], 'fiction')
-            if 'item_seq_emb' in args[-1]:
+            if 'item_seq_emb' in args[2]:
                 aliases[alias] = ['stale']
                 with self.assertRaisesRegex(RuntimeError, 'sequence alias'):
                     verify(*args, dag_run=run)
