@@ -45,26 +45,26 @@ The Python executable was `/tmp/openrec-regression-venv/bin/python`. Cluster was
 
 ## Results after fixes
 
-- [Standalone report](reports/20261015T065910Z-standalone-b226484e/index.html): 41 integration tests passed, 22 cluster-only tests skipped; startup and smoke passed.
-- [Full cluster report](reports/20261015T073737Z-cluster-850951b5/index.html): smoke, entity deletion, feature parity, analytics, daily recall, and model lifecycle scripts all passed, as did 26 API, 12 demo API, and 24 regular UI tests. Training in the final model UI case failed because the validation set contained only one label class; the product correctly rejected the AUC evaluation.
+- Standalone report (`reports/20261015T065910Z-standalone-b226484e/index.html`): 41 integration tests passed, 22 cluster-only tests skipped; startup and smoke passed.
+- Full cluster report (`reports/20261015T073737Z-cluster-850951b5/index.html`): smoke, entity deletion, feature parity, analytics, daily recall, and model lifecycle scripts all passed, as did 26 API, 12 demo API, and 24 regular UI tests. Training in the final model UI case failed because the validation set contained only one label class; the product correctly rejected the AUC evaluation.
 - The model UI fixture previously assigned the same second-level timestamp to all 16 events. After a time-based split, validation set membership depended on random sample IDs and could contain only one label class. Timestamps were made increasing so the final four events retain both classes, without changing product gates or test assertions.
-- [Focused report after the model UI fix](reports/20261015T080449Z-cluster-e6b3bfe0/index.html): preflight, smoke, and model UI passed. A real browser completed LR/FM/LightGBM training, individual deployment and online scoring, rollback, feature configuration copying, and restoration of the original active model. This focused run took about 166 seconds.
+- Focused report after the model UI fix (`reports/20261015T080449Z-cluster-e6b3bfe0/index.html`): preflight, smoke, and model UI passed. A real browser completed LR/FM/LightGBM training, individual deployment and online scoring, rollback, feature configuration copying, and restoration of the original active model. This focused run took about 166 seconds.
 - At this stage, all **63 registered cluster integration cases passed across separate runs**, not within a single full report. The framework's 20 unit tests also passed with `python -m unittest discover -s tests -v`.
 
-Cluster was left running. Coverage is limited to the currently registered cases; see [COVERAGE.md](COVERAGE.md) for remaining gaps.
+Cluster was left running. Coverage is limited to the currently registered cases; see [COVERAGE.md](../COVERAGE.md) for remaining gaps.
 
 ## Another full regression (2026-10-15)
 
-Both modes were rebuilt as requested, with `--local` used for cluster startup. The first standalone run passed in full: [report](reports/20261015T082036Z-standalone-b331a09b/index.html).
+Both modes were rebuilt as requested, with `--local` used for cluster startup. The first standalone run passed in full: report (`reports/20261015T082036Z-standalone-b331a09b/index.html`).
 
 Cluster restart exposed a state dependency after repeated acceptance runs: the ten most recent clicks for `user_0` were all `daily_accept_*` test items from earlier runs. Reinitialized fixture recall indexes did not contain these items, leaving the item-CF, content, and item-sequence embedding channels without candidates.
 
-- [First cluster restart report](reports/20261015T082522Z-cluster-2e24c2a1/index.html): Airflow startup acceptance failed, and subsequent cases were correctly skipped.
+- First cluster restart report (`reports/20261015T082522Z-cluster-2e24c2a1/index.html`): Airflow startup acceptance failed, and subsequent cases were correctly skipped.
 - `cluster/airflow/dags/openrec_cluster_bootstrap.py` was corrected to pass explicit fixture trigger items in warmup and smoke requests instead of depending on mutable recent-click history. Assertions for all six required channels and actual ranking were retained.
-- [Next restart report](reports/20261015T084545Z-cluster-d762e191/index.html): `start.sh --local` passed, after which auto-test smoke exposed the same history dependency. `checks.py` was updated to select a trigger item present in the item-CF, content, and embedding fixture CSVs and pass it explicitly in recommendation requests. Existing history and assertion strength were preserved.
+- Next restart report (`reports/20261015T084545Z-cluster-d762e191/index.html`): `start.sh --local` passed, after which auto-test smoke exposed the same history dependency. `checks.py` was updated to select a trigger item present in the item-CF, content, and embedding fixture CSVs and pass it explicitly in recommendation requests. Existing history and assertion strength were preserved.
 - All 4 example recall acceptance tests passed, including local model fixture consistency checks. All 21 auto-test framework tests passed.
 
-The corrected [full cluster report](reports/20261015T090156Z-cluster-fb20600a/index.html) recorded **all checks passing within one full execution**:
+The corrected full cluster report (`reports/20261015T090156Z-cluster-fb20600a/index.html`) recorded **all checks passing within one full execution**:
 
 | Check group | Result |
 | --- | --- |
@@ -79,7 +79,7 @@ The corrected [full cluster report](reports/20261015T090156Z-cluster-fb20600a/in
 
 Cluster had **63 integration tests passed, 0 failed, and 0 skipped**, plus all 5 end-to-end scripts above. These results came from a single full execution rather than a combination of focused runs.
 
-After the shared smoke fix, standalone was rebuilt from source and the full suite rerun: [final standalone report](reports/20261015T092111Z-standalone-9c40f614/index.html). Startup, warmup, and smoke all passed. API: 12 passed / 14 skipped; demo API: 12 passed; browser UI: 17 passed / 7 skipped; model UI: 1 skipped. Total: **41 passed, 22 skipped as inapplicable to the mode, 0 failed**.
+After the shared smoke fix, standalone was rebuilt from source and the full suite rerun: final standalone report (`reports/20261015T092111Z-standalone-9c40f614/index.html`). Startup, warmup, and smoke all passed. API: 12 passed / 14 skipped; demo API: 12 passed; browser UI: 17 passed / 7 skipped; model UI: 1 skipped. Total: **41 passed, 22 skipped as inapplicable to the mode, 0 failed**.
 
 Conclusion for this round: both modes passed their full regressions with the corrected sources. Standalone ran last and was left running; cluster applications were stopped normally during the mode switch, with the shared platform and volumes retained.
 
@@ -92,8 +92,8 @@ As requested, after the example and auto-test changes above were complete, both 
 | standalone | `run.py standalone --restart --suite full --continue-on-failure --browser-path /tmp/openrec-regression-browsers` | Startup and smoke passed; 41 passed, 22 skipped as inapplicable to the mode, 0 failed |
 | cluster | `run.py cluster --restart --local --suite full --continue-on-failure --browser-path /tmp/openrec-regression-browsers` | Startup through all full-suite cases passed in the same run; 63 passed, 0 skipped, 0 failed; all 5 end-to-end scripts passed |
 
-- [Final complete standalone report](reports/20261015T092942Z-standalone-de3a1147/index.html)
-- [Final complete cluster report](reports/20261015T093542Z-cluster-5da43dc4/index.html)
+- Final complete standalone report (`reports/20261015T092942Z-standalone-de3a1147/index.html`)
+- Final complete cluster report (`reports/20261015T093542Z-cluster-5da43dc4/index.html`)
 
 This round found no new issues and introduced no product or test code changes. Git HEADs and SHA-256 hashes of all modified workspace files in rec-server, rank-engine, rec-algorithm, rec-console, example, and auto-test were checked before and after execution and matched exactly. Fingerprints are stored in `source-fingerprints.json` in both report directories. Only this record section was appended after validation.
 
@@ -140,8 +140,8 @@ acceptance runs. No additional service deadline overrides were introduced.
 Cluster also passed all five distribution scripts: entity deletion, feature parity, analytics,
 daily recall, and rank-model lifecycle. Preflight and smoke passed in both modes.
 
-- [Cluster full report](reports/20261015T115808Z-cluster-154f24f1/index.html)
-- [Standalone full report](reports/20261015T121424Z-standalone-33a74191/index.html)
+- Cluster full report (`reports/20261015T115808Z-cluster-154f24f1/index.html`)
+- Standalone full report (`reports/20261015T121424Z-standalone-33a74191/index.html`)
 
 Reviewed source fingerprints remained unchanged through both runs and are recorded in each
 report directory's `source-fingerprints.json`. Only this validation record and its README link

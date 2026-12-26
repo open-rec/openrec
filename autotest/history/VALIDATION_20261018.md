@@ -15,8 +15,8 @@ Standalone 和 cluster 均通过完整功能回归。最终两轮都使用已有
 两种模式的启动、数据导入、推荐预热和冒烟也均通过。Cluster 包括 Kafka → Spark → Redis/Hive、
 Airflow 召回发布与别名切换、离线训练、在线评分、模型回滚和重启恢复。
 
-- [Standalone 完整报告](reports/20261018T092446Z-standalone-15a6aefd/index.html)
-- [Cluster 完整报告](reports/20261018T094444Z-cluster-5c810306/index.html)
+- Standalone 完整报告 (`reports/20261018T092446Z-standalone-15a6aefd/index.html`)
+- Cluster 完整报告 (`reports/20261018T094444Z-cluster-5c810306/index.html`)
 
 报告位于验收主机本地、按仓库规则不提交的 `reports/` 目录；报告包含各组日志、JUnit、
 工作区版本信息及功能验收超时配置。从远端克隆仓库后不能直接访问这些本地报告。

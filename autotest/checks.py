@@ -10,6 +10,8 @@ import urllib.error
 import urllib.request
 import uuid
 
+from openrec_test.endpoints import origin
+
 CHANNELS = {"item_cf_i2i", "content_i2i", "user_cf_u2i", "item_seq_emb", "item_search", "hot"}
 
 
@@ -22,9 +24,9 @@ def docker(*args):
     return subprocess.check_output(["docker", *args], text=True, timeout=30).strip()
 
 
-def request(port, path, body=None):
+def request(service, path, body=None):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}",
+    req = urllib.request.Request(origin(service) + path,
                                  data=None if body is None else json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     try:
@@ -85,24 +87,24 @@ def main():
         env = json.loads(docker("inspect", "--format", "{{json .Config.Env}}", container))
         values = dict(value.split("=", 1) for value in env)
         require(values.get(key) == args.mode, f"{container}: expected {args.mode} deployment")
-    request(13579, "/health")
-    require(request(13579, "/ready").get("ready") is True, "recommendation is not ready")
-    request(8095, "/health")
+    request("server", "/health")
+    require(request("server", "/ready").get("ready") is True, "recommendation is not ready")
+    require(request("console", "/health").get("mode") == args.mode, "console mode mismatch")
     if args.mode == "cluster":
-        rank = request(8123, "/health")
+        rank = request("rank", "/health")
         require(rank.get("status") == "success" and (rank.get("data") or {}).get("ready") is True,
                 "rank-engine is not ready")
     user, trigger_item = fixture_sample(args.workspace, args.mode)
     key = f"event:{{{user}}}:scene_0:expose"
-    backup = key + ":auto-test-backup:" + uuid.uuid4().hex
+    backup = key + ":autotest-backup:" + uuid.uuid4().hex
     existed = docker("exec", "redis", "redis-cli", "EXISTS", key) == "1"
     if existed:
         docker("exec", "redis", "redis-cli", "RENAME", key, backup)
     try:
-        response = request(13579, "/api/recommend", {
-            "requestId": f"auto-test-{uuid.uuid4().hex}",
+        response = request("server", "/api/recommend", {
+            "requestId": f"autotest-{uuid.uuid4().hex}",
             "body": {"scene": "scene_0", "size": 12, "userId": user, "itemIds": [trigger_item],
-                     "deviceId": "auto-test", "type": "click", "debug": True,
+                     "deviceId": "autotest", "type": "click", "debug": True,
                      "params": {"ab": "default", "query": "item"}}})
         validate_recommendation(response, args.mode)
     finally:
@@ -111,8 +113,8 @@ def main():
             docker("exec", "redis", "redis-cli", "RENAME", backup, key)
     user_id = f"auto_test_{uuid.uuid4().hex}"
     def push(operation):
-        result = request(13579, "/api/push/user", {"requestId": user_id + operation,
-            "body": {"cmd": operation, "data": [{"id": user_id, "name": "auto-test"}]}})
+        result = request("server", "/api/push/user", {"requestId": user_id + operation,
+            "body": {"cmd": operation, "data": [{"id": user_id, "name": "autotest"}]}})
         require(result.get("status") is True, f"push {operation} failed")
     def wait_exists(expected):
         deadline = time.monotonic() + 90

@@ -1,13 +1,13 @@
 """Explicit live-test fixtures; these tests are never part of the default unit run."""
 import hashlib
 import json
-import os
 from pathlib import Path
 import uuid
 
 import pytest
 
 from openrec_test.client import Client, business, eventually
+from openrec_test.endpoints import PORTS, origin
 from openrec_test.lifecycle import CleanupError
 
 
@@ -41,17 +41,15 @@ def artifacts(request):
 
 @pytest.fixture
 def clients(artifacts):
-    return {name: Client(os.environ.get(f"OPENREC_TEST_{name.upper()}_URL", default),
+    return {name: Client(origin(name),
                         timeout=180 if name == "console" else 30,
                         journal=artifacts / f"{name}-http.jsonl")
-            for name, default in {"server": "http://127.0.0.1:13579",
-                "web": "http://127.0.0.1:12345", "console": "http://127.0.0.1:8095",
-                "rank": "http://127.0.0.1:8123"}.items()}
+            for name in PORTS}
 
 
 @pytest.fixture(autouse=True, scope="session")
 def correct_mode(mode):
-    console = Client(os.environ.get("OPENREC_TEST_CONSOLE_URL", "http://127.0.0.1:8095"))
+    console = Client(origin("console"))
     assert console.request("/api/config")["mode"] == mode, "wrong deployment mode; refusing mutations"
 
 
@@ -79,7 +77,7 @@ def push(clients):
 def user(unique_id, push, clients, poll):
     # Register teardown before the first write: acceptance could time out after committing.
     try:
-        push("user", "INSERT", [{"id": unique_id, "name": "auto-test", "age": 30, "tags": ["test"]}])
+        push("user", "INSERT", [{"id": unique_id, "name": "autotest", "age": 30, "tags": ["test"]}])
         poll(lambda: business(clients["server"].request("/api/query/user/" + unique_id)),
              lambda data: data and data.get("id") == unique_id)
         yield unique_id

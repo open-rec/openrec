@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Integrate the standalone and cluster regression suites under `autotest/`. Run
+  `./autotest/run.sh <mode>` from the distribution without a separate test checkout.
+
 ## 0.2.1 — 2026-12-26
 
 - Reject unsafe push commands and restore user top-K ordering and ranking fallback.

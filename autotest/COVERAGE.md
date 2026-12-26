@@ -35,6 +35,7 @@ The following lists implemented test entry points, not a claim that every case h
 | Delete propagation: Redis / HBase / Hive | C | entity-delete -> cluster/verify_entity_delete.sh |
 | Online/offline feature parity | C | feature-parity -> verify_feature_parity_e2e.sh |
 | Statistics and business summaries | C | analytics -> verify_data_analytics.sh |
+| Demo item and event history for both scenes before daily publication | C | demo-history (full suite) |
 | Daily recall jobs, publishing, activation | C | daily-recall -> verify_daily_recall.sh |
 | Ranking training, publishing, rollback | C | rank-model -> verify_rank_model.sh |
 

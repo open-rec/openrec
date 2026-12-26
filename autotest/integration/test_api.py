@@ -42,7 +42,7 @@ def test_invalid_push_cannot_delete_or_change_existing_user(user, clients):
             {"cmd": "DELETE", "data": [row, None]}, {"data": [row, None]}]:
         server.request("/api/push/user", {"requestId": user, "body": body}, expected=400)
     stored = business(server.request("/api/query/user/" + user))
-    assert stored and stored["name"] == "auto-test", stored
+    assert stored and stored["name"] == "autotest", stored
 
 
 def test_item_lifecycle(unique_id, push, clients, poll):
@@ -84,7 +84,7 @@ def test_event_push_and_query(user, clients, push, poll):
     assert items
     item = items[0]["id"]
     push("event", "INSERT", [{"userId": user, "itemId": item, "scene": "scene_0", "type": "click",
-         "value": "1", "time": str(int(time.time())), "traceId": user, "deviceId": "auto-test"}])
+         "value": "1", "time": str(int(time.time())), "traceId": user, "deviceId": "autotest"}])
     poll(lambda: clients["console"].request("/api/entities/events", params={
         "user_id": user, "scene": "scene_0", "event_type": "click"}), lambda data: item in str(data))
 

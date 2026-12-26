@@ -6,18 +6,39 @@ import importlib.util
 import os
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import xml.etree.ElementTree as ET
 
 import checks
-import run
+from openrec_test import demo_history
+from openrec_test import runner as run
+from openrec_test.endpoints import origin
 
 
 class FixtureSampleTests(unittest.TestCase):
+    def test_demo_history_supplies_both_scenes_before_daily_recall(self):
+        server = Mock()
+        server.request.return_value = {"status": True, "code": 200}
+        with contextlib.redirect_stdout(io.StringIO()):
+            demo_history.populate(server, "fixture", 1000)
+        calls = server.request.call_args_list
+        self.assertEqual(len(calls), 4)
+        for i, scene in enumerate(("scene_0", "scene_1")):
+            item_call, event_call = calls[i * 2:i * 2 + 2]
+            self.assertEqual(item_call.args[0], "/api/push/item")
+            self.assertEqual(event_call.args[0], "/api/push/event")
+            items = item_call.args[1]["body"]["data"]
+            events = event_call.args[1]["body"]["data"]
+            self.assertEqual({row["scene"] for row in items + events}, {scene})
+            self.assertEqual({r["id"] for r in items}, {r["itemId"] for r in events})
+            self.assertEqual(len({r["traceId"] for r in events}), 145)
+            self.assertTrue(all(int(row["time"]) < 1000 for row in events))
+
     def test_sample_requires_all_trigger_channels_in_both_modes(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -78,11 +99,53 @@ class RecommendationTests(unittest.TestCase):
 
 
 class RunnerTests(unittest.TestCase):
+    def test_shell_entry_uses_distribution_paths_outside_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [str(run.ROOT / "run.sh"), "cluster", "--suite", "full", "--dry-run"],
+                cwd=tmp, check=True, capture_output=True, text=True,
+            )
+        commands = dict(line.split(": ", 1) for line in result.stdout.splitlines())
+        smoke = shlex.split(commands["smoke"])
+        self.assertEqual(smoke[1], str(run.ROOT / "checks.py"))
+        self.assertEqual(smoke[-1], str(run.ROOT.parents[1]))
+        self.assertEqual(shlex.split(commands["daily-recall"])[1],
+                         str(run.ROOT.parents[1] / "openrec/cluster/verify_daily_recall.sh"))
+
+    def test_release_archive_metadata_needs_no_git_or_sibling_runner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            release = workspace / "openrec/release"
+            release.mkdir(parents=True)
+            manifest = {"components": {"rec-server": {}}}
+            (release / "openrec.json").write_text(json.dumps(manifest))
+            with patch("subprocess.run", side_effect=AssertionError("git in an archive")):
+                data = run.metadata(workspace)
+            self.assertEqual(set(data["repositories"]), {"openrec", "rec-server"})
+            self.assertIsNone(data["repositories"]["openrec"]["head"])
+
+    def test_smoke_and_live_clients_share_service_origins(self):
+        with patch.dict(os.environ, {"OPENREC_TEST_SERVER_URL": "http://127.0.0.1:43579/"}):
+            self.assertEqual(origin("server"), "http://127.0.0.1:43579")
+            self.assertIs(checks.origin, origin)
+
+    def test_only_cluster_full_adds_demo_history(self):
+        for mode, suite, case in [
+            ("cluster", "smoke", None), ("standalone", "full", None),
+            ("cluster", "full", ["daily-recall"]),
+        ]:
+            args = argparse.Namespace(workspace=Path("/workspace"), mode=mode,
+                                      start=False, case=case, suite=suite)
+            self.assertNotIn("demo-history", dict(run.plan(args)))
+
     def test_cluster_plan_keeps_state_changes_after_smoke(self):
         args = argparse.Namespace(workspace=Path("/workspace with spaces"), mode="cluster",
                                   start=True, local=True, case=None, suite="full")
         cases = run.plan(args)
-        self.assertEqual([name for name, _ in cases], ["preflight", "startup", "smoke", *run.CLUSTER, *run.FUNCTIONAL])
+        self.assertEqual([name for name, _ in cases], [
+            "preflight", "startup", "smoke", "entity-delete", "feature-parity", "analytics",
+            "demo-history", "daily-recall", "rank-model", *run.FUNCTIONAL,
+        ])
         self.assertEqual(cases[1][1][-1], "--local")
         self.assertEqual(cases[1][1][1], "/workspace with spaces/openrec/cluster/start.sh")
         self.assertEqual(cases[3][1][1], "/workspace with spaces/openrec/cluster/verify_entity_delete.sh")

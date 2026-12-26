@@ -12,6 +12,7 @@ independently developed OpenRec components into versioned standalone and cluster
 provides a reproducible sample dataset and Web Demo, and owns cross-repository end-to-end CI.
 
 [Quick start](#quick-start) · [Deployment modes](#deployment-modes) ·
+[Autotest](#autotest) ·
 [Architecture](docs/architecture.md) · [Versioning](docs/versioning.md) ·
 [Releasing](docs/releasing.md) · [Organization overview](https://github.com/open-rec)
 
@@ -156,6 +157,22 @@ Standalone startup does not need this flag.
 Sample recall imports reserve the `r000` prefix; scheduled daily publications start at `r001`.
 This keeps same-day fixture indexes separate from immutable offline releases.
 
+## Autotest
+
+Run the smoke suite against a running, isolated sample deployment. Pick the command that
+matches the active mode. Python 3.10+ and the local Docker CLI are required.
+
+```shell
+./autotest/run.sh standalone
+./autotest/run.sh cluster
+```
+
+Smoke checks service readiness, recall, ranking and user creation and deletion.
+The [autotest guide](autotest) explains how to run API, Web Demo and Chromium tests
+and inspect the HTML, JSON and JUnit reports. Cluster `--suite full` also exercises the
+five lifecycle checks in `cluster/`, including daily publication and model rollback.
+Use disposable data for full regression.
+
 ## Distribution contents
 
 | Path | Purpose |
@@ -163,6 +180,7 @@ This keeps same-day fixture indexes separate from immutable offline releases.
 | [`release/openrec.json`](release/openrec.json) | Distribution version, component repositories, refs, and compatibility metadata |
 | [`standalone`](standalone) | Minimum complete deployment and smoke acceptance |
 | [`cluster`](cluster) | Distributed deployment and lifecycle acceptance suites |
+| [`autotest`](autotest) | Functional regression suites for APIs, Web Demo, console and cluster workflows |
 | [`data`](data) | Small committed dataset for deterministic CI and evaluation |
 | [`init`](init) | Redis and Elasticsearch data/recall loader |
 | [`web`](web) | Interactive recommendation and feedback demo |
@@ -194,10 +212,8 @@ check on every pull request because it starts Kafka, HDFS, Hive, HBase, Spark, F
 Redis, Elasticsearch, monitoring, and all OpenRec applications together. Resource assumptions and
 failure diagnostics are documented in [CI](docs/ci.md).
 
-The cluster workflow does not run every `verify_*.sh` lifecycle check. For the registered full
-regression, use the sibling [auto-test](https://github.com/open-rec/auto-test) runner: its cluster
-`full` suite adds deletion, analytics, daily recall and model lifecycle checks plus API and browser
-coverage. Its standalone suite verifies the capabilities supported in that mode.
+Quality CI tests the [autotest runner](autotest) and collects both modes without starting services.
+The cluster workflow covers startup acceptance. Run the full regression on a dedicated test host.
 
 ## Versioning and releases
 
@@ -238,5 +254,5 @@ when compatible application and infrastructure images already exist locally. Thi
 current Java services and frontend assets, mounts Python sources, and refreshes the Spark algorithm
 ZIP. It never builds or pulls images; missing images cause startup to fail. Node.js/npm are needed
 for the local frontend build. Dependency or Dockerfile changes require an explicit image rebuild.
-The sibling `auto-test` runner uses this mode by default for `--start` and `--restart`;
-its `--build-images` flag opts into the regular image-building startup path.
+The [autotest runner](autotest) uses this mode by default for `--start` and `--restart`.
+Pass `--build-images` to build images during startup.

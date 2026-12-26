@@ -17,6 +17,11 @@ maintainer-initiated manual dispatches because the job starts a large privileged
 - `standalone-e2e.yml` is the required minimum distribution acceptance.
 - `cluster-e2e.yml` proves distributed lifecycle behavior and is required before a stable release.
 
+The `autotest` job in Quality runs the [regression framework](../autotest) unit tests,
+prints both full execution plans and collects API and browser cases for both modes.
+Collection needs the Python Playwright package but does not install a browser or run live tests.
+Run full functional regressions separately on a dedicated test deployment.
+
 Every E2E workflow runs cleanup under `always()` and uploads diagnostic logs on failure.
 The runner should also use an ephemeral VM or perform an independent post-job cleanup so an aborted
 workflow cannot contaminate the next run.

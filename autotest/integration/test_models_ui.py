@@ -16,11 +16,11 @@ pytestmark = pytest.mark.cluster
 @pytest.fixture
 def training_scene(unique_id, push, clients, poll):
     now = int(time.time())
-    users = [{"id": f"{unique_id}_u{i}", "name": "auto-test", "age": 20 + i,
+    users = [{"id": f"{unique_id}_u{i}", "name": "autotest", "age": 20 + i,
               "gender": "male" if i % 2 else "female", "registerTime": str(now - 1000),
-              "tags": ["auto-test"], "extFields": {}} for i in range(4)]
-    items = [{"id": f"{unique_id}_i{i}", "title": "auto-test", "scene": unique_id,
-              "weight": i + 1, "category": "auto-test", "tags": "auto-test", "status": 1,
+              "tags": ["autotest"], "extFields": {}} for i in range(4)]
+    items = [{"id": f"{unique_id}_i{i}", "title": "autotest", "scene": unique_id,
+              "weight": i + 1, "category": "autotest", "tags": "autotest", "status": 1,
               "pubTime": str(now - 100), "modifyTime": str(now), "extFields": {}} for i in range(4)]
     try:
         push("user", "INSERT", users)

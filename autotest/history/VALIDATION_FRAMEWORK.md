@@ -14,7 +14,7 @@ See the [product fix validation record](VALIDATION_FIXES.md) for subsequent fixe
 
 ## First full cluster run
 
-Report: [cluster HTML summary](reports/20261015T051300Z-cluster-1d85c3ff/index.html).
+Report: cluster HTML summary (`reports/20261015T051300Z-cluster-1d85c3ff/index.html`).
 
 | Check | Result |
 | --- | --- |
@@ -42,11 +42,11 @@ rec-server logs recorded `rank=TIMED_OUT` at 2026-10-15 06:01:40 UTC with a 1000
 2. Cluster fixture item feedback: click / collect / buy / stay / expose / dislike on fixture items in the hot list (such as `item_6689` in this run) returned `ok: false`. Batch exposure also failed, and direct event push returned HTTP 500. UI recommendations could select newly written, valid items, so an individual UI success could not replace API validation against fixture data.
 3. The rank node occasionally exceeded the functional test budget of 1000 ms; see the separate smoke-blocked record.
 
-See [COVERAGE.md](COVERAGE.md) for additional unimplemented coverage. `full` runs all currently registered suites; it is not a claim that every product feature has passed.
+See [COVERAGE.md](../COVERAGE.md) for additional unimplemented coverage. `full` runs all currently registered suites; it is not a claim that every product feature has passed.
 
 ## Focused cluster UI debugging after test corrections
 
-Report: [focused cluster UI JUnit](reports/cluster-ui-debug/junit.xml), with 25 cases: 22 passed and 3 failed. This was a direct pytest invocation, not a successful full runner execution:
+Report: focused cluster UI JUnit (`reports/cluster-ui-debug/junit.xml`), with 25 cases: 22 passed and 3 failed. This was a direct pytest invocation, not a successful full runner execution:
 
 ```bash
 PLAYWRIGHT_BROWSERS_PATH=/tmp/openrec-regression-browsers /tmp/openrec-regression-venv/bin/python -m pytest \
@@ -68,7 +68,7 @@ Command:
   --continue-on-failure --browser-path /tmp/openrec-regression-browsers
 ```
 
-Reports: [HTML summary](reports/20261015T062735Z-standalone-109384d4/index.html), [JSON](reports/20261015T062735Z-standalone-109384d4/results.json). Startup took about 161 seconds; startup and smoke passed. Service deadline environment variables were not explicitly overridden for this run.
+Reports: HTML summary (`reports/20261015T062735Z-standalone-109384d4/index.html`), JSON (`reports/20261015T062735Z-standalone-109384d4/results.json`). Startup took about 161 seconds; startup and smoke passed. Service deadline environment variables were not explicitly overridden for this run.
 
 | Group | Passed | Failed | Mode-specific skips |
 | --- | ---: | ---: | ---: |

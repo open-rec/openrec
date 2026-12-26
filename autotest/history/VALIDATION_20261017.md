@@ -5,9 +5,9 @@
 两种模式的完整功能回归均通过。Standalone 为 42 通过、23 项模式不适用跳过；
 cluster 为 65 通过、0 失败、0 跳过，五项分发级端到端检查全部通过。
 
-- [Standalone 完整报告](reports/20261017T144443Z-standalone-80e59291/index.html)
-- [Cluster 完整报告](reports/20261017T154645Z-cluster-27d4ed70/index.html)
-- [补充测试、部署信息和源码指纹](reports/20261017T154645Z-cluster-27d4ed70/supplemental/)
+- Standalone 完整报告 (`reports/20261017T144443Z-standalone-80e59291/index.html`)
+- Cluster 完整报告 (`reports/20261017T154645Z-cluster-27d4ed70/index.html`)
+- 补充测试、部署信息和源码指纹 (`reports/20261017T154645Z-cluster-27d4ed70/supplemental/`)
 
 上述 `reports/` 链接指向验收主机的本地输出，该目录按仓库规则不提交到 Git；
 从远端克隆仓库后只能查看本文中的结果摘要，不能直接访问这些本地报告。
@@ -101,7 +101,7 @@ Java 测试在独立源码副本中执行，使用 Java 21 和已有 Maven 缓�
 | 4 | 84.1 | 44.7 | 83.1 | 90.0 |
 | 16 | 106.2 | 129.7 | 198.9 | 207.9 |
 
-[逐请求数据](reports/20261017T154645Z-cluster-27d4ed70/supplemental/performance.json)
+逐请求数据 (`reports/20261017T154645Z-cluster-27d4ed70/supplemental/performance.json`)
 和测量脚本均已保留。这是共享主机的短测，不是饱和吞吐、长期稳定性或生产 SLA 验收；
 没有重构前同环境基线，不能据此量化性能提升。
 
@@ -113,4 +113,4 @@ Cluster 保持运行，代码和 JAR 挂载使用 `/tmp/openrec-acceptance-20261
 集群验收保留 Kafka/Hive 历史、版本和训练产物，不能视为全环境事务回滚。
 
 本轮集群使用 Spark 流处理；Flink 仅通过组件测试。没有覆盖完整 GPU/多浏览器矩阵、长期压测、
-故障注入、安全验收或 USER 全生命周期训练。详细覆盖边界见 [COVERAGE.md](COVERAGE.md)。
+故障注入、安全验收或 USER 全生命周期训练。详细覆盖边界见 [COVERAGE.md](../COVERAGE.md)。
