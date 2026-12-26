@@ -16,19 +16,25 @@ docker inspect -f '{{.State.Running}}' redis 2>/dev/null | grep -qx true || {
 python3 - "${FIXTURE}" "${TMP_DIR}/mutations.jsonl" "${TMP_DIR}/expected.json" "${PREFIX}" <<'PY'
 import json, pathlib, sys, time
 fixture=json.loads(pathlib.Path(sys.argv[1]).read_text()); prefix=sys.argv[4]
-# Keep the fixture's newest accepted event slightly ahead of wall clock for the duration of this
-# test. EventFeatureAccumulator.currentSnapshot uses max(last event time, wall clock); the cushion
-# preserves exact inclusive 1/7/30-day boundary expectations even on a slow CI runner.
-event_shift=int(time.time()) + 300 - fixture["as_of_time"]
+# The live adapter uses wall time and hides future events. Keep the latest click
+# visible, move the 1d and 30d boundaries inside their windows for delivery lag,
+# and leave the deliberately future click far enough ahead to test exclusion.
+# The fixed-clock parity tests exercise the exact inclusive boundaries.
+anchor=int(time.time())
+def shifted_time(timestamp):
+    age=fixture["as_of_time"] - int(timestamp)
+    if age < 0:
+        return anchor + 3600
+    return anchor - max(0, age - 120)
 mutation_base=int(time.time() * 1000)
 mutations=[]
 for i,event in enumerate(fixture["events"]):
     value=dict(event)
-    if value["time"] == "invalid" or int(value["time"]) > fixture["as_of_time"]: continue
+    if value["time"] == "invalid": continue
     event_id=value.pop("event_id", f"{value['trace_id']}_{value['type']}_{value['time']}")
     operation=value.pop("operation", "INSERT")
     occurred_at=mutation_base + value.pop("occurred_at", i + 1)
-    value["time"]=str(int(value["time"]) + event_shift)
+    value["time"]=str(shifted_time(value["time"]))
     value.update(eventId=f"{prefix}_{event_id}",
                  userId=f"{prefix}_{value.pop('user_id')}",
                  itemId=f"{prefix}_{value.pop('item_id')}", traceId=value.pop("trace_id"),
@@ -39,8 +45,11 @@ for i,event in enumerate(fixture["events"]):
 pathlib.Path(sys.argv[2]).write_text("\n".join(mutations) + "\n")
 def shifted(values):
     result=dict(values)
-    result["event_first_time"] += event_shift
-    result["event_last_time"] += event_shift
+    for field in ("event_first_time", "event_last_time"):
+        result[field]=shifted_time(values[field])
+    # Just before UTC midnight the shifted buy can share the click's UTC day.
+    if values["event_active_days"] > 1 and shifted_time(fixture["as_of_time"] - 86400)//86400 == anchor//86400:
+        result["event_active_days"] -= 1
     return result
 expected={f"feature:user:{{{prefix}_u1}}": shifted(fixture["expected_user"])}
 expected.update({f"feature:item:{{{prefix}_{key}}}": shifted(value)

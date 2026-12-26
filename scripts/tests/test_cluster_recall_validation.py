@@ -2,6 +2,9 @@
 import ast
 import csv
 import copy
+import json
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import os
 from pathlib import Path
 import unittest
@@ -19,6 +22,29 @@ exec(compile(ast.Module(body=selected, type_ignores=[]), str(SOURCE), "exec"), n
 
 
 class ClusterRecallValidationTest(unittest.TestCase):
+    def test_live_fixture_keeps_expected_click_visible_and_future_click_hidden(self):
+        script = SOURCE.parents[2] / "verify_feature_parity_e2e.sh"
+        generator = script.read_text().split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+        fixture = (script.parents[2] / "rec-algorithm/algorithm/feature/definitions"
+                   / "event-feature-parity.json")
+        with TemporaryDirectory() as folder:
+            mutations = Path(folder) / "mutations"
+            expected = Path(folder) / "expected"
+            args = ["-", str(fixture), str(mutations), str(expected), "probe"]
+            for now in (86400 * 100, 86400 * 101 - 1):
+                with self.subTest(now=now), patch("sys.argv", args), patch("time.time", return_value=now):
+                    exec(compile(generator, str(script), "exec"), {})
+                    rows = [json.loads(line.split("\t")[1])["data"] for line in mutations.read_text().splitlines()]
+                    times = {row["type"]: int(row["time"]) for row in rows
+                             if int(row["time"]) <= now and row["eventId"] != "probe_retracted"}
+                    self.assertTrue(any(int(row["time"]) > now + 120 for row in rows))
+                    self.assertEqual(now, times["click"])
+                    self.assertLessEqual(now + 120 - times["buy"], 86400)
+                    self.assertLessEqual(now + 120 - times["expose"], 86400 * 30)
+                    features = json.loads(expected.read_text())["feature:user:{probe_u1}"]
+                    self.assertEqual(features["event_active_days"], len({t // 86400 for t in times.values()}))
+                    self.assertEqual(features["event_last_time"], now)
+
     def test_warmup_covers_item_and_user_routes(self):
         function = copy.deepcopy(next(node for node in ast.walk(tree)
                                       if isinstance(node, ast.FunctionDef)
