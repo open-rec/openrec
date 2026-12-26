@@ -138,18 +138,35 @@ def test_console_dag_edit_publish_rollback(page, clients, dag, label):
     try:
         console(page, clients, "离线任务 DAG")
         page.get_by_role("button", name=label, exact=True).click()
+        # The initial form can already show the expected retry count while its
+        # algorithm selection still reflects the frontend defaults.
+        version = page.locator(".config-panel .panel-title small")
+        expect(version).to_have_text(f"当前版本 {baseline}")
         field = page.get_by_label("失败重试次数")
         expect(field).to_have_value(str(old["config"]["retries"]))
-        # Rollback selects the latest *published* predecessor, not necessarily the active version.
-        response(page, "/publish", lambda: page.get_by_role("button", name="校验并发布", exact=True).click(), "POST")
-        field.fill("0" if old["config"]["retries"] else "1")
-        response(page, "/publish", lambda: page.get_by_role("button", name="校验并发布", exact=True).click(), "POST")
-        response(page, "/rollback", lambda: page.get_by_role("button", name="回滚配置", exact=True).click(), "POST")
-        assert api.request(path)["config"] == old["config"]
+        publish = page.get_by_role("button", name="校验并发布", exact=True)
+        # Establish the exact predecessor even when the active version was itself rolled back.
+        first = response(page, path + "/publish", publish.click, "POST")
+        assert first["config"] == old["config"]
+        expect(version).to_have_text(f"当前版本 {first['version']}")
+        retries = 0 if old["config"]["retries"] else 1
+        field.fill(str(retries))
+        second = response(page, path + "/publish", publish.click, "POST")
+        assert second["version"] != first["version"]
+        assert second["config"] == {**old["config"], "retries": retries}
+        expect(version).to_have_text(f"当前版本 {second['version']}")
+        rollback = page.get_by_role("button", name="回滚配置", exact=True)
+        restored = response(page, path + "/rollback", rollback.click, "POST")
+        assert restored["version"] == first["version"]
+        expect(version).to_have_text(f"当前版本 {first['version']}")
+        active = api.request(path)
+        assert active["version"] == first["version"]
+        assert active["config"] == old["config"]
     finally:
         with cleanup_guard():
             api.request(path + "/rollback", {"version": baseline})
-            assert api.request(path)["config"] == old["config"]
+            active = api.request(path)
+            assert active["version"] == baseline and active["config"] == old["config"]
 
 
 @pytest.mark.cluster
