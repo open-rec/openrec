@@ -31,7 +31,7 @@ rsync -a --no-owner --no-group --delete --exclude target/ \
 
 run_maven -f "${BUILD_ROOT}/rec-server/pom.xml" clean install -DskipTests
 mkdir -p "${BUILD_ROOT}/rec-server/server/plugins"
-cp "${BUILD_ROOT}/rec-server/contrib/target/rec-contrib-0.2.0.jar" \
+cp "${BUILD_ROOT}/rec-server/contrib/target/rec-contrib-0.2.1.jar" \
   "${BUILD_ROOT}/rec-server/server/plugins/"
 run_maven -f "${BUILD_ROOT}/rec-server/pom.xml" \
   -pl graph,proto,contrib test

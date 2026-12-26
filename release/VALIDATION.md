@@ -1,59 +1,50 @@
-# OpenRec 0.2.0 validation record
+# OpenRec v0.2.1 candidate validation
 
-Release preparation: 2026-10-18.
+Local checks on 2026-12-26 used the [component commits](COMPONENTS.md), isolated build
+directories, JDK 21 and offline Maven 3.9.9. The CPU rank-engine suite used the pinned
+NumPy 2.3.5, pandas 2.3.3 and scikit-learn 1.7.2 versions. Spark ran locally.
 
-The maintainer confirmed that the refactored application chains and CI passed
-before this release. All nine product repositories were fetched from origin and
-matched their respective default-branch tips before creating `release/0.2.0`.
-Release preparation changes version metadata, matching artifact paths and release
-documentation. It does not regenerate model weights or modify fixture data.
+| Scope | Command | Passed | Skipped |
+|---|---|---:|---:|
+| rec-server, four modules | `mvn clean install` | 173 | 3 |
+| data-processor, shared core, Flink and Spark | `mvn clean verify` | 34 | 0 |
+| sdk/java-client | `mvn clean install` | 7 | 0 |
+| openrec/init | `mvn clean verify` | 14 | 1 |
+| openrec/web | `mvn clean verify` | 2 | 0 |
+| rec-algorithm | `python -m pytest -q test` | 190 | 0 |
+| rank-engine | `python -m pytest -q test` | 132 | 10 |
+| rec-console | `python -m pytest -q test` | 78 | 1 |
+| sdk/python-client | `python3 -B -m unittest discover -s tests -q` | 7 | 0 |
+| Distribution | `python3 -B -m unittest discover -s scripts/tests -q` | 56 | 0 |
+| Auxiliary auto-test framework | `python -m pytest -q tests` | 22 | 0 |
+| **Total excluding Go and nested subtests** | | **715** | **15** |
 
-## Local release checks
+The Go 1.20.14 SDK suite (`go test ./...`), console production build (`npm run build`),
+algorithm wheel build, default bundle verification and Compose configuration checks passed.
+The model catalog validator checked 264 canonical features and 92 fitted references.
+`publish_catalog.py --check` confirmed the packaged copies. The distribution checks include
+`scripts/ci/validate.sh`, `scripts/ci/verify_sdk_feature_contract.py`,
+`scripts/ci/verify_rank_feature_contract.py` and the immutable manifest validator.
 
-| Area | Command / scope | Result |
-|---|---|---|
-| Distribution tests | `python3 -B -m unittest discover -s scripts/tests -q` in openrec | 55 passed |
-| Rank feature transport | `python3 -B scripts/ci/verify_rank_feature_contract.py` | Passed |
-| SDK contracts | `python3 -B scripts/ci/verify_sdk_feature_contract.py` | Passed |
-| Python SDK | `python3 -B -m unittest discover -s tests -q` in sdk/python-client | 7 passed |
-| Feature catalog | `python3 -B feature/catalog/validate_catalog.py` and `python3 -B feature/catalog/publish_catalog.py --check` in model | 264 features, 92 fitted references; packaged copies match |
-| Bootstrap artifacts | `PYTHONPATH=. python3 -B tool/check_default_artifacts.py --data ../openrec/data/test --model-root ../model` in rec-algorithm | Passed; no artifacts changed |
-| Algorithm wheel | `python3 -m pip wheel --no-deps --no-build-isolation --wheel-dir /tmp/openrec-release-020/wheels /tmp/openrec-release-020/rec-algorithm` | rec_algorithm-0.2.0 wheel built from isolated source copy |
-| Distribution policy | `bash scripts/ci/validate.sh` | Passed; shell syntax, Python parsing, Compose configuration and tracked-file policy; shellcheck unavailable |
+## Fault and compatibility coverage
 
-Java builds used isolated source copies under `/tmp/openrec-release-020` and the
-workspace Java 21/Maven 3.9.9 toolchain with an existing offline dependency cache.
-The following commands used `-o -B -ntp` and
-`-Dmaven.repo.local=/home/xsank.mz/openrec/.cache/maven-repository-127058`:
+- Real WebFlux servers in both profiles rejected ambiguous commands and invalid batch tails
+  with HTTP 400 and no calls to mocked Redis or Kafka. Omitted commands still inserted.
+- Default user graph tests exercised top-one order, unranked fallback and a real zero.
+  The engine HTTP tests checked active model metadata for both targets.
+- Local Spark covered both input orders for simultaneous deletion and same-second recreation.
+  Both streaming adapters tested a normal event following invalid and future records.
+- Elasticsearch substitutes exercised multi-scene failure, identical retries and bootstrap
+  count mismatch. A local HTTP stub verified the Java client's alias request.
+- Console tests covered lost responses, failed state writes, concurrent activation, restart
+  and retry. DAG functions were exercised without a running Airflow scheduler.
 
-- rec-server: `mvn clean install -DskipTests`, then `mvn -pl graph,proto,contrib test`.
-- sdk/java-client: `mvn clean verify`, then `mvn install` to supply the distribution builds.
-- data-processor: `mvn clean verify`; the sandbox blocked Spark socket creation,
-  so `mvn install` was rerun outside the sandbox and passed all modules and tests.
-- openrec/init and openrec/web: `mvn install`, including tests and executable packaging.
+## Outstanding before publication
 
-Test totals: graph/proto/contrib 44 passed; Java SDK 7 passed; data-processor 31
-passed; initialization 13 passed and 1 skipped; Web Demo 2 passed.
-All resulting Java artifacts use version 0.2.0. Component commit hooks also passed
-Java formatting and console Python style checks. The full rec-server live-service
-suite and full Python application suites were not rerun for these version-only
-source edits. Model artifacts and deterministic fixture files remain byte-identical
-to the release baseline.
-
-## Remote acceptance and publication
-
-At the maintainer's explicit request, remote acceptance workflow dispatch remains
-with the maintainer. This record does not claim that the new release commits have
-passed remote Quality, Standalone E2E or Cluster E2E. No full deployment restart
-was performed during release preparation. Prior successful CI and end-to-end
-results are maintainer-reported evidence for the baseline, not newly executed
-release-commit tests.
-
-Pushing the annotated `v0.2.0` tags triggers each repository's existing Release
-workflow to publish source archives and checksums. Branch pushes may also trigger
-existing push-based CI automatically. No workflow definitions are changed.
-
-Use the exact [component set](COMPONENTS.md) and [upgrade instructions](../RELEASE_NOTES.md).
-Functional checks do not establish throughput, latency, authentication or HA guarantees.
-The historical [v0.1.0 validation record](https://github.com/open-rec/openrec/blob/v0.1.0/release/VALIDATION.md)
-remains available under its immutable tag.
+The Docker daemon socket was inaccessible. Run hosted CI and isolated standalone and cluster
+E2E on these exact commits, including real Redis, Kafka, Elasticsearch and Airflow. Run
+`cluster/verify_daily_recall.sh` and `cluster/verify_rank_model.sh` against disposable data.
+Confirm the scheduled probe preserves concurrent exposures, check console rollback in a
+browser and verify GPU and live embedding paths where enabled. ShellCheck was unavailable.
+Complete the [publication checklist](../docs/releasing.md), including remote checkout,
+dependency and image review, before creating tags. No tag or remote release was created here.

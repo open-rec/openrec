@@ -1,6 +1,6 @@
 # OpenRec Distribution
 
-[Release v0.2.0](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+[v0.2.1 release candidate](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 [![Quality](https://github.com/open-rec/openrec/actions/workflows/quality.yml/badge.svg)](https://github.com/open-rec/openrec/actions/workflows/quality.yml)
 [![Standalone E2E](https://github.com/open-rec/openrec/actions/workflows/standalone-e2e.yml/badge.svg)](https://github.com/open-rec/openrec/actions/workflows/standalone-e2e.yml)
@@ -15,8 +15,8 @@ provides a reproducible sample dataset and Web Demo, and owns cross-repository e
 [Architecture](docs/architecture.md) · [Versioning](docs/versioning.md) ·
 [Releasing](docs/releasing.md) · [Organization overview](https://github.com/open-rec)
 
-> OpenRec v0.2.0 pins immutable component commits. Use this tagged release for reproducible
-> source deployments; the supplied cluster Compose is an integration/reference
+> OpenRec v0.2.1 is a local release candidate with immutable component commits.
+> The supplied cluster Compose is an integration/reference
 > topology and requires security and HA work before production use.
 
 ## Java migration prerequisites
@@ -153,7 +153,7 @@ See the [cluster guide](cluster) for prerequisites, startup ownership, endpoints
 diagnosis, and shutdown behavior.
 For the local image/mirror configuration, start cluster with `./cluster/start.sh --local`.
 Standalone startup does not need this flag.
-Sample recall imports reserve revision `r000`; scheduled daily publications start at `r001`.
+Sample recall imports reserve the `r000` prefix; scheduled daily publications start at `r001`.
 This keeps same-day fixture indexes separate from immutable offline releases.
 
 ## Distribution contents

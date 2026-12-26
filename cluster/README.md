@@ -183,8 +183,18 @@ Bootstrap does not run them: the item DAG submits hot/new/`item_cf_i2i`/`content
 internally named `user_als_u2u` ALS job, which publishes the `user-als-u2u` serving table consumed
 as `user_als_u2u`, plus `text_search` with `target_type=user` publishing `user-search`.
 Item `text_search` publishes `item-search`. Both read cumulative partitioned Hive data through `rec-algorithm-runner`, publish
-versioned Elasticsearch indexes, ask `rec-console` to atomically activate their aliases, and finish
-with an online recommendation check.
+versioned Elasticsearch indexes and check their serving aliases. The sequence embedding publisher
+activates all its scenes together. The DAG verifies each alias via `GET /api/recall/sequence-aliases`.
+Other publishers use the console activation API.
+
+Startup writes the dataset's sample identity and queries to `probes.json` in the DAG config
+volume. To override a sample, pass e.g. `{"probe":{"userId":"qa","scene":"home","query":"books"}}`
+in the DAG run configuration. Choose an identity with data for the enabled channels.
+With `{"probe":null}` or no configured sample, the task still checks every alias and reports
+`online=skipped`. The probes never clear Redis exposures. Cluster synthetic exposures must
+stay disabled. For sequence vectors, use a fresh revision when input or trained vectors change.
+Cumulative and training readers break mutation ties by milliseconds and then prefer DELETE.
+A seconds-based training cutoff includes all mutations in that second.
 
 The ODS entity tables remain immutable daily partitions, while a daily recall run reads every
 partition through its business date. Events are de-duplicated by trace/event id and retained as
@@ -225,7 +235,9 @@ date, removes events for deleted items, prepares samples with a four-core Spark 
 an LR, FM, or LightGBM artifact with the selected global features in rec-algorithm's offline CPU
 subprocess, evaluates its held-out AUC gate,
 and retains the immutable version. Publication is a separate action in rec-console; the DAG
-never changes the online model. `scene=global` trains from all scenes. `openrec_rank_model_rollback` reactivates a retained version without retraining.
+never changes the online model. `scene=global` trains from all scenes. `openrec_rank_model_rollback` defaults to the previous
+successful distinct activation across scenes for the requested `target_type` (default `item`).
+Pass a training scene and `target_version` to select an evaluated release explicitly.
 
 Run the deterministic two-version acceptance after the cluster is healthy:
 

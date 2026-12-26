@@ -1,26 +1,25 @@
-# OpenRec 0.2.0 component releases
+# OpenRec v0.2.1 candidate components
 
-The seven runtime/source-build dependencies are fixed by `openrec.json`. The model
-repository is a companion bootstrap bundle and is not automatically checked out.
-Fresh installations can generate CPU bootstrap artifacts from the committed fixture.
+All repositories are on the local `release/0.2.1` branch. These commits must be available
+on the component remotes before running hosted builds or publishing the distribution.
 
-| Repository | Tag | Commit |
-|---|---|---|
-| [rec-server](https://github.com/open-rec/rec-server/releases/tag/v0.2.0) | `v0.2.0` | `2f4e39ff304efd4eec3e27ec3acc5c281da2aa7a` |
-| [rec-algorithm](https://github.com/open-rec/rec-algorithm/releases/tag/v0.2.0) | `v0.2.0` | `8cd58b8491470027a5e24ed1e4dd7cfd99d569fb` |
-| [rank-engine](https://github.com/open-rec/rank-engine/releases/tag/v0.2.0) | `v0.2.0` | `d43b07580bb4cbcd45ae8e325d5c125895262ebd` |
-| [data-processor](https://github.com/open-rec/data-processor/releases/tag/v0.2.0) | `v0.2.0` | `027384d729f70277f3dec8b9e5951c51dba6c759` |
-| [rec-console](https://github.com/open-rec/rec-console/releases/tag/v0.2.0) | `v0.2.0` | `d6298e67b9c690a872b6c2605cb9d9100eecec9d` |
-| [sdk](https://github.com/open-rec/sdk/releases/tag/v0.2.0) | `v0.2.0` | `2571a2f789799c02fc0fbeab2dd38503d78fcec8` |
-| [bigdata-platform](https://github.com/open-rec/bigdata-platform/releases/tag/v0.2.0) | `v0.2.0` | `bfc4a45002f39e125e0f60342a9ab7cc4eef54ed` |
-| [model](https://github.com/open-rec/model/releases/tag/v0.2.0) | `v0.2.0` | `d8cf7b89475d6e75f6c2c61a54ab213b799df34e` |
+| Repository | Commit |
+|---|---|
+| bigdata-platform | `11d365a6665bdf3d4237e80eeeb66f0fd4ef2fda` |
+| data-processor | `3a05e36f921dde66d83d84b1f6f87328cb61197c` |
+| rank-engine | `f9d07ac64943d4380e73041a19151b14015cc11f` |
+| rec-algorithm | `136455e622b2e15cd502efaa851188f5bd8ac399` |
+| rec-console | `ce03d3c0c5053f5149ca25bb61cb338bdbdbe37d` |
+| rec-server | `a8889a6670212302c1b6120c43b5093901607724` |
+| sdk | `0b5580d09e8c953f8a62abf21729da1dda461714` |
+| model | `74a26a0c6bc5b236ed7540debe4d539845b4fd43` |
 
-The distribution is published as [open-rec/openrec@v0.2.0](https://github.com/open-rec/openrec/releases/tag/v0.2.0).
-All nine product repositories have a `release/0.2.0` maintenance branch. The SDK also
-provides `go-client/v0.2.0` for Go module resolution. Experiments are independently
-versioned and are outside this product release.
+[openrec.json](openrec.json) pins the seven source-build dependencies. The model
+repository is a separate optional bootstrap bundle. Fresh installations can build
+CPU artifacts from the committed fixture. Build 19, feature catalog 18 and the
+versioned Kafka envelope remain compatible.
 
-Use these commits together. See the [release notes](../RELEASE_NOTES.md) for bootstrap
-build 19, persisted graph/DAG migrations, optional embeddings and rollback guidance.
-Recommendation API, mutation envelope and feature catalog versions are independent
-of package release numbers; their declared contracts are unchanged by release packaging.
+Publish rec-server and rec-algorithm before dependent component CI. The SDK and
+data-processor workflows use rec-server's exact protocol commit. Rank-engine tests
+use the pinned rec-algorithm. The planned SDK Go module tag is `go-client/v0.2.1`.
+See [release notes](../RELEASE_NOTES.md) and [validation](VALIDATION.md).
