@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.2.1 — release candidate, 2026-12-26
+## 0.2.1 — 2026-12-26
 
 - Reject unsafe push commands and restore user top-K ordering and ranking fallback.
 - Align millisecond mutation ordering and time-bounded feature snapshots across engines.
 - Validate staged indexes before alias changes and check sequence aliases in daily DAGs.
 - Read the Web Demo's hot and new tabs from the active Elasticsearch tables via rec-server.
+- Refresh the console API and frontend build dependencies.
 - Use activation history for rollback, recover pending operations and preserve exposure data.
 
 ## 0.2.0 — 2026-10-18

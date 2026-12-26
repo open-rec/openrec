@@ -1,9 +1,10 @@
-# OpenRec v0.2.1 candidate validation
+# OpenRec v0.2.1 validation
 
 Local checks on 2026-12-26 used isolated build directories, JDK 21 and offline Maven 3.9.9.
-The [component commits](COMPONENTS.md) include a subsequent SDK workflow-only fix.
+The [component commits](COMPONENTS.md) include subsequent release metadata, CI pins
+and a console dependency refresh. The local results below describe the release candidate.
 The SDK's Python 3.9 job uses Ubuntu 24.04 to retain minimum-version coverage.
-[SDK CI](https://github.com/open-rec/sdk/actions/runs/51934612514) passed on this revision.
+[SDK CI](https://github.com/open-rec/sdk/actions/runs/51934612514) passed after this change.
 The CPU rank-engine suite used the pinned NumPy 2.3.5, pandas 2.3.3 and scikit-learn 1.7.2
 versions. Spark ran locally for unit tests and on the Docker cluster for acceptance.
 
@@ -82,9 +83,16 @@ Grafana Live WebSocket upgrade. Chromium reported HTTP 400 for `/grafana/api/liv
 A separate query through the cluster console returned `up=1` for all nine Prometheus
 targets. Live streaming through this proxy remains unavailable.
 
-## Outstanding before publication
+## Release checks and scope
 
-Confirm hosted CI results for the exact release commits and check clean image builds.
-Check optional GPU and live embedding deployments where enabled. Complete the
-[publication checklist](../docs/releasing.md), including remote checkout, dependency and
-image review, before creating tags. No tag or remote release was created here.
+The candidate passed [Quality](https://github.com/open-rec/openrec/actions/runs/51934761714),
+[Standalone E2E](https://github.com/open-rec/openrec/actions/runs/51934761706) and
+[Cluster E2E](https://github.com/open-rec/openrec/actions/runs/51936461045).
+The refreshed console passed its backend tests and a clean frontend build. Check
+[release branch runs](https://github.com/open-rec/openrec/actions?query=branch%3Arelease%2F0.2.1)
+against the commit for this tag.
+
+This is a CPU source distribution. Local acceptance did not measure optional GPU or
+live embedding deployments. Dependency scans found advisories for third-party Java and
+PyTorch packages. A package match alone does not establish reachability. Use trusted
+artifacts and review your resolved versions before deploying to a shared environment.

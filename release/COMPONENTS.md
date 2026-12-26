@@ -1,17 +1,17 @@
-# OpenRec v0.2.1 candidate components
+# OpenRec v0.2.1 components
 
-All component commits are available on the `release/0.2.1` branches on GitHub.
+Each commit below corresponds to the component’s annotated `v0.2.1` tag.
 
 | Repository | Commit |
 |---|---|
-| bigdata-platform | `11d365a6665bdf3d4237e80eeeb66f0fd4ef2fda` |
-| data-processor | `6d54e60f36bc9450385949b39e466ba4b771cb33` |
-| rank-engine | `4ab78b3417d9f3468b6f1bc0304ef81c7b902084` |
-| rec-algorithm | `1c224ec7efc47cbe53ce1a3a12d3ce0c33cc1bde` |
-| rec-console | `ce03d3c0c5053f5149ca25bb61cb338bdbdbe37d` |
-| rec-server | `e267ba1f4e7912298944d8cfd0aae869a93fca98` |
-| sdk | `5d1c8b33417326deb3f2fcca897db71d8982307e` |
-| model | `74a26a0c6bc5b236ed7540debe4d539845b4fd43` |
+| bigdata-platform | `c53c09e8cd4c989c9906308eeac89f1105a9a248` |
+| data-processor | `9375807ee022152aa44c1335bb26a23269984414` |
+| rank-engine | `64b9bde6ed3456c526bf3997fe2958aa75e62a30` |
+| rec-algorithm | `eb4e462ab5d1a5d78a338900878ad5799b263afd` |
+| rec-console | `3ed8c429fd7e1323b8cd68d1074eacceceb351a0` |
+| rec-server | `d61cd31f964cd31b1644343b435a7bfd7fa6c2f6` |
+| sdk | `fe0414865c73fcedc7a83585cb8ea4550eee1bff` |
+| model | `83409f8914865bb8224994abbd1947a69137fe5d` |
 
 [openrec.json](openrec.json) pins the seven source-build dependencies. The model
 repository is a separate optional bootstrap bundle. Fresh installations can build
@@ -19,5 +19,5 @@ CPU artifacts from the committed fixture. Build 19, feature catalog 18 and the
 versioned Kafka envelope remain compatible.
 
 The SDK and data-processor workflows use rec-server's exact protocol commit.
-Rank-engine tests use the pinned rec-algorithm. The planned SDK Go module tag is `go-client/v0.2.1`.
+Rank-engine tests use the pinned rec-algorithm. The SDK Go module tag is `go-client/v0.2.1`.
 See [release notes](../RELEASE_NOTES.md) and [validation](VALIDATION.md).

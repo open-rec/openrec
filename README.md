@@ -1,6 +1,6 @@
 # OpenRec Distribution
 
-[v0.2.1 release candidate](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+[v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 [![Quality](https://github.com/open-rec/openrec/actions/workflows/quality.yml/badge.svg)](https://github.com/open-rec/openrec/actions/workflows/quality.yml)
 [![Standalone E2E](https://github.com/open-rec/openrec/actions/workflows/standalone-e2e.yml/badge.svg)](https://github.com/open-rec/openrec/actions/workflows/standalone-e2e.yml)
@@ -15,7 +15,7 @@ provides a reproducible sample dataset and Web Demo, and owns cross-repository e
 [Architecture](docs/architecture.md) · [Versioning](docs/versioning.md) ·
 [Releasing](docs/releasing.md) · [Organization overview](https://github.com/open-rec)
 
-> OpenRec v0.2.1 is a release candidate with immutable component commits.
+> OpenRec v0.2.1 is a source release with immutable component commits.
 > The supplied cluster Compose is an integration/reference
 > topology and requires security and HA work before production use.
 
