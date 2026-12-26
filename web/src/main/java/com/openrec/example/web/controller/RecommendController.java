@@ -34,7 +34,7 @@ public class RecommendController {
 
     private static final String VIA_SDK = "rec-server /api/recommend (via rec-client)";
 
-    /** Tabs that read Redis directly and therefore have to do their own exposure bookkeeping. */
+    /** Tabs that bypass the ranking graph and therefore have to do their own exposure bookkeeping. */
     private static final Set<String> DIRECT_TABLE_TABS = new HashSet<>(Arrays.asList("hot", "new"));
 
     @Autowired
@@ -108,13 +108,13 @@ public class RecommendController {
                 break;
             case "hot":
                 ids = recallTableService.hot(s, n, feedbackService.exposedItems(u, s));
-                body.put("source", "redis hot:{" + s + "}");
+                body.put("source", "Elasticsearch hot:{" + s + "}");
                 body.put("note", "read from the recall table, already-exposed items excluded here "
                     + "because this path skips the DAG's filter node");
                 break;
             case "new":
                 ids = recallTableService.fresh(s, n, feedbackService.exposedItems(u, s));
-                body.put("source", "redis new:{" + s + "}");
+                body.put("source", "Elasticsearch new:{" + s + "}");
                 body.put("note", "read from the recall table; already-exposed items are excluded "
                     + "here because this path skips the DAG's filter node");
                 break;

@@ -9,7 +9,7 @@ import lombok.Data;
 
 /**
  * An item id plus whatever the producing stage knows about it. The recall/rank breakdown is only
- * present for the tabs served by rec-server's DAG; the tables read straight from Redis fill in the
+ * present for the tabs served by rec-server's DAG; the direct recall tables fill in the
  * channel name themselves and leave the rest null.
  */
 @Data
@@ -29,7 +29,7 @@ public class ScoredId {
         this.score = score;
     }
 
-    /** For the tables read straight from Redis: a single channel, which is its own breakdown. */
+    /** For the direct recall tables: a single channel, which is its own breakdown. */
     public ScoredId(String id, double score, String recallFrom) {
         this(id, score);
         this.recallFrom = recallFrom;

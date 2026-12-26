@@ -65,7 +65,7 @@
 <footer class="foot">
     <p>
         <b>猜你喜欢</b> / 商品详情下的 <b>相关推荐</b> 经 rec-client SDK 调用 rec-server 的 <code>/api/recommend</code>；
-        <b>热门推荐</b> / <b>新品推荐</b> 直接读取 Redis 的 <code>hot:{scene}</code> / <code>new:{scene}</code> 召回表。
+        <b>热门推荐</b> / <b>新品推荐</b> 通过 rec-server 读取 Elasticsearch 当前生效的热门和新品召回表。
     </p>
     <p>
         <b>展示即曝光</b>：standalone 由 DAG <code>collector</code>（热门 / 新品由 Web 后端）记录伪曝光；

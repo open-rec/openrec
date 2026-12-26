@@ -50,7 +50,7 @@ java -jar target/rec-example-web-0.2.1.jar \
 
 ```
 browser ──fetch──> web :12345 ──rec-client sdk──> rec-server :13579 ──> Redis / ES
-                      └──────────read──────────> Redis (hot/new tables, item details, counters)
+                      └──────────read──────────> Redis (item details, counters)
 ```
 
 The backend is not ceremony. Two things require it:
@@ -64,8 +64,8 @@ The backend is not ceremony. Two things require it:
 |---|---|---|
 | 猜你喜欢 | `POST /api/recommend` via sdk, no explicit triggers | DAG `filter`; standalone `collector` records exposure |
 | 相关推荐 | `POST /api/recommend` via sdk, with `itemIds=[selected]` | DAG `filter`; standalone `collector` records exposure |
-| 热门推荐 | Redis `hot:{scene}` | applied by this module |
-| 新品推荐 | Redis `new:{scene}` | applied by this module |
+| 热门推荐 | rec-server → Elasticsearch `hot` | applied by this module |
+| 新品推荐 | rec-server → Elasticsearch `new` | applied by this module |
 
 猜你喜欢 is the DAG's own output, so it is a blend of channels rather than one of them. Each card
 carries a `meta` line with the full breakdown behind its score:
