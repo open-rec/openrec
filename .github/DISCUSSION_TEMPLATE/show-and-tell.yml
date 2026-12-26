@@ -1,0 +1,24 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We'd love to see what you built. 欢迎分享你的项目、实验或部署经验。
+        Please share only public data and links you have permission to publish.
+  - type: textarea
+    attributes:
+      label: What did you build? / 项目介绍
+      description: Describe what you recommend and how people use it.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How did you use OpenRec? / 实现方式
+      description: Mention the deployment mode, components or algorithms you chose.
+  - type: textarea
+    attributes:
+      label: What did you learn? / 经验与结果
+      description: For measurements include versions, workload, hardware and how you defined success.
+  - type: input
+    attributes:
+      label: Public demo or repository / 公开链接
+      placeholder: https://github.com/
