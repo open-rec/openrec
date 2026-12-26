@@ -2,7 +2,6 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORKSPACE="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 CLUSTER_STATE_DIR="${SCRIPT_DIR}/.runtime"
 SPARK_PID_FILE="/tmp/openrec-data-processor.pid"
 KEEP_PLATFORM=false
@@ -63,7 +62,7 @@ docker compose -f "${SCRIPT_DIR}/docker-compose.yml" down \
   || warn "could not stop cluster business services"
 
 if [[ "${KEEP_PLATFORM}" == false ]]; then
-  "${WORKSPACE}/bigdata-platform/platform.sh" down cluster \
+  "${SCRIPT_DIR}/../platform/platform.sh" cluster down \
     || warn "could not stop the cluster platform"
 fi
 

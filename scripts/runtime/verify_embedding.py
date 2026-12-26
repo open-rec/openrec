@@ -57,7 +57,8 @@ if __name__ == '__main__':
     workspace = Path(__file__).resolve().parents[3]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--items', default=str(workspace / 'openrec/data/test/item.csv'))
-    parser.add_argument('--vectors', default=str(workspace / 'model/recall/item/item_title_emb.csv'))
+    parser.add_argument('--vectors', default=str(
+        Path(os.getenv('OPENREC_MODEL_ROOT') or workspace / 'openrec/model') / 'recall/item/item_title_emb.csv'))
     parser.add_argument('--endpoint', default=os.getenv('EMBEDDING_VERIFY_ENDPOINT',
                         'http://127.0.0.1:%s/v1/embeddings' % os.getenv('VLLM_PORT', '8000')))
     parser.add_argument('--model', default=os.getenv('EMBEDDING_MODEL', 'Qwen/Qwen3-Embedding-0.6B'))

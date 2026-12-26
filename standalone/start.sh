@@ -123,8 +123,8 @@ source "${SCRIPT_DIR}/init.sh"
 openrec_prepare_init
 
 note "Starting standalone Redis and Elasticsearch"
-"${WORKSPACE}/bigdata-platform/platform.sh" up standalone
-"${WORKSPACE}/bigdata-platform/platform.sh" smoke standalone
+"${SCRIPT_DIR}/../platform/platform.sh" standalone up
+"${SCRIPT_DIR}/../platform/platform.sh" standalone smoke
 
 note "Preparing an isolated Java build workspace"
 mkdir -p "${BUILD_DIR}/rec-server" "${BUILD_DIR}/sdk/java-client" \
@@ -147,12 +147,12 @@ note "Building Java SDK, data loader, and Web Demo"
 if [[ "${EMBEDDING_ENABLED:-false}" == "true" ]]; then
   note "Starting optional vLLM embedding infrastructure"
   if [[ "${OPENREC_REUSE_IMAGES:-false}" != true ]]; then
-    "${WORKSPACE}/bigdata-platform/platform.sh" build vllm
+    "${SCRIPT_DIR}/../platform/platform.sh" standalone build vllm
   fi
-  "${WORKSPACE}/bigdata-platform/platform.sh" up vllm
+  "${SCRIPT_DIR}/../platform/platform.sh" standalone up vllm
   embedding_ready=false
   for attempt in {1..60}; do
-    if "${WORKSPACE}/bigdata-platform/platform.sh" smoke vllm; then
+    if "${SCRIPT_DIR}/../platform/platform.sh" standalone smoke vllm; then
       embedding_ready=true
       break
     fi

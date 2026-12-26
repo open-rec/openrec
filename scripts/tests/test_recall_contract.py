@@ -45,7 +45,7 @@ class RecallContractTest(unittest.TestCase):
     def test_files_dags_publishers_and_graphs_agree(self):
         if not (WORKSPACE / 'rec-server').is_dir():
             self.skipTest('requires sibling source repositories')
-        manifest_path = WORKSPACE / 'model/default.manifest.json'
+        manifest_path = WORKSPACE / 'openrec/model/default.manifest.json'
         manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else None
         publisher = runpy.run_path(str(WORKSPACE / 'rec-algorithm/jobs/spark/recall/catalog.py'))['SERVING_TABLES']
         tree = ast.parse((WORKSPACE / 'rec-algorithm/publisher/spark.py').read_text())
@@ -83,7 +83,7 @@ class RecallContractTest(unittest.TestCase):
             for algorithm in dag['DEFAULT_CONFIG']['algorithms']:
                 with self.subTest(target=target, algorithm=algorithm):
                     artifact = "item_title_emb" if algorithm == "query_title_emb" else algorithm
-                    path = WORKSPACE / f'model/recall/{target}/{artifact}.csv'
+                    path = WORKSPACE / f'openrec/model/recall/{target}/{artifact}.csv'
                     if manifest is not None and (algorithm != 'query_title_emb' or
                             f'recall/{target}/{artifact}.csv' in manifest['outputs']):
                         self.assertTrue(path.is_file(), path)
@@ -174,10 +174,10 @@ class RecallContractTest(unittest.TestCase):
         import hashlib
         import math
 
-        root = WORKSPACE / 'model/recall/item'
-        manifest_path = WORKSPACE / 'model/default.manifest.json'
+        root = WORKSPACE / 'openrec/model/recall/item'
+        manifest_path = WORKSPACE / 'openrec/model/default.manifest.json'
         if not manifest_path.is_file():
-            self.skipTest('optional precomputed model bundle is not checked out')
+            self.skipTest('optional precomputed model bundle is absent')
         manifest = json.loads(manifest_path.read_text())
         if 'recall/item/item_title_emb.csv' not in manifest['outputs']:
             self.skipTest('CPU bootstrap bundle has no optional language vectors')

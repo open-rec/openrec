@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-FIXTURE="${WORKSPACE}/rec-algorithm/algorithm/feature/definitions/event-feature-parity.json"
+FIXTURE="${WORKSPACE}/openrec/model/feature/catalog/event-feature-parity.json"
 TMP_DIR="$(mktemp -d /tmp/openrec-feature-e2e.XXXXXX)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 PREFIX="parity_$(date -u +%s)_$RANDOM"

@@ -39,14 +39,15 @@ class FixtureSampleTests(unittest.TestCase):
             self.assertEqual(len({r["traceId"] for r in events}), 145)
             self.assertTrue(all(int(row["time"]) < 1000 for row in events))
 
+    @patch.dict(os.environ, OPENREC_MODEL_ROOT="")
     def test_sample_requires_all_trigger_channels_in_both_modes(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             files = {
-                "model/recall/item/item_cf_i2i.csv": "scene,left_item\nscene_0,missing\nscene_0,valid\n",
-                "model/recall/item/content_i2i.csv": "scene,left_item\nscene_0,missing\nscene_0,valid\n",
-                "model/recall/item/item_seq_emb.csv": "scene,item\nscene_0,valid\n",
-                "model/recall/item/user_cf_u2i.csv": "scene,user\nscene_0,user_0\nscene_0,fixture_user\n",
+                "openrec/model/recall/item/item_cf_i2i.csv": "scene,left_item\nscene_0,missing\nscene_0,valid\n",
+                "openrec/model/recall/item/content_i2i.csv": "scene,left_item\nscene_0,missing\nscene_0,valid\n",
+                "openrec/model/recall/item/item_seq_emb.csv": "scene,item\nscene_0,valid\n",
+                "openrec/model/recall/item/user_cf_u2i.csv": "scene,user\nscene_0,user_0\nscene_0,fixture_user\n",
                 "openrec/data/test/event.csv": (
                     "scene,type,user_id,item_id\n"
                     "scene_0,click,fixture_user,missing\n"
@@ -59,7 +60,9 @@ class FixtureSampleTests(unittest.TestCase):
                 path.write_text(content)
             self.assertEqual(("user_0", "valid"), checks.fixture_sample(root, "cluster"))
             self.assertEqual(("fixture_user", "valid"), checks.fixture_sample(root, "standalone"))
-            (root / "model/recall/item/item_seq_emb.csv").write_text("scene,item\n")
+            with patch.dict(os.environ, OPENREC_MODEL_ROOT=str(root / "openrec/model")):
+                self.assertEqual(("user_0", "valid"), checks.fixture_sample(root, "cluster"))
+            (root / "openrec/model/recall/item/item_seq_emb.csv").write_text("scene,item\n")
             with self.assertRaisesRegex(RuntimeError, "no fixture sample"):
                 checks.fixture_sample(root, "cluster")
 

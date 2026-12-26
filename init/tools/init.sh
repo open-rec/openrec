@@ -3,7 +3,7 @@
 openrec_init_paths() {
     export OPENREC_DATA_DIR OPENREC_MODEL_ROOT
     OPENREC_DATA_DIR="$(realpath -m "${OPENREC_DATA_DIR:-${WORKSPACE}/openrec/data/test}")"
-    OPENREC_MODEL_ROOT="$(realpath -m "${OPENREC_MODEL_ROOT:-${WORKSPACE}/model}")"
+    OPENREC_MODEL_ROOT="$(realpath -m "${OPENREC_MODEL_ROOT:-${WORKSPACE}/openrec/model}")"
     local settings
     settings="$(python3 "${WORKSPACE}/openrec/init/tools/init-input.py" \
         --data "${OPENREC_DATA_DIR}")" || return 1

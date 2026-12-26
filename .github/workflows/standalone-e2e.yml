@@ -8,6 +8,8 @@ on:
     branches: [master, 'release/**']
     paths:
       - 'standalone/**'
+      - 'platform/**'
+      - 'model/**'
       - 'init/**'
       - 'web/**'
       - 'data/test/**'
@@ -62,7 +64,7 @@ jobs:
         run: |
           docker ps -a
           docker compose -f openrec/standalone/docker-compose.yml logs --no-color > openrec/standalone/.runtime/compose.log 2>&1 || true
-          bigdata-platform/platform.sh logs redis elasticsearch > openrec/standalone/.runtime/platform.log 2>&1 || true
+          ./openrec/platform/platform.sh standalone logs redis elasticsearch > openrec/standalone/.runtime/platform.log 2>&1 || true
 
       - name: Upload diagnostics
         if: failure()

@@ -5,6 +5,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${ROOT}"
 
 python3 scripts/release/validate_distribution.py
+python3 model/feature/catalog/validate_catalog.py
+python3 model/feature/catalog/publish_catalog.py --check
 
 mapfile -t shell_files < <(find . -type d \( -name .git -o -name .runtime -o -name target -o -name node_modules \
   -o -name __pycache__ -o -name build -o -name dist -o -name logs \) -prune \
@@ -39,6 +41,11 @@ generated_pattern='(^|/)(target|node_modules|__pycache__|\.pytest_cache|\.runtim
 if git ls-files | grep -Eq "${generated_pattern}"; then
   echo "error: generated or local files are tracked:" >&2
   git ls-files | grep -E "${generated_pattern}" >&2
+  exit 1
+fi
+
+if git ls-files -- model/rank model/recall model/default.manifest.json | grep -q .; then
+  echo "error: bootstrap artifacts belong in the model release asset" >&2
   exit 1
 fi
 

@@ -1,0 +1,5 @@
+scrape_configs:
+  - job_name: rec-server
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["rec-server:13579"]

@@ -5,6 +5,6 @@ services:
       MODEL_STATE_DIR: ${OPENREC_MODEL_STATE_DIR:-/models/active}
     volumes:
       - type: bind
-        source: ${OPENREC_MODEL_ROOT:-../model}
+        source: ${OPENREC_MODEL_ROOT:-../openrec/model}
         target: /bootstrap-models
         read_only: true

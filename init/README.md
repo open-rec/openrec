@@ -27,10 +27,8 @@ Produces `target/rec-example-init-0.2.1-jar-with-dependencies.jar`.
 Start Redis and Elasticsearch from the sibling `bigdata-platform` repository first:
 
 ```shell
-cd bigdata-platform
-./platform.sh up standalone
-./platform.sh smoke standalone
-cd ..
+./openrec/platform/platform.sh standalone up
+./openrec/platform/platform.sh standalone smoke
 ```
 
 ```shell
@@ -45,7 +43,7 @@ java -cp init/target/rec-example-init-0.2.1-jar-with-dependencies.jar \
 | `es_host` `es_port` | `127.0.0.1` `9200` |
 | `es_user` `es_password` | `elastic` `openrec-es-password` |
 | `data_dir` | optional, defaults to `data/test` |
-| `model_dir` | optional, defaults to sibling `../model` |
+| `model_dir` | optional, defaults to `model` in the distribution root |
 
 `data_dir` is resolved **relative to the working directory**, so run it from the repo root:
 
@@ -73,7 +71,7 @@ openrec/data/test/
 ├── user.csv          id,device_id,name,gender,age,country,city,phone,tags,register_time,login_time,ext_fields
 └── event.csv         id,user_id,item_id,trace_id,scene,type,value,time,is_login,ext_fields
 
-model/
+openrec/model/
 ├── rank/item/lr/
 │   ├── user_feature.csv
 │   └── item_feature.csv

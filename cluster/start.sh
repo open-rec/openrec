@@ -208,12 +208,11 @@ print(state)
 
 if [[ "${OPENREC_REUSE_IMAGES:-false}" != true ]]; then
   note "Building the cluster infrastructure images"
-  "${WORKSPACE}/bigdata-platform/platform.sh" build cluster
+  "${SCRIPT_DIR}/../platform/platform.sh" cluster build
 fi
 
 note "Starting the complete cluster platform"
-export AIRFLOW_DAGS_PATH="${SCRIPT_DIR}/airflow/dags"
-"${WORKSPACE}/bigdata-platform/platform.sh" up cluster
+"${SCRIPT_DIR}/../platform/platform.sh" cluster up
 note "Waiting for the Airflow scheduler heartbeat"
 airflow_scheduler_ready=false
 for attempt in {1..60}; do
@@ -225,7 +224,7 @@ for attempt in {1..60}; do
   sleep 2
 done
 [[ "${airflow_scheduler_ready}" == true ]] || die "Airflow scheduler did not become ready"
-"${WORKSPACE}/bigdata-platform/platform.sh" smoke cluster
+"${SCRIPT_DIR}/../platform/platform.sh" cluster smoke
 
 note "Preparing isolated build workspaces"
 mkdir -p "${BUILD_DIR}/rec-server" "${BUILD_DIR}/sdk/java-client" \
@@ -271,12 +270,12 @@ docker exec spark-master kill -0 "${spark_pid:-0}" 2>/dev/null \
 if [[ "${EMBEDDING_ENABLED:-false}" == "true" ]]; then
   note "Starting optional vLLM embedding infrastructure"
   if [[ "${OPENREC_REUSE_IMAGES:-false}" != true ]]; then
-    "${WORKSPACE}/bigdata-platform/platform.sh" build vllm
+    "${SCRIPT_DIR}/../platform/platform.sh" cluster build vllm
   fi
-  "${WORKSPACE}/bigdata-platform/platform.sh" up vllm
+  "${SCRIPT_DIR}/../platform/platform.sh" cluster up vllm
   embedding_ready=false
   for attempt in {1..60}; do
-    if "${WORKSPACE}/bigdata-platform/platform.sh" smoke vllm; then
+    if "${SCRIPT_DIR}/../platform/platform.sh" cluster smoke vllm; then
       embedding_ready=true
       break
     fi

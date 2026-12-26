@@ -6,7 +6,7 @@
   "components": {
     "bigdata-platform": {
       "repository": "https://github.com/open-rec/bigdata-platform.git",
-      "ref": "c53c09e8cd4c989c9906308eeac89f1105a9a248",
+      "ref": "2c9532fd736762cffae292967f3f442545b1237f",
       "required_for": [
         "standalone",
         "cluster"
@@ -21,14 +21,14 @@
     },
     "rank-engine": {
       "repository": "https://github.com/open-rec/rank-engine.git",
-      "ref": "64b9bde6ed3456c526bf3997fe2958aa75e62a30",
+      "ref": "e33f3cb9dc200de6da1945f665c867ea9e1e54c1",
       "required_for": [
         "cluster"
       ]
     },
     "rec-algorithm": {
       "repository": "https://github.com/open-rec/rec-algorithm.git",
-      "ref": "eb4e462ab5d1a5d78a338900878ad5799b263afd",
+      "ref": "4e717560c6ed3ca1ca70b2891f11624b3af9687f",
       "required_for": [
         "standalone",
         "cluster"

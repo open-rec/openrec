@@ -10,14 +10,16 @@ permissions:
 jobs:
   bundle:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - name: Check out tagged distribution
         uses: actions/checkout@v7
         with:
+          path: openrec/openrec
           fetch-depth: 0
 
       - name: Verify tag and distribution versions
+        working-directory: openrec/openrec
         shell: bash
         run: |
           version="$(tr -d '[:space:]' < VERSION)"
@@ -25,13 +27,39 @@ jobs:
           [[ "${version}" != *-dev ]]
 
       - name: Assemble immutable distribution bundle
+        working-directory: openrec/openrec
         run: ./scripts/release/package-release.sh
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Check out pinned model builder and feature consumers
+        working-directory: openrec/openrec
+        env:
+          OPENREC_COMPONENTS: rec-algorithm data-processor rank-engine
+        run: ./scripts/release/checkout-components.sh
+
+      - name: Build and verify the sample CPU model bundle
+        working-directory: openrec/openrec
+        env:
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python model/feature/catalog/publish_catalog.py --check
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+          python -m pip install -r ../rank-engine/requirements-common.txt jieba==0.42.1
+          PYTHONPATH=../rec-algorithm python -m tool.build_default_artifacts \
+            --data data/test --model-root model --epochs 8 --factor-dim 8 --min-auc 0.70
+          python model/bundle.py pack
+          python model/bundle.py --model-root "$RUNNER_TEMP/bootstrap" install dist/openrec-model-*.zip
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          body_path: RELEASE_NOTES.md
+          body_path: openrec/openrec/RELEASE_NOTES.md
           fail_on_unmatched_files: true
           files: |
-            dist/openrec-*.tar.gz
-            dist/openrec-*.sha256
+            openrec/openrec/dist/openrec-*.tar.gz
+            openrec/openrec/dist/openrec-model-*.zip
+            openrec/openrec/dist/openrec-*.sha256

@@ -1,0 +1,13 @@
+services:
+  prometheus:
+    volumes:
+      - ${OPENREC_PLATFORM_DIR:?}/monitoring/rec-server.yml:/etc/prometheus/scrape.d/rec-server.yml:ro
+  grafana:
+    environment:
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SERVER_ROOT_URL: /grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - ${OPENREC_PLATFORM_DIR:?}/monitoring/grafana:/etc/grafana/provisioning/dashboards:ro

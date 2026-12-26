@@ -35,7 +35,7 @@ public record InitOptions(Mode mode, String redisHost, int redisPort, String esH
         return new InitOptions(Mode.parse(args[0]), args[1], Integer.parseInt(args[2]),
                 args[3], Integer.parseInt(args[4]), args[5], args[6],
                 Path.of(args.length > 7 ? args[7] : "data/test"),
-                Path.of(args.length > 8 ? args[8] : "../model"),
+                Path.of(args.length > 8 ? args[8] : "model"),
                 Boolean.parseBoolean(System.getenv().getOrDefault("EMBEDDING_ENABLED", "false")));
     }
 

@@ -8,15 +8,20 @@
 4. Update user documentation, compatibility notes, migrations, and rollback instructions.
 5. Run the quality workflow, standalone E2E, and cluster E2E against the exact manifest.
 6. Confirm image digests, dependency scans, licenses, and sample credentials.
+7. Generate the CPU bundle for the sample inputs, run `python3 model/bundle.py pack` and
+   install it in a fresh directory using [the bundle guide](../model). The tag workflow
+   trains from clean sources and attaches the verified ZIP and SHA-256 to the same release.
+   Keep trained checkpoints, vectors and snapshots out of the source archive.
 
 ## Publish
 
 Create an annotated tag matching `VERSION`:
 
 ```shell
-git switch release/0.2.1
-git tag -a v0.2.1 -m 'OpenRec v0.2.1'
-git push origin v0.2.1
+version="$(cat VERSION)"
+git switch "release/$version"
+git tag -a "v$version" -m "OpenRec v$version"
+git push origin "v$version"
 ```
 
 The release workflow revalidates version consistency, rejects floating component refs, assembles the

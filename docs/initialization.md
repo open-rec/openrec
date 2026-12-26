@@ -1,8 +1,10 @@
 # Initialization from raw data
 
 Both startup modes accept the same raw input contract. The default input is
-`openrec/data/test`; `model/` is a reusable generated artifact directory, not a
-required source of precomputed data.
+`openrec/data/test`. The default artifact path moved from the workspace's sibling
+`model/` checkout to `openrec/model/` in v0.2.2. See [model installation and migration](../model)
+for the optional release asset. The canonical catalog stays in this distribution even when
+you select a different model directory.
 
 ```bash
 # Run from openrec/. Relative paths are resolved from the invoking directory.

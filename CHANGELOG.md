@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Move the canonical feature catalog and bootstrap bundle management under `model/`.
+  Both modes default to this directory. Precomputed rank and recall files travel in a
+  separate model ZIP with a SHA-256 checksum. Existing custom roots remain supported.
+- Inject the OpenRec dashboard, application scrape jobs, replicated topics and scheduler
+  configuration from `platform/`. Use the distribution wrappers for OpenRec deployments.
+
 - Integrate the standalone and cluster regression suites under `autotest/`. Run
   `./autotest/run.sh <mode>` from the distribution without a separate test checkout.
 

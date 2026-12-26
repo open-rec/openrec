@@ -31,5 +31,5 @@ else
 fi
 
 if [[ "${1:-}" == "--with-storage" ]]; then
-  "${SCRIPT_DIR}/../../bigdata-platform/platform.sh" down standalone
+  "${SCRIPT_DIR}/../platform/platform.sh" standalone down
 fi

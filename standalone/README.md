@@ -49,7 +49,7 @@ openrec/
 These are source-build dependencies, not additional standalone services: neither data-processor
 nor rank-engine runs as a standalone application. Startup checks the packaged feature contracts
 and uses rec-algorithm to validate the model bundle. If it is absent or stale, startup rebuilds
-it in the rank-engine image, building that image if necessary. The sibling `model/` directory
+it in the rank-engine image, building that image if necessary. The distribution’s [model directory](../model)
 may be reused when valid or generated on demand.
 
 All commands below start from the `openrec/` workspace root. The serving containers use the values
@@ -119,16 +119,14 @@ Build the two images once, then start only the serving layer. Do not install Red
 on the host.
 
 ```shell
-cd bigdata-platform
-./platform.sh build standalone
-./platform.sh up standalone
-./platform.sh ps
-./platform.sh smoke standalone
-cd ..
+./openrec/platform/platform.sh standalone build
+./openrec/platform/platform.sh standalone up
+./openrec/platform/platform.sh standalone ps
+./openrec/platform/platform.sh standalone smoke
 ```
 
 Bring-up is asynchronous. If `smoke` fails immediately after `up`, inspect
-`./platform.sh logs redis elasticsearch`, wait for both health checks, and run it again.
+`./openrec/platform/platform.sh standalone logs redis elasticsearch`, wait for both health checks, and run it again.
 
 ## 2. Build the Java components
 
@@ -165,7 +163,7 @@ java -cp init/target/rec-example-init-0.2.1-jar-with-dependencies.jar \
 cd ..
 ```
 
-The start script first validates `model/default.manifest.json` against the raw CSV hashes and rebuilds
+The start script first validates `openrec/model/default.manifest.json` against the raw CSV hashes and rebuilds
 stale deployable artifacts. The loader imports users, items, events and feature snapshots into
 Redis. It loads hot, new, item-CF I2I, content I2I, UserCF U2I, and item/user BM25 documents into
 versioned Elasticsearch indexes behind `openrec-recall-{tableName}-active`, and `item_seq_emb` vectors into the per-scene vector
@@ -246,14 +244,13 @@ Open `http://127.0.0.1:12345`.
 
 ## Operations and troubleshooting
 
-Manage storage exclusively through `bigdata-platform`:
+Use the [distribution wrapper](../platform) for storage operations.
 
 ```shell
-cd bigdata-platform
-./platform.sh ps
-./platform.sh logs redis elasticsearch
-./platform.sh restart redis elasticsearch
-./platform.sh down
+./openrec/platform/platform.sh standalone ps
+./openrec/platform/platform.sh standalone logs redis elasticsearch
+./openrec/platform/platform.sh standalone restart redis elasticsearch
+./openrec/platform/platform.sh standalone down
 ```
 
 - A cold Elasticsearch connection can make the first recommendation incomplete. Warm the service
@@ -262,7 +259,7 @@ cd bigdata-platform
   and `filter` excludes exposed items for 24 hours.
 - If the loader cannot connect, confirm that Redis uses host port `6380`, not its container port
   `6379`, and that the Elasticsearch password still matches `bigdata-platform/.env`.
-- `./platform.sh down -v` also deletes stored data. Use it only when a complete reset is intended,
+- `./openrec/platform/platform.sh standalone down -v` also deletes stored data. Use it only when a complete reset is intended,
   then rerun the loader.
 
 

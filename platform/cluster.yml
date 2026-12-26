@@ -1,0 +1,20 @@
+volumes:
+  dag-config:
+    name: openrec-dag-config
+
+services:
+  prometheus:
+    volumes:
+      - ${OPENREC_PLATFORM_DIR:?}/monitoring/rank-engine.yml:/etc/prometheus/scrape.d/rank-engine.yml:ro
+  kafka-init:
+    environment:
+      KAFKA_TOPICS: ${KAFKA_TOPICS:-item,user,event}
+  airflow-scheduler:
+    # LocalExecutor runs authenticated warmup tasks in the scheduler.
+    environment:
+      SERVING_GRAPH_TOKEN: ${SERVING_GRAPH_TOKEN:-openrec-serving-graph-token-change-me}
+    volumes:
+      - dag-config:/opt/openrec/dag-config:ro
+  airflow-dag-processor:
+    volumes:
+      - dag-config:/opt/openrec/dag-config:ro

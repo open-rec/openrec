@@ -147,7 +147,7 @@ fixture user also enables automatic warmup after a rec-server container restart.
 
 The command performs the complete cold-start path:
 
-1. Builds and starts the `bigdata-platform` cluster preset, then runs its infrastructure smoke tests.
+1. Builds and starts the `bigdata-platform` cluster preset with [OpenRec overrides](../platform), then runs its infrastructure smoke tests.
 2. Builds the SDK, Spark feature processor, sample loader, and Web Demo in `.runtime/build`.
 3. Installs the OpenRec Hive entity tables and submits the Spark streaming processor.
 4. Loads bootstrap entities and behavior into Redis, plus sample recall aliases and vectors into Elasticsearch.
@@ -259,7 +259,7 @@ returns 404 and that the rolled-back version survives a rank-engine restart.
 
 Deploy the updated rec-algorithm runner, rec-console and rank-engine together. Catalog endpoints
 `/features` and `/features/validate` now belong to the runner. Runtime releases live in the shared
-model volume, independently of the `model/` repository's default artifacts. Compose runs
+model volume, independently of the [bootstrap model](../model) artifacts. Compose runs
 `rank-artifact-init` to give Spark ownership of existing release/training directories; it leaves
 online activation records unchanged. When using `--no-deps`, run that init service explicitly.
 
@@ -310,7 +310,7 @@ faster restart:
 Only an explicit platform volume deletion removes persisted data:
 
 ```shell
-./bigdata-platform/platform.sh down -v
+./openrec/platform/platform.sh cluster down -v
 ```
 
 The cluster stop command does not touch `standalone` processes or containers.
@@ -324,8 +324,8 @@ The cluster stop command does not touch `standalone` processes or containers.
 | Processing | Not required | Spark data-processor writes Redis and Hive-backed storage |
 | Ranking service | Disabled | rank-engine container |
 | Airflow workflow | Not required | Bootstrap, daily recall, model release, and rollback DAGs |
-| Default artifact bootstrap | Hash-validated `model/` reuse or rebuild | Same validated bootstrap bundle; runtime releases are separate and do not overwrite repository defaults |
-| Recall publishing | `model/recall` import | Spark staging writes with `rec-console` version control |
+| Default artifact bootstrap | Hash-validated `openrec/model/` reuse or rebuild | Same validated bootstrap bundle; runtime releases are separate and do not overwrite repository defaults |
+| Recall publishing | `openrec/model/recall` import | Spark staging writes with `rec-console` version control |
 | rec-server profile | `standalone` | `cluster` |
 | Exposure collection | Synthetic exposure enabled | Synthetic exposure disabled; browser reports cards visible at least 50% through Push API |
 
@@ -337,8 +337,8 @@ and Web Demo. Runtime configuration selects the deployment behavior.
 Inspect each ownership layer independently:
 
 ```shell
-./bigdata-platform/platform.sh ps
-./bigdata-platform/platform.sh logs airflow-api-server spark-master kafka-1
+./openrec/platform/platform.sh cluster ps
+./openrec/platform/platform.sh cluster logs airflow-api-server spark-master kafka-1
 docker compose -f openrec/cluster/docker-compose.yml ps
 docker compose -f openrec/cluster/docker-compose.yml logs rec-server rank-engine rec-algorithm-runner rec-console
 docker exec spark-master cat /tmp/openrec-data-processor.log

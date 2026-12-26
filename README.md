@@ -57,9 +57,11 @@ repository defines which component versions are known to work together.
 
 ## Feature and model lifecycle
 
-The canonical global feature definitions live in `model/feature/catalog`; rec-algorithm and
-data-processor carry validated copies. The model repository also holds generated bootstrap
-artifacts. Runtime training versions are stored separately in the shared model artifact volume.
+The [model module](model) owns the canonical feature catalog and the default rank and recall
+bundle. rec-algorithm and data-processor carry validated copies of the feature definitions.
+Both modes generate missing artifacts locally. Stable releases starting with v0.2.2 also offer
+an optional CPU bundle via `python3 model/bundle.py download` after component checkout.
+Runtime training versions stay in the shared model artifact volume.
 rec-console selects supported LR/FM/LightGBM feature subsets and triggers Airflow; rec-algorithm prepares
 samples with Spark and trains/evaluates in an isolated offline process. rank-engine only loads
 published versions and performs online inference. Training never automatically publishes.
@@ -84,6 +86,8 @@ manifest:
 ```text
 openrec/
 ├── openrec/
+│   ├── model/
+│   └── platform/
 ├── bigdata-platform/
 ├── data-processor/
 ├── rank-engine/
@@ -180,6 +184,8 @@ Use disposable data for full regression.
 | [`release/openrec.json`](release/openrec.json) | Distribution version, component repositories, refs, and compatibility metadata |
 | [`standalone`](standalone) | Minimum complete deployment and smoke acceptance |
 | [`cluster`](cluster) | Distributed deployment and lifecycle acceptance suites |
+| [`model`](model) | Feature catalog, validated bootstrap artifacts and bundle tools |
+| [`platform`](platform) | OpenRec monitoring, Kafka and Airflow overrides for the independent data platform |
 | [`autotest`](autotest) | Functional regression suites for APIs, Web Demo, console and cluster workflows |
 | [`data`](data) | Small committed dataset for deterministic CI and evaluation |
 | [`init`](init) | Redis and Elasticsearch data/recall loader |

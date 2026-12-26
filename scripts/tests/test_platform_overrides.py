@@ -1,0 +1,71 @@
+"""Exercise the real platform wrapper without starting or stopping containers."""
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+PLATFORM = ROOT.parent / "bigdata-platform"
+CHECK_TOPICS = runpy.run_path(str(ROOT / "platform/check_topics.py"))["check"]
+
+
+def configuration(mode=None, **overrides):
+    env = dict(os.environ)
+    for key in ("KAFKA_TOPICS", "COMPOSE_FILE", "OPENREC_MODEL_ROOT", "AIRFLOW_DAGS_PATH"):
+        env.pop(key, None)
+    env.update(SERVING_GRAPH_TOKEN="test-injection", **overrides)
+    cmd = ([ROOT / "platform/platform.sh", mode] if mode else [PLATFORM / "platform.sh"])
+    result = subprocess.run([*cmd, "config", "--format", "json"], env=env,
+                            cwd=ROOT / "init", check=True, text=True, stdout=subprocess.PIPE)
+    return json.loads(result.stdout)["services"]
+
+
+def mounts(services, name):
+    return {v["target"]: v["source"] for v in services[name]["volumes"]}
+
+
+class PlatformOverridesTest(unittest.TestCase):
+    def test_generic_platform_is_usable_without_an_application(self):
+        base = configuration()
+        self.assertFalse(base["kafka-init"]["environment"]["KAFKA_TOPICS"])
+        self.assertNotIn("/etc/grafana/provisioning/dashboards", mounts(base, "grafana"))
+        self.assertNotIn("GF_AUTH_ANONYMOUS_ENABLED", base["grafana"]["environment"])
+        self.assertNotIn("SERVING_GRAPH_TOKEN", base["airflow-scheduler"]["environment"])
+        self.assertNotIn("/opt/openrec/dag-config", mounts(base, "airflow-scheduler"))
+        path = mounts(base, "prometheus")["/etc/prometheus/prometheus.yml"]
+        self.assertNotRegex(Path(path).read_text(), "rec-server|rank-engine")
+        self.assertEqual(configuration(KAFKA_TOPICS="one,two")["kafka-init"]["environment"]
+                         ["KAFKA_TOPICS"], "one,two")
+
+    def test_application_targets_and_dag_contracts(self):
+        for mode in ("standalone", "cluster"):
+            with self.subTest(mode=mode):
+                services = configuration(mode)
+                grafana = mounts(services, "grafana")
+                dashboard = Path(grafana["/etc/grafana/provisioning/dashboards"]) / "json/rec-server-api.json"
+                self.assertEqual(json.loads(dashboard.read_text())["uid"], "openrec-rec-server-api")
+                jobs = {Path(path).stem for target, path in mounts(services, "prometheus").items()
+                        if target.startswith("/etc/prometheus/scrape.d/")}
+                self.assertEqual(jobs, {"rec-server", "rank-engine"} if mode == "cluster" else {"rec-server"})
+                topics = services["kafka-init"]["environment"]["KAFKA_TOPICS"]
+                self.assertEqual(topics, "item,user,event" if mode == "cluster" else "")
+                for name in ("airflow-api-server", "airflow-init", "airflow-dag-processor", "airflow-scheduler"):
+                    env = services[name]["environment"]
+                    expected = "test-injection" if mode == "cluster" and name == "airflow-scheduler" else None
+                    self.assertEqual(env.get("SERVING_GRAPH_TOKEN"), expected)
+                if mode == "cluster":
+                    for name in ("airflow-scheduler", "airflow-dag-processor"):
+                        volumes = mounts(services, name)
+                        self.assertEqual(Path(volumes["/opt/airflow/dags"]).resolve(),
+                                         ROOT / "cluster/airflow/dags")
+                        self.assertEqual(volumes["/opt/openrec/dag-config"], "dag-config")
+
+    def test_replication_check_covers_all_ingestion_topics(self):
+        lines = [f"Topic: {topic} PartitionCount: 12 ReplicationFactor: 3"
+                 for topic in ("user", "item", "event")]
+        CHECK_TOPICS(lines)
+        for bad in (lines[1:], [lines[0][:-1] + "30", *lines[1:]]):
+            with self.assertRaisesRegex(SystemExit, "user"):
+                CHECK_TOPICS(bad)
