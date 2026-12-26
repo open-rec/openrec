@@ -71,7 +71,7 @@ def openrec_daily_user_recall():
         return {"algorithm": algorithm, "date": business_date, "revision": revision}
 
     @task
-    def verify_aliases_and_online_recall(business_date, revision, algorithms):
+    def verify_aliases_and_online_recall(business_date, revision, algorithms, **context):
         version = business_date.replace("-", "")
         for algorithm in algorithms:
             table = SERVING_TABLES[algorithm]
@@ -80,11 +80,26 @@ def openrec_daily_user_recall():
             if (release.get("active_indexes") or []) != [expected]:
                 raise RuntimeError("%s alias did not activate %s: %s" %
                                    (algorithm, expected, release))
+        conf = getattr(context.get("dag_run"), "conf", None) or {}
+        if "probe" in conf:
+            probe = conf["probe"]
+        else:
+            try:
+                probes = json.loads(CONFIG_PATH.with_name("probes.json").read_text())
+                probe = probes.get("user")
+            except FileNotFoundError:
+                probe = None
+        if not probe:
+            return {"aliases": "verified", "online": "skipped", "reason": "no probe configured"}
+        if not all(probe.get(field) for field in ("userId", "scene", "query")):
+            raise ValueError("probe requires userId, scene and query")
         response = _request(REC_SERVER + "/api/recommend/user", method="POST", body={
             "requestId": "daily-user-recall-smoke", "body": {
-                "scene": "scene_0", "size": 50, "userId": "user_0",
-                "deviceId": "daily-user-recall-smoke", "params": {"query": "CN"}, "debug": True,
+                "scene": probe["scene"], "size": 50, "userId": probe["userId"],
+                "deviceId": "daily-user-recall-smoke", "params": {"query": probe["query"]}, "debug": True,
             }})
+        if response.get("code") != 200 or response.get("status") is not True:
+            raise RuntimeError("recommendation failed: %s" % response)
         diagnostics = (response.get("data") or {}).get("recallDiagnostics") or []
         channels = {entry.get("channel") for entry in diagnostics
                     if entry.get("status") == "SUCCESS" and entry.get("candidateCount", 0) > 0}
@@ -92,6 +107,7 @@ def openrec_daily_user_recall():
         if missing:
             raise RuntimeError("online user recall misses channels %s: %s" %
                                (sorted(missing), response))
+        return {"aliases": "verified", "online": "verified"}
 
     business_date = "{{ dag_run.conf['business_date'] if dag_run and dag_run.conf.get('business_date') else (data_interval_start | ds) }}"
     revision = "{{ dag_run.conf.get('revision', '%s') if dag_run else '%s' }}" % (

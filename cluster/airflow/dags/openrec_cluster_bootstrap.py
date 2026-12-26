@@ -234,20 +234,9 @@ def openrec_cluster_bootstrap():
 
     @task(retries=6, retry_delay=timedelta(seconds=10))
     def recommendation_smoke():
-        # Redis persists across cluster restarts. Previous smoke requests write
-        # exposure events for
-        # user_0, which can eventually filter every sample candidate and make a
-        # healthy chain look
-        # empty. Clear only this smoke user's exposure state before and after
-        # the request.
-        exposure_key = "event:{user_0}:scene_0:expose"
-        _redis_command("DEL", exposure_key)
-        try:
-            response = _recommendation_request(
-                "airflow-cluster-smoke-%s" % uuid.uuid4().hex
-            )
-        finally:
-            _redis_command("DEL", exposure_key)
+        response = _recommendation_request(
+            "airflow-cluster-smoke-%s" % uuid.uuid4().hex
+        )
         if response.get("code") != 200 or response.get("status") is not True:
             raise RuntimeError("recommendation failed: %s" % response)
         # JsonRes wraps the business payload in `data`; retain top-level

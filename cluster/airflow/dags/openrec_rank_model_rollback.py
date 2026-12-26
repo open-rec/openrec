@@ -10,7 +10,8 @@ from airflow.models.param import Param
 
 @dag(dag_id="openrec_rank_model_rollback", schedule=None, catchup=False,
      start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
-     params={"scene": Param("scene_0", type="string"),
+     params={"scene": Param("global", type="string"),
+             "target_type": Param("item", enum=["item", "user"]),
              "target_version": Param("", type=["null", "string"])},
      tags=["openrec", "rank", "rollback"],
      description="Atomically reactivate a retained evaluated rank model")
@@ -18,7 +19,8 @@ def rollback_model():
     @task
     def rollback(**context):
         conf, params = context["dag_run"].conf or {}, context["params"]
-        body = {"scene": conf.get("scene", params["scene"]),
+        body = {"target_type": conf.get("target_type", params["target_type"]),
+                "scene": conf.get("scene", params["scene"]),
                 "target_version": conf.get("target_version") or params.get("target_version") or None}
         request = urllib.request.Request(
             "http://rec-console:8095/api/models/releases/rollback",

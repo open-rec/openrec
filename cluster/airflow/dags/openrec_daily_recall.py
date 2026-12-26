@@ -1,7 +1,6 @@
 """Compute daily recall tables and atomically publish them to Elasticsearch."""
 
 import json
-import socket
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -54,18 +53,6 @@ def _request(url, method="GET", body=None, headers=None, timeout=30, context=Non
         raise RuntimeError("%s returned HTTP %s: %s" % (url, error.code, payload)) from error
 
 
-def _redis_command(*parts):
-    encoded = [str(part).encode() for part in parts]
-    request = b"*%d\r\n" % len(encoded)
-    request += b"".join(b"$%d\r\n%s\r\n" % (len(part), part) for part in encoded)
-    with socket.create_connection(("redis", 6379), timeout=10) as connection:
-        connection.sendall(request)
-        response = connection.recv(4096)
-    if not response or response.startswith(b"-"):
-        raise RuntimeError("Redis command failed: %r" % response)
-    return response
-
-
 @dag(
     dag_id="openrec_daily_recall",
     schedule=CONFIG["schedule"],
@@ -99,9 +86,15 @@ def openrec_daily_recall():
     # Newly activated indexes and rank batches may need a cold-start request.
     # Keep checking all channels; retry transient latency just like bootstrap.
     @task(retries=6, retry_delay=timedelta(seconds=10))
-    def verify_aliases_and_online_recall(business_date, revision, algorithms):
+    def verify_aliases_and_online_recall(business_date, revision, algorithms, **context):
         version = business_date.replace("-", "")
-        for algorithm in (item for item in algorithms if item != "item_seq_emb"):
+        for algorithm in algorithms:
+            if algorithm == "item_seq_emb":
+                aliases = _request(REC_CONSOLE + "/api/recall/sequence-aliases")
+                if not aliases or any(indexes != [f"{alias}-{version}-{revision}"]
+                                      for alias, indexes in aliases.items()):
+                    raise RuntimeError("sequence alias version mismatch: %s" % aliases)
+                continue
             serving_table = SERVING_TABLES[algorithm]
             expected = "openrec-recall-%s-%s-%s" % (serving_table, version, revision)
             release = _request("%s/api/recall/releases/%s" % (REC_CONSOLE, serving_table))
@@ -110,21 +103,30 @@ def openrec_daily_recall():
                 raise RuntimeError("%s active indexes are %s, expected %s" %
                                    (algorithm, active, expected))
 
-        exposure_key = "event:{user_0}:scene_0:expose"
-        _redis_command("DEL", exposure_key)
-        try:
-            response = _request(
-                REC_SERVER + "/api/recommend",
-                method="POST",
-                headers={"Content-Type": "application/json"},
-                body={"requestId": "daily-recall-smoke", "body": {
-                    "scene": "scene_0", "size": 50, "userId": "user_0",
-                    "deviceId": "daily-recall-smoke", "type": "click", "debug": True,
-                    "params": {"query": "category_0"},
-                }},
-            )
-        finally:
-            _redis_command("DEL", exposure_key)
+        conf = getattr(context.get("dag_run"), "conf", None) or {}
+        if "probe" in conf:
+            probe = conf["probe"]
+        else:
+            try:
+                probes = json.loads(CONFIG_PATH.with_name("probes.json").read_text())
+                probe = probes.get("item")
+            except FileNotFoundError:
+                probe = None
+        if not probe:
+            return {"aliases": "verified", "online": "skipped", "reason": "no probe configured"}
+        if not all(probe.get(field) for field in ("userId", "scene", "query")):
+            raise ValueError("probe requires userId, scene and query")
+        response = _request(
+            REC_SERVER + "/api/recommend", method="POST",
+            headers={"Content-Type": "application/json"},
+            body={"requestId": "daily-recall-smoke", "body": {
+                "scene": probe["scene"], "size": 50, "userId": probe["userId"],
+                "deviceId": "daily-recall-smoke", "type": "click", "debug": True,
+                "params": {"query": probe["query"]},
+            }},
+        )
+        if response.get("code") != 200 or response.get("status") is not True:
+            raise RuntimeError("recommendation failed: %s" % response)
         diagnostics = (response.get("data") or {}).get("recallDiagnostics") or []
         channels = {entry.get("channel") for entry in diagnostics
                     if entry.get("status") == "SUCCESS" and entry.get("candidateCount", 0) > 0}
@@ -135,6 +137,7 @@ def openrec_daily_recall():
         missing = online_channels - channels
         if missing:
             raise RuntimeError("online recall misses channels %s: %s" % (sorted(missing), response))
+        return {"aliases": "verified", "online": "verified"}
 
     # Keep the fallback outside dict.get(): Airflow 3/Jinja eagerly renders
     # function arguments, while manually triggered runs have no data interval.

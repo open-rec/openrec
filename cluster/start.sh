@@ -254,7 +254,7 @@ if docker exec spark-master test -f "${SPARK_PID_FILE}"; then
   docker exec spark-master kill -0 "${old_spark_pid}" 2>/dev/null \
     && die "Spark data-processor is already running (container pid ${old_spark_pid})"
 fi
-docker cp "${BUILD_DIR}/data-processor/spark/target/rec-spark-0.2.0.jar" \
+docker cp "${BUILD_DIR}/data-processor/spark/target/rec-spark-0.2.1.jar" \
   spark-master:/tmp/openrec-data-processor.jar
 docker exec -d spark-master bash -lc \
   "echo \$\$ >${SPARK_PID_FILE}; exec /opt/spark/bin/spark-submit --class com.openrec.dp.spark.SparkFeatureJob --master spark://spark-master:7077 --total-executor-cores ${OPENREC_SPARK_TOTAL_EXECUTOR_CORES:-4} /tmp/openrec-data-processor.jar >${SPARK_LOG_FILE} 2>&1"
@@ -298,6 +298,23 @@ else
   docker compose -f "${SCRIPT_DIR}/docker-compose.yml" up -d --build --wait --wait-timeout 300
 fi
 
+# The daily DAGs read the same sample chosen for this dataset. No Redis cleanup is needed.
+docker exec -i rec-console python - "${smoke_user}" "${smoke_scene}" "${smoke_item_query}" "${smoke_user_query}" <<'PYTHON'
+import json
+import os
+import sys
+from pathlib import Path
+
+user, scene, item_query, user_query = sys.argv[1:]
+path = Path(os.environ["DAG_CONFIG_DIR"]) / "probes.json"
+temporary = path.with_suffix(".tmp")
+temporary.write_text(json.dumps({
+    target: {"userId": user, "scene": scene, "query": query}
+    for target, query in [("item", item_query), ("user", user_query)] if user and scene and query
+}))
+temporary.replace(path)
+PYTHON
+
 if [[ -n "${OPENREC_GRAPH_NODE_TIMEOUT_MS:-}" ]]; then
   note "Configuring graph deadlines for functional acceptance"
   python3 "${WORKSPACE}/openrec/scripts/runtime/configure-functional-graph.py" \
@@ -317,7 +334,7 @@ fi
 
 port_in_use 12345 && die "Web Demo port 12345 is already occupied"
 start_jar "Web Demo" "${STATE_DIR}/web.pid" "${LOG_DIR}/web.log" \
-  "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.0.jar" \
+  "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.1.jar" \
   --server.port=12345 --demo.exposure-mode=viewport
 wait_for_url "Web Demo" http://127.0.0.1:12345/
 

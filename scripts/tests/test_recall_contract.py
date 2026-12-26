@@ -4,6 +4,7 @@ import csv
 import json
 import runpy
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 WORKSPACE = Path(__file__).resolve().parents[3]
@@ -112,12 +113,58 @@ class RecallContractTest(unittest.TestCase):
             if '/api/recall/releases/' in url:
                 table = url.rsplit('/', 1)[-1]
                 return {'active_indexes': [f'openrec-recall-{table}-20261017-r001']}
-            return {'data': {'recallDiagnostics': [{'channel': channel, 'status': 'SUCCESS', 'candidateCount': 5}
+            return {'code': 200, 'status': True, 'data': {'recallDiagnostics': [{'channel': channel, 'status': 'SUCCESS', 'candidateCount': 5}
                                          for channel in values['RECALL_TYPES'].values()]}}
         values['_request'] = request
         exec(compile(ast.Module(body=[function], type_ignores=[]), str(path), 'exec'), values)
         values['verify_aliases_and_online_recall']('2026-10-17', 'r001',
-                                                   values['DEFAULT_CONFIG']['algorithms'])
+                                                   values['DEFAULT_CONFIG']['algorithms'],
+                                                   dag_run=SimpleNamespace(conf={"probe": {
+                                                       "userId": "u", "scene": "s", "query": "test"}}))
+
+    def test_daily_verification_is_read_only_and_checks_sequence_aliases(self):
+        for filename in ('openrec_daily_recall.py', 'openrec_daily_user_recall.py'):
+            path = DAGS / filename
+            self.assertNotIn('_redis_command', path.read_text())
+            values = constants(path)
+            function = next(node for node in ast.walk(ast.parse(path.read_text()))
+                            if isinstance(node, ast.FunctionDef)
+                            and node.name == 'verify_aliases_and_online_recall')
+            function.decorator_list = []
+            probe = dict(scene="books", userId="reader", query="fiction")
+            calls = []
+            alias = 'books-item-seq-emb-index'
+            aliases = {alias: [alias + '-20261226-r001']}
+
+            def request(url, **kwargs):
+                if url.endswith('sequence-aliases'):
+                    return aliases
+                if '/api/recall/releases/' in url:
+                    table = url.rsplit('/', 1)[-1]
+                    return {'active_indexes': [f'openrec-recall-{table}-20261226-r001']}
+                calls.append(kwargs['body']['body'])
+                return {'code': 200, 'status': True, 'data': {'recallDiagnostics': [
+                    dict(channel=c, status='SUCCESS', candidateCount=2)
+                    for c in values['RECALL_TYPES'].values()]}}
+
+            values['_request'] = request
+            exec(compile(ast.Module(body=[function], type_ignores=[]), str(path), 'exec'), values)
+            verify = values['verify_aliases_and_online_recall']
+            args = ('2026-12-26', 'r001', values['DEFAULT_CONFIG']['algorithms'])
+            run = SimpleNamespace(conf={'probe': None})
+            self.assertEqual(verify(*args, dag_run=run)['online'], 'skipped')
+            self.assertEqual(calls, [])
+            run.conf['probe'] = probe
+            self.assertEqual(verify(*args, dag_run=run)['online'], 'verified')
+            self.assertEqual(calls[0]['userId'], 'reader')
+            self.assertEqual(calls[0]['scene'], 'books')
+            self.assertEqual(calls[0]['params']['query'], 'fiction')
+            if 'item_seq_emb' in args[-1]:
+                aliases[alias] = ['stale']
+                with self.assertRaisesRegex(RuntimeError, 'sequence alias'):
+                    verify(*args, dag_run=run)
+                self.assertEqual(len(calls), 1)
+        self.assertNotIn('_redis_command("DEL"', (DAGS / 'openrec_cluster_bootstrap.py').read_text())
 
     def test_language_vector_tables_match_bundle_and_entity_ids(self):
         import hashlib
