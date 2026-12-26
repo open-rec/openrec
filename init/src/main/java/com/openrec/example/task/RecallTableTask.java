@@ -2,16 +2,11 @@ package com.openrec.example.task;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
-import co.elastic.clients.elasticsearch.indices.CreateIndexRequest;
-import co.elastic.clients.elasticsearch.indices.DeleteIndexRequest;
-import co.elastic.clients.elasticsearch.indices.ExistsRequest;
-import co.elastic.clients.transport.endpoints.BooleanResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.LocalDate;
@@ -41,8 +36,7 @@ public final class RecallTableTask implements InitTask {
             "    \"right_user\": {\"type\": \"keyword\"},\n" +
             "    \"score\": {\"type\": \"double\"},\n" +
             "    \"publish_time\": {\"type\": \"long\"}\n" +
-            "  }},\n" +
-            "  \"aliases\": {\"%s\": {}}\n" +
+            "  }}\n" +
             "}";
 
 
@@ -61,28 +55,12 @@ public final class RecallTableTask implements InitTask {
         ElasticsearchClient esClient = context.elasticsearch();
         String csvPath = context.model(relativePath).toString();
         String version = LocalDate.now(ZoneOffset.UTC).format(DateTimeFormatter.BASIC_ISO_DATE);
-        String indexName = bootstrapRecallIndexName(kind, version);
+        String indexName = bootstrapRecallIndexName(kind, version) + System.currentTimeMillis();
         String aliasName = String.format("openrec-recall-%s-active", kind);
-        try (Reader reader = Files.newBufferedReader(Paths.get(csvPath))) {
-            BooleanResponse aliasExists = esClient.indices().existsAlias(a -> a.name(aliasName));
-            if (aliasExists.value()) {
-                Set<String> aliasedIndexes = esClient.indices().getAlias(a -> a.name(aliasName))
-                        .result().keySet();
-                for (String aliasedIndex : aliasedIndexes) {
-                    esClient.indices().delete(DeleteIndexRequest.of(i -> i.index(aliasedIndex)));
-                }
-            }
-            BooleanResponse currentIndexExists = esClient.indices()
-                    .exists(ExistsRequest.of(i -> i.index(indexName)));
-            if (currentIndexExists.value()) {
-                esClient.indices().delete(DeleteIndexRequest.of(i -> i.index(indexName)));
-            }
-            boolean created = esClient.indices().create(CreateIndexRequest.of(i -> i.index(indexName)
-                    .withJson(new StringReader(String.format(RECALL_INDEX, aliasName))))).acknowledged();
-            if (!created) {
-                throw new IllegalStateException(indexName + " create failed");
-            }
-
+        try (StagedIndexes staged = new StagedIndexes(esClient);
+             Reader reader = Files.newBufferedReader(Paths.get(csvPath))) {
+            staged.create(indexName, RECALL_INDEX);
+            long total = 0;
             long now = System.currentTimeMillis() / 1000;
             Iterable<CSVRecord> records = CSVFormat.DEFAULT.withFirstRecordAsHeader()
                     .withIgnoreEmptyLines(true).withTrim().parse(reader);
@@ -116,6 +94,7 @@ public final class RecallTableTask implements InitTask {
                         ? record.get("scene") + ":" + record.get("user") + ":" + record.get("item")
                         : record.get("scene") + ":" + record.get("item");
                 bulk.operations(op -> op.index(idx -> idx.index(indexName).id(id).document(document)));
+                total++;
                 batchCount++;
                 if (batchCount == 1000) {
                     if (esClient.bulk(bulk.build()).errors()) {
@@ -128,6 +107,8 @@ public final class RecallTableTask implements InitTask {
             if (batchCount > 0 && esClient.bulk(bulk.build()).errors()) {
                 throw new IllegalStateException(indexName + " bulk load failed");
             }
+            staged.validate(aliasName, indexName, total);
+            staged.activate();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

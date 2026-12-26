@@ -2,10 +2,6 @@ package com.openrec.example.task;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
-import co.elastic.clients.elasticsearch.indices.CreateIndexRequest;
-import co.elastic.clients.elasticsearch.indices.DeleteIndexRequest;
-import co.elastic.clients.elasticsearch.indices.ExistsRequest;
-import co.elastic.clients.transport.endpoints.BooleanResponse;
 import com.openrec.example.util.JsonUtil;
 import com.openrec.proto.model.VectorResult;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +10,6 @@ import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.lang3.tuple.Pair;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.StringReader;
 import java.nio.file.Files;
 import java.util.*;
 import com.openrec.example.InitContext;
@@ -52,7 +47,8 @@ public final class SequenceEmbeddingTask implements InitTask {
     @Override
     public void execute(InitContext context) {
         ElasticsearchClient esClient = context.elasticsearch();
-        try (Reader reader = Files.newBufferedReader(context.model("recall/item/item_seq_emb.csv"))) {
+        try (StagedIndexes staged = new StagedIndexes(esClient);
+             Reader reader = Files.newBufferedReader(context.model("recall/item/item_seq_emb.csv"))) {
             Iterable<CSVRecord> records = CSVFormat.DEFAULT
                     .withFirstRecordAsHeader()
                     .withIgnoreEmptyLines(true)
@@ -71,33 +67,9 @@ public final class SequenceEmbeddingTask implements InitTask {
 
             for (Map.Entry<String, List<Pair<String, List<Double>>>> entry : sceneItemVectorsMap.entrySet()) {
                 String scene = entry.getKey();
-                String indexName = String.format("%s-item-seq-emb-index", scene);
-
-                // The daily publisher migrates this legacy serving index to an alias pointing at a
-                // versioned index. Elasticsearch deliberately rejects DELETE /{alias}; resolve and
-                // delete its concrete targets first so repeated standalone/cluster bootstrap runs
-                // remain idempotent regardless of which representation currently exists.
-                BooleanResponse aliasExists = esClient.indices().existsAlias(a -> a.name(indexName));
-                if (aliasExists.value()) {
-                    Set<String> aliasedIndexes = new HashSet<>(esClient.indices()
-                            .getAlias(a -> a.name(indexName)).result().keySet());
-                    for (String aliasedIndex : aliasedIndexes) {
-                        esClient.indices().delete(DeleteIndexRequest.of(i -> i.index(aliasedIndex)));
-                    }
-                } else {
-                    ExistsRequest existsRequest = ExistsRequest.of(i -> i.index(indexName));
-                    BooleanResponse response = esClient.indices().exists(existsRequest);
-                    if (response.value()) {
-                        esClient.indices().delete(DeleteIndexRequest.of(i -> i.index(indexName)));
-                    }
-                }
-                CreateIndexRequest indexRequest = CreateIndexRequest
-                        .of(i -> i.index(indexName).withJson(new StringReader(ITEM_VECTOR_INDEX)));
-                boolean created = esClient.indices().create(indexRequest).acknowledged();
-                if (!created) {
-                    throw new IllegalStateException(indexName + " create failed");
-                }
-
+                String alias = String.format("%s-item-seq-emb-index", scene);
+                String indexName = alias + "-bootstrap-" + UUID.randomUUID();
+                staged.create(indexName, ITEM_VECTOR_INDEX);
                 List<Pair<String, List<Double>>> itemVectors = entry.getValue();
                 int total = itemVectors.size();
                 int batch = 10;
@@ -107,7 +79,7 @@ public final class SequenceEmbeddingTask implements InitTask {
                     int finalI = i;
                     count++;
                     bulkReqBuilder.operations(op -> op.index(o -> o.index(indexName)
-                            .id(String.valueOf(finalI))
+                            .id(itemVectors.get(finalI).getKey())
                             .document(new VectorResult(
                                     String.valueOf(itemVectors.get(finalI).getKey()),
                                     itemVectors.get(finalI).getValue()))));
@@ -124,7 +96,9 @@ public final class SequenceEmbeddingTask implements InitTask {
                         throw new IllegalStateException(indexName + " bulk load failed");
                     }
                 }
+                staged.validate(alias, indexName, total);
             }
+            staged.activate();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
