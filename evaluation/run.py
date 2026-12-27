@@ -16,6 +16,8 @@ from scripts.lib.item_api import connection, decode, get
 from .boards import BOARDS, PROTOCOL, board_markdown, diagnostics, replay, verify_web
 from .dataset import FIXTURE, ROOT, digest, load, prepare, read_rows, write_json
 from .metrics import Summary
+from .paired import diagnose
+from .public import NEWS, VIDEO, prepare_public
 
 RUNTIME = ROOT / "evaluation/.runtime"
 
@@ -117,7 +119,15 @@ def evaluate(args):
             raise ValueError("specify --server for an isolated deployment of this training snapshot")
         root = args.distribution_root
         manifest = json.loads((root / "release/openrec.json").read_text())
-        model_hash = verify_model(train, args.model_root or args.split / "models", root)
+        model_root = args.model_root or args.split / "models"
+        model_hash = verify_model(train, model_root, root)
+        lr_manifest = model_root / "rank/item/lr/lr.manifest.json"
+        if lr_manifest.is_file():
+            lr = json.loads(lr_manifest.read_text())
+            report["bootstrap_lr"] = {
+                "validation_auc": lr["metrics"]["auc"],
+                "minimum_auc": lr["gate"]["min_auc"],
+            }
         report.update(
             distribution=manifest["version"],
             model_sha256=model_hash,
@@ -137,7 +147,7 @@ def evaluate(args):
         verify_web(args)
     output.mkdir(parents=True, exist_ok=False)
     if product:
-        replay(args, report, cases, catalog)
+        replay(args, report, cases, catalog, output)
         failed = any(row["errors"] for row in report["boards"].values())
     else:
         # Retain the historical query and click-count controls for reproducibility.
@@ -190,6 +200,14 @@ def compare(a, b, board=None):
     after_version = b.get("distribution") or b["driver"]
     lines = [f"## {a['mode']} · K = {a['k']} · {before_version} → {after_version}"]
     for name, left, right in pairs:
+        if name == "guess" and a["mode"] == "cluster":
+            gates = [report.get("bootstrap_lr", {}).get("minimum_auc", 0.7) for report in (a, b)]
+            if gates[0] != gates[1]:
+                raise ValueError("different bootstrap LR validation gates")
+            if gates[0] < 0.70:
+                lines.extend(
+                    ["", "Diagnostic only. The configured LR gate is below the release default."]
+                )
         for row in (left, right):
             if (
                 row["errors"]
@@ -227,6 +245,15 @@ def main():
     build.add_argument("--data", type=Path, default=FIXTURE)
     build.add_argument("--cutoff", type=int, help="Unix seconds, mandatory for custom data")
     build.add_argument("--split", type=Path, default=RUNTIME / "split")
+    public = commands.add_parser("public", help="prepare a public dataset from local files")
+    public.add_argument("dataset", choices=(NEWS, VIDEO))
+    public.add_argument("--raw", required=True, type=Path)
+    public.add_argument("--output", required=True, type=Path)
+    paired = commands.add_parser("paired", help="diagnose two For you runs with --save-lists")
+    paired.add_argument("baseline", type=Path)
+    paired.add_argument("candidate", type=Path)
+    paired.add_argument("--split", required=True, type=Path)
+    paired.add_argument("--output", required=True, type=Path)
     diff = commands.add_parser("compare", help="compare two reports for the same workload")
     diff.add_argument("reports", nargs=2, type=Path)
     diff.add_argument("--board", choices=BOARDS, help="compare just this tab in both reports")
@@ -259,6 +286,11 @@ def main():
             command.add_argument(
                 "--experiment", default="default", help="enabled item DAG route for guess"
             )
+            command.add_argument(
+                "--save-lists",
+                action="store_true",
+                help="write private For you lists for paired diagnostics",
+            )
             command.add_argument("--timeout", type=float, default=5)
     args = parser.parse_args()
     try:
@@ -266,6 +298,20 @@ def main():
             result = prepare(args.data, args.split, args.cutoff)
             print(f"Prepared {result['cases']} cases at {args.split}")
             print(f"Training data: {args.split / 'train'}")
+            return 0
+        if args.mode == "public":
+            split, counts = prepare_public(args.dataset, args.raw, args.output)
+            print(f"Prepared {split['cases']} cases in {args.output / 'split'}")
+            print(
+                f"Future positive user/item pairs in catalog: {counts['in_catalog']} of {counts['raw_user_item_pairs']}"
+            )
+            return 0
+        if args.mode == "paired":
+            if args.output.exists():
+                raise ValueError("choose a new output file")
+            result = diagnose(args.split, args.baseline, args.candidate)
+            write_json(args.output, result)
+            print(f"Wrote paired diagnostics for {result['users']} users to {args.output}")
             return 0
         if args.mode == "compare":
             print(compare(*(json.loads(p.read_text()) for p in args.reports), board=args.board))
@@ -280,6 +326,8 @@ def main():
                 and (args.query is not None or args.board not in ("guess", "all"))
             ):
                 parser.error("--experiment applies only to the guess tab")
+            if args.save_lists and (args.query is not None or args.board not in ("all", "guess")):
+                parser.error("--save-lists requires the guess tab")
             if args.query is None and args.k > 10000:
                 parser.error("tab size cannot exceed 10000")
         return evaluate(args)

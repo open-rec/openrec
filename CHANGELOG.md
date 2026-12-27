@@ -5,6 +5,8 @@
 - [Evaluate](evaluation) For you, Popular and New arrivals through the Web Demo
   on held-out clicks. Compare complete strategies by tab and deployment mode with
   [v0.2.2 baselines](evaluation/results/v0.2.2/tabs/README.md).
+- Replay [KuaiRand-1K and EB-NeRD](evaluation/results/v0.2.2/public/README.md)
+  with private user-level pairing, coverage checks and ranking diagnostics.
 - Let [benchmark](benchmark) enforce an optional P99 budget alongside response validity.
   Report JVM CPU time, heap usage, garbage collection pauses and per-node mean timings.
 

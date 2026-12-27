@@ -136,10 +136,11 @@ Use disposable data for full regression.
 
 ## Evaluation
 
-Track each product tab against **the same tab and deployment mode** in the
-[OpenRec v0.2.2 baseline](evaluation/results/v0.2.2/tabs/README.md).
-The v0.2.3 development evaluator replays Web Demo requests against a training
-snapshot and scores the final cards against future clicks.
+[KuaiRand-1K and EB-NeRD measurements](evaluation/results/v0.2.2/public/README.md)
+cover all three Web Demo tabs on held-out behavior logs. Compare the same dataset,
+tab and deployment mode across releases. The report also tracks what changes
+when the Cluster ranking stage is disabled, the candidate limit changes or the
+model weight is set to zero.
 
 | Tab | What reaches the user | Additional checks |
 |---|---|---|
@@ -147,7 +148,8 @@ snapshot and scores the final cards against future clicks.
 | Popular | Active popularity table after exposure filtering | Training clicks per returned card |
 | New arrivals | Active new-item table after exposure filtering | Age and share published within 24 hours of the cutoff |
 
-To try the comparison locally, use two recorded runs of the same Cluster release.
+To try the comparison without downloading datasets, use two recorded Cluster
+runs on the [synthetic startup fixture](evaluation/results/v0.2.2/tabs/README.md).
 
 ```bash
 ./evaluation/run.sh compare evaluation/results/v0.2.2/tabs/cluster-{1,2}.json

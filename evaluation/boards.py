@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 
 from scripts.lib.item_api import connection, finite_number, get
 
-from .dataset import read_rows
+from .dataset import digest, read_rows
 from .metrics import Summary
 
 PROTOCOL = "openrec-tabs-v1"
@@ -82,7 +82,7 @@ def training_context(train, cases):
     return clicks, with_click
 
 
-def score_board(client, board, args, cases, catalog, cutoff, clicks):
+def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None):
     summary = Summary({i: row["category"] for i, row in catalog.items()}, args.k)
     experiment = args.experiment if board == "guess" else "default"
     cards = ranked = age_seconds = fresh = historical_clicks = 0
@@ -103,6 +103,9 @@ def score_board(client, board, args, cases, catalog, cutoff, clicks):
                     age = cutoff - int(catalog[i]["pub_time"])
                     age_seconds += age
                     fresh += age <= 86400
+        if log is not None:
+            # Position in this private file identifies the case in the immutable split.
+            log.write(json.dumps({"outcome": outcome, "ids": ids if outcome == "ok" else []}) + "\n")
         summary.record(outcome, ids, set(case["relevant"]))
     stats = summary.report()
     stats["errors"] = len(cases) - stats["outcomes"].get("ok", 0)
@@ -126,13 +129,21 @@ def verify_web(args):
         raise ValueError("Web Demo recServer must match --server")
 
 
-def replay(args, report, cases, catalog):
+def replay(args, report, cases, catalog, output):
     names = list(BOARDS) if args.board == "all" else [args.board]
     clicks, with_click = training_context(args.split / "train", cases)
     report.update(protocol=PROTOCOL, boards={}, cases_with_prior_click=with_click)
     with closing(connection(args.web, args.timeout)) as client:
         for name in names:
-            stats = score_board(client, name, args, cases, catalog, report["split"]["cutoff"], clicks)
+            params = client, name, args, cases, catalog, report["split"]["cutoff"], clicks
+            if name == "guess" and getattr(args, "save_lists", False):
+                path = output / "guess.jsonl"
+                path.touch(mode=0o600, exist_ok=False)
+                with path.open("w", encoding="utf-8") as log:
+                    stats = score_board(*params, log=log)
+                stats["lists_sha256"] = digest(path)
+            else:
+                stats = score_board(*params)
             report["boards"][name] = stats
             print(f"{name}: {stats['cases']} cases, {stats['errors']} errors", flush=True)
 
@@ -173,6 +184,15 @@ def board_markdown(report):
             f"| {BOARDS[name]} | {row['hits']}/{row['positives']} | {row['errors']} | {scores} |"
         )
     lines += ["", "## Serving diagnostics", ""]
+    if report["split"].get("projection"):
+        lines.append(f"- Dataset · {report['split']['projection']['dataset']}")
+    if report.get("bootstrap_lr") and report["mode"] == "cluster" and "guess" in report["boards"]:
+        lr = report["bootstrap_lr"]
+        lines.append(
+            f"- Bootstrap LR validation AUC {lr['validation_auc']:.6f}, configured minimum {lr['minimum_auc']:.2f}"
+        )
+        if lr["minimum_auc"] < 0.70:
+            lines.append("- Diagnostic only. The configured LR gate is below the release default.")
     for name, row in report["boards"].items():
         label = BOARDS[name]
         if name == "guess":

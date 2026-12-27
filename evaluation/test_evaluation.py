@@ -16,6 +16,7 @@ from urllib.parse import parse_qsl, urlsplit
 from evaluation.boards import BOARDS, PROTOCOL, tab_request
 from evaluation.dataset import FIXTURE, ROOT, load, prepare
 from evaluation.metrics import Summary, at_k
+from evaluation.paired import diagnose
 from evaluation.run import compare, evaluate, popularity
 
 
@@ -274,6 +275,7 @@ class HoldoutTest(unittest.TestCase):
                 model_root=None,
                 board="all",
                 experiment="trial",
+                save_lists=True,
             )
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
@@ -317,6 +319,14 @@ class HoldoutTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hot"):
             compare(report, report)
         self.assertIn("trial → trial", compare(report, report, "guess"))
+        pairs = diagnose(self.split, args.output, args.output)
+        self.assertEqual(pairs["identical_order"], 2)
+        lists = args.output / "guess.jsonl"
+        self.assertNotIn("alice", lists.read_text())
+        self.assertEqual(lists.stat().st_mode & 0o077, 0)
+        lists.write_text(lists.read_text() + " ")
+        with self.assertRaisesRegex(ValueError, "modified"):
+            diagnose(self.split, args.output, args.output)
 
     def test_tab_preflight_requires_read_only_web_and_matching_route(self):
         args = SimpleNamespace(

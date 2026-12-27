@@ -1,0 +1,3 @@
+# Only the public source readers need these packages.
+pandas>=2.1,<4
+pyarrow>=14,<24

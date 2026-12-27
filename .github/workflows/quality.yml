@@ -67,9 +67,9 @@ jobs:
           python-version: '3.11'
           cache: pip
 
-      - name: Install feature parity test dependencies
-        working-directory: openrec/rec-algorithm
-        run: pip install pandas numpy pytest
+      - name: Install feature parity and public dataset test dependencies
+        working-directory: openrec/openrec
+        run: python -m pip install numpy pytest -r evaluation/requirements.txt
 
       - name: Validate distribution policy and deployment definitions
         working-directory: openrec/openrec

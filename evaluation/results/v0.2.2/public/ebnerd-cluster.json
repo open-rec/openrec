@@ -1,0 +1,129 @@
+{
+  "boards": {
+    "guess": {
+      "cards": 2300,
+      "cases": 230,
+      "catalog_size": 850,
+      "errors": 0,
+      "experiment": "default",
+      "full_lists": 230,
+      "hits": 11,
+      "lists_sha256": "14ed46586dbab8ffef6c9230b42487028aed2f0fdd723b1c2bdf55cf5f3a6ad9",
+      "metrics": {
+        "coverage": 0.14352941176470588,
+        "diversity": 0.84550724637681,
+        "hit_rate": 0.04782608695652174,
+        "mrr": 0.0069271911663216,
+        "ndcg": 0.0101394124015842,
+        "precision": 0.004782608695652174,
+        "recall": 0.026231884057971014
+      },
+      "outcomes": {
+        "ok": 230
+      },
+      "positives": 425,
+      "ranked_cards": 2300,
+      "unique_recommended": 122
+    },
+    "hot": {
+      "cards": 2300,
+      "cases": 230,
+      "catalog_size": 850,
+      "errors": 0,
+      "full_lists": 230,
+      "hits": 14,
+      "mean_training_clicks": 96.40826086956521,
+      "metrics": {
+        "coverage": 0.06352941176470588,
+        "diversity": 0.7930434782608684,
+        "hit_rate": 0.05652173913043478,
+        "mrr": 0.012034161490683232,
+        "ndcg": 0.014309627469451853,
+        "precision": 0.00608695652173913,
+        "recall": 0.03333333333333333
+      },
+      "outcomes": {
+        "ok": 230
+      },
+      "positives": 425,
+      "unique_recommended": 54
+    },
+    "new": {
+      "cards": 2300,
+      "cases": 230,
+      "catalog_size": 850,
+      "errors": 0,
+      "full_lists": 230,
+      "hits": 236,
+      "mean_age_hours": 0.8651623188405797,
+      "metrics": {
+        "coverage": 0.04,
+        "diversity": 0.8831884057970989,
+        "hit_rate": 0.7434782608695653,
+        "mrr": 0.17558143547273997,
+        "ndcg": 0.2682311950273021,
+        "precision": 0.10260869565217398,
+        "recall": 0.5981884057971015
+      },
+      "outcomes": {
+        "ok": 230
+      },
+      "positives": 425,
+      "published_24h_share": 1.0,
+      "unique_recommended": 34
+    }
+  },
+  "bootstrap_lr": {
+    "minimum_auc": 0.0,
+    "validation_auc": 0.5882868336928555
+  },
+  "cases_with_prior_click": 230,
+  "component_refs": {
+    "bigdata-platform": "a29a7d090824f0fb886c556a0a9a87e6263f0a7a",
+    "data-processor": "76a587247ba2a5f537a25b67a6f30cdcb632171a",
+    "rank-engine": "aafdbf08d6659b09ccc5e6b7fc1406dbf64561db",
+    "rec-algorithm": "c2a15f91dbff60a97553e1498ae1a982eff1bb31",
+    "rec-console": "659ac04be6d90f24f3ca2fdcabd2835967e13310",
+    "rec-server": "26c9b4608e783c29c0b13686c384241d5a87b8b1",
+    "sdk": "c36c47aeb9f1dbc3d01db538bb1a6a89d3da4bb0"
+  },
+  "distribution": "0.2.2",
+  "driver": "0.2.3-dev",
+  "k": 10,
+  "mode": "cluster",
+  "model_sha256": "dae473c68cbf1ee62b3b413c4663bd85b1a7d1d050fb9d61434701e60cee3456",
+  "protocol": "openrec-tabs-v1",
+  "split": {
+    "cases": 230,
+    "cases_sha256": "41712d73df29284c801c79ccde344cafe1f0d4a45e7e1a82f1e69599e7bd7885",
+    "cutoff": 1684929600,
+    "events": {
+      "discarded": 0,
+      "holdout": 5267,
+      "train": 109612
+    },
+    "items": 850,
+    "projection": {
+      "dataset": "ebnerd",
+      "files": {
+        "articles.parquet": "b1cea52ee4c152086ff6b70962fe543a43de50c684c1ec0735a4f061bded43d2",
+        "train/behaviors.parquet": "eeedd1b5cb42e952b7688f3199c5eb97da5596e6245a52714083eea3cb8e3736"
+      },
+      "projection": "public-impressions-v1"
+    },
+    "protocol": "item-click-v1",
+    "source": {
+      "event.csv": "c364d95416754f79434aa84064450a8dd27b3501719bda4c1853618a938dcedb",
+      "item.csv": "80b0a7b910570f85a60c7e7f3caddee05135e4ec749bc0ca6c4ca4d9108145ee",
+      "user.csv": "77be154762d90eb0d657790d486a9e3fbb78f813815a6468239d218db6f1ac5b"
+    },
+    "train": {
+      "event.csv": "fd70a41375e89aef6b2f0bcde04dbb1e374cf9d5f486376adc0c92a9b0a451ab",
+      "item.csv": "80b0a7b910570f85a60c7e7f3caddee05135e4ec749bc0ca6c4ca4d9108145ee",
+      "user.csv": "77be154762d90eb0d657790d486a9e3fbb78f813815a6468239d218db6f1ac5b"
+    },
+    "users": 1024
+  },
+  "started_utc": "2026-12-27T07:42:09.170573+00:00",
+  "timeout": 5
+}
