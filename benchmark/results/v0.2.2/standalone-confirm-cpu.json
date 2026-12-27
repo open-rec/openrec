@@ -1,0 +1,56 @@
+{
+  "summary": "standalone-confirm.json",
+  "source": "Docker cpuacct.usage sampled once per second inside timed windows",
+  "levels": [
+    {
+      "concurrency": 16,
+      "sample_count": 25,
+      "window_seconds": 24.01,
+      "cpu_percent_of_core": {
+        "rec-server": 947.7,
+        "elasticsearch": 1012.5,
+        "redis": 44.6
+      }
+    },
+    {
+      "concurrency": 24,
+      "sample_count": 23,
+      "window_seconds": 22.01,
+      "cpu_percent_of_core": {
+        "rec-server": 1170.7,
+        "elasticsearch": 1094.5,
+        "redis": 46.9
+      }
+    },
+    {
+      "concurrency": 32,
+      "sample_count": 22,
+      "window_seconds": 21.01,
+      "cpu_percent_of_core": {
+        "rec-server": 1176.6,
+        "elasticsearch": 1131.0,
+        "redis": 50.7
+      }
+    },
+    {
+      "concurrency": 64,
+      "sample_count": 23,
+      "window_seconds": 22.01,
+      "cpu_percent_of_core": {
+        "rec-server": 1042.4,
+        "elasticsearch": 1097.2,
+        "redis": 47.1
+      }
+    },
+    {
+      "concurrency": 128,
+      "sample_count": 23,
+      "window_seconds": 22.01,
+      "cpu_percent_of_core": {
+        "rec-server": 1011.2,
+        "elasticsearch": 1110.5,
+        "redis": 49.4
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 target
 dist/
 /.runtime/
+/benchmark/.runtime/
 __pycache__/
 *.py[cod]
 .pytest_cache/

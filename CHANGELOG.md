@@ -7,9 +7,16 @@
   separate model ZIP with a SHA-256 checksum. Existing custom roots remain supported.
 - Inject the OpenRec dashboard, application scrape jobs, replicated topics and scheduler
   configuration from `platform/`. Use the distribution wrappers for OpenRec deployments.
-
 - Integrate the standalone and cluster regression suites under `autotest/`. Run
   `./autotest/run.sh <mode>` from the distribution without a separate test checkout.
+- Add an item recommendation benchmark with adaptive concurrency and
+  [per-mode comparisons against v0.2.1](benchmark/results/v0.2.2/README.md).
+  Compare valid throughput and latency at matching loads with `benchmark/compare.py`.
+- Reduce Elasticsearch vector hit and Redis item decoding work in rec-server.
+  Tune connection pools and default to 20 blocking threads per Compose instance.
+  Override with `SERVER_BLOCKING_THREADS` for other workloads.
+- Reduce ranking payloads for compatible models and serialize typed score batches.
+  Rec-server sends full candidate contexts for older engines and models that need them.
 
 ## 0.2.1 — 2026-12-26
 

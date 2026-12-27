@@ -12,7 +12,7 @@ independently developed OpenRec components into versioned standalone and cluster
 provides a reproducible sample dataset and Web Demo, and owns cross-repository end-to-end CI.
 
 [Quick start](#quick-start) · [Deployment modes](#deployment-modes) ·
-[Autotest](#autotest) ·
+[Autotest](#autotest) · [Benchmark](#benchmark) ·
 [Architecture](docs/architecture.md) · [Versioning](docs/versioning.md) ·
 [Releasing](docs/releasing.md) · [Organization overview](https://github.com/open-rec)
 
@@ -177,6 +177,46 @@ and inspect the HTML, JSON and JUnit reports. Cluster `--suite full` also exerci
 five lifecycle checks in `cluster/`, including daily publication and model rollback.
 Use disposable data for full regression.
 
+## Benchmark
+
+Compare **v0.2.1 → v0.2.2-dev** within each deployment mode. Standalone retrieves
+and filters candidates, applies list rules and records synthetic exposures. Cluster
+also calls a CPU ranking service and combines model and recall scores. It supports
+client feedback, streaming updates and scheduled model releases. Lower throughput
+is expected when a request includes online ranking. Cluster responses count toward
+valid QPS only when every result has a finite rank score.
+
+We tested the bundled data at the best qualifying [v0.2.1](benchmark/results/v0.2.1/README.md)
+loads of 24 Standalone and 16 Cluster clients, plus the adjacent Standalone loads.
+This table uses the first 8,000-request sweep at each level. A percentage requires
+at least 99% valid responses in both versions.
+
+| Mode | Clients | Valid QPS | Change | Valid responses / 8,000 | P99 (ms) |
+|---|---:|---:|---:|---:|---:|
+| Standalone | 16 | 254.96 → 322.00 | +26.3% | 7,964 → 7,995 | 95.75 → 82.32 |
+| Standalone | 24 | 265.52 → 345.31 | — | 7,998 → 7,915 | 112.14 → 123.65 |
+| Standalone | 32 | 260.94 → 362.26 | +38.8% | 7,954 → 7,964 | 169.87 → 136.40 |
+| Cluster | 16 | 129.30 → 265.91 | +105.7% | 7,982 → 7,941 | 231.99 → 177.07 |
+
+Standalone missed 99% at 24 clients in both sweeps and at 16 in the repeat.
+At 32 it passed twice, though repeat P99 rose to 261.88 ms. Cluster reached
+265.91 and 268.50 valid QPS at 16 clients across the two sweeps.
+
+The [full report](benchmark/results/v0.2.2/README.md) covers saturation, failures
+and deployment differences. The development measurements used isolated online
+services on a shared host without concurrent training or streaming.
+
+Start a fresh sample deployment, then run the matching command. The driver increases load
+until it detects a plateau, overload or a configured limit. Standalone records exposures.
+
+```shell
+./benchmark/run.sh standalone
+./benchmark/run.sh cluster
+```
+
+See the [benchmark guide](benchmark) for workload details, stop conditions and how to
+repeat a run around the throughput limit.
+
 ## Distribution contents
 
 | Path | Purpose |
@@ -187,6 +227,7 @@ Use disposable data for full regression.
 | [`model`](model) | Feature catalog, validated bootstrap artifacts and bundle tools |
 | [`platform`](platform) | OpenRec monitoring, Kafka and Airflow overrides for the independent data platform |
 | [`autotest`](autotest) | Functional regression suites for APIs, Web Demo, console and cluster workflows |
+| [`benchmark`](benchmark) | Item API throughput, tail latency and ranking degradation by deployment mode |
 | [`data`](data) | Small committed dataset for deterministic CI and evaluation |
 | [`init`](init) | Redis and Elasticsearch data/recall loader |
 | [`web`](web) | Interactive recommendation and feedback demo |

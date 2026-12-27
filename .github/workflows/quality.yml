@@ -75,9 +75,13 @@ jobs:
         working-directory: openrec/openrec
         run: ./scripts/ci/validate.sh
 
-      - name: Test Maven dependency retry handling
+      - name: Test distribution scripts
         working-directory: openrec/openrec
         run: python -m unittest discover -s scripts/tests -v
+
+      - name: Test benchmark protocol and saturation detection
+        working-directory: openrec/openrec
+        run: python -m unittest discover -s benchmark -v
 
       - name: Verify rank model feature transport
         working-directory: openrec/openrec

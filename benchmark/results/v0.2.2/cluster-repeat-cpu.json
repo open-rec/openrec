@@ -1,0 +1,116 @@
+{
+  "summary": "cluster-repeat.json",
+  "source": "Docker cpuacct.usage sampled once per second inside timed windows",
+  "levels": [
+    {
+      "concurrency": 8,
+      "sample_count": 45,
+      "window_seconds": 44.01,
+      "cpu_percent_of_core": {
+        "rec-server": 442.0,
+        "elasticsearch": 527.8,
+        "redis": 23.8,
+        "rank-engine": 37.1
+      }
+    },
+    {
+      "concurrency": 12,
+      "sample_count": 33,
+      "window_seconds": 32.01,
+      "cpu_percent_of_core": {
+        "rec-server": 641.8,
+        "elasticsearch": 742.9,
+        "redis": 32.9,
+        "rank-engine": 51.3
+      }
+    },
+    {
+      "concurrency": 16,
+      "sample_count": 29,
+      "window_seconds": 28.01,
+      "cpu_percent_of_core": {
+        "rec-server": 788.3,
+        "elasticsearch": 824.9,
+        "redis": 35.8,
+        "rank-engine": 56.9
+      }
+    },
+    {
+      "concurrency": 20,
+      "sample_count": 25,
+      "window_seconds": 24.01,
+      "cpu_percent_of_core": {
+        "rec-server": 967.9,
+        "elasticsearch": 991.5,
+        "redis": 42.7,
+        "rank-engine": 69.0
+      }
+    },
+    {
+      "concurrency": 24,
+      "sample_count": 26,
+      "window_seconds": 25.01,
+      "cpu_percent_of_core": {
+        "rec-server": 969.4,
+        "elasticsearch": 940.4,
+        "redis": 40.2,
+        "rank-engine": 65.7
+      }
+    },
+    {
+      "concurrency": 28,
+      "sample_count": 26,
+      "window_seconds": 25.01,
+      "cpu_percent_of_core": {
+        "rec-server": 975.6,
+        "elasticsearch": 968.5,
+        "redis": 42.0,
+        "rank-engine": 67.8
+      }
+    },
+    {
+      "concurrency": 32,
+      "sample_count": 27,
+      "window_seconds": 26.01,
+      "cpu_percent_of_core": {
+        "rec-server": 892.3,
+        "elasticsearch": 900.6,
+        "redis": 39.4,
+        "rank-engine": 68.2
+      }
+    },
+    {
+      "concurrency": 64,
+      "sample_count": 26,
+      "window_seconds": 25.01,
+      "cpu_percent_of_core": {
+        "rec-server": 970.3,
+        "elasticsearch": 945.7,
+        "redis": 40.8,
+        "rank-engine": 66.3
+      }
+    },
+    {
+      "concurrency": 128,
+      "sample_count": 27,
+      "window_seconds": 26.01,
+      "cpu_percent_of_core": {
+        "rec-server": 939.4,
+        "elasticsearch": 923.1,
+        "redis": 39.6,
+        "rank-engine": 64.9
+      }
+    },
+    {
+      "concurrency": 256,
+      "sample_count": 27,
+      "window_seconds": 26.01,
+      "cpu_percent_of_core": {
+        "rec-server": 914.4,
+        "elasticsearch": 916.1,
+        "redis": 39.4,
+        "rank-engine": 63.7
+      }
+    }
+  ]
+}

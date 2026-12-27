@@ -1,0 +1,247 @@
+{
+  "protocol": "item-v1",
+  "mode": "standalone",
+  "started_utc": "2026-12-26T14:25:07.332803+00:00",
+  "distribution": "0.2.1",
+  "rec_server_ref": "d61cd31f964cd31b1644343b435a7bfd7fa6c2f6",
+  "driver": {
+    "python": "3.13.13",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "logical_cpus": 192
+  },
+  "fixture": {
+    "user.csv": {
+      "rows": 10000,
+      "sha256": "ce41c960ec3e9e9bf2f7d12e9f1b3805ed33da4cb041dc7ecb5fd173b638026e"
+    },
+    "item.csv": {
+      "rows": 10000,
+      "sha256": "2a990149c7715221ba57e4408574ce38b416b86bbdce9c0c27a64cefcef8643b"
+    },
+    "event.csv": {
+      "rows": 143488,
+      "sha256": "1a87235df272c18bae51f49d1522141403954df354724a25acffc97d0d4c8eff"
+    }
+  },
+  "scene": "scene_0",
+  "top_k": 12,
+  "user_pool": 3401,
+  "schedule": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "fixed": false,
+  "min_valid_rate": 0.99,
+  "requests_per_level": 1000,
+  "warmup_per_level": 100,
+  "socket_timeout_seconds": 5,
+  "levels": [
+    {
+      "concurrency": 1,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 0.41,
+      "mean_in_flight": 1.0,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "http_500": 10,
+        "ok": 990
+      },
+      "elapsed_seconds": 47.780489,
+      "qps": 20.93,
+      "valid_qps": 20.72,
+      "valid": 990,
+      "full_lists": 990,
+      "valid_items": 11880,
+      "p50_ms": 42.578,
+      "p95_ms": 54.289,
+      "p99_ms": 228.667,
+      "graph_counter_deltas": {
+        "FAILED CollectorNode": 10,
+        "FAILED CombineNode": 10,
+        "FAILED OperationNode": 10,
+        "FAILED RankNode": 10,
+        "TIMED_OUT EmbeddingNode": 5,
+        "TIMED_OUT HotNode": 7,
+        "TIMED_OUT I2iNode": 7,
+        "TIMED_OUT NewNode": 6,
+        "TIMED_OUT SearchNode": 4,
+        "TIMED_OUT U2iNode": 3,
+        "executions": 1000
+      }
+    },
+    {
+      "concurrency": 2,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 1.35,
+      "mean_in_flight": 2.0,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "http_500": 1,
+        "ok": 999
+      },
+      "elapsed_seconds": 21.781183,
+      "qps": 45.91,
+      "valid_qps": 45.87,
+      "valid": 999,
+      "full_lists": 999,
+      "valid_items": 11988,
+      "p50_ms": 43.144,
+      "p95_ms": 48.575,
+      "p99_ms": 53.129,
+      "graph_counter_deltas": {
+        "FAILED CollectorNode": 1,
+        "FAILED CombineNode": 1,
+        "FAILED EmbeddingNode": 1,
+        "FAILED I2iNode": 2,
+        "FAILED OperationNode": 1,
+        "FAILED RankNode": 1,
+        "TIMED_OUT TriggerNode": 1,
+        "executions": 1000
+      }
+    },
+    {
+      "concurrency": 4,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 2.05,
+      "mean_in_flight": 3.99,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 1000
+      },
+      "elapsed_seconds": 11.123398,
+      "qps": 89.9,
+      "valid_qps": 89.9,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 42.863,
+      "p95_ms": 53.222,
+      "p99_ms": 59.689,
+      "graph_counter_deltas": {
+        "executions": 1000
+      }
+    },
+    {
+      "concurrency": 8,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 3.8,
+      "mean_in_flight": 7.97,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 1000
+      },
+      "elapsed_seconds": 6.074969,
+      "qps": 164.61,
+      "valid_qps": 164.61,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 46.893,
+      "p95_ms": 57.781,
+      "p99_ms": 72.643,
+      "graph_counter_deltas": {
+        "executions": 1000
+      }
+    },
+    {
+      "concurrency": 16,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 6.24,
+      "mean_in_flight": 15.9,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 1000
+      },
+      "elapsed_seconds": 3.844666,
+      "qps": 260.1,
+      "valid_qps": 260.1,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 60.274,
+      "p95_ms": 70.954,
+      "p99_ms": 88.58,
+      "graph_counter_deltas": {
+        "executions": 1000
+      }
+    },
+    {
+      "concurrency": 32,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 6.37,
+      "mean_in_flight": 31.63,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 1000
+      },
+      "elapsed_seconds": 3.809186,
+      "qps": 262.52,
+      "valid_qps": 262.52,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 120.316,
+      "p95_ms": 133.665,
+      "p99_ms": 140.352,
+      "graph_counter_deltas": {
+        "executions": 1000
+      }
+    },
+    {
+      "concurrency": 64,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 6.72,
+      "mean_in_flight": 62.3,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "http_500": 8,
+        "ok": 992
+      },
+      "elapsed_seconds": 3.843592,
+      "qps": 260.17,
+      "valid_qps": 258.09,
+      "valid": 992,
+      "full_lists": 992,
+      "valid_items": 11904,
+      "p50_ms": 241.177,
+      "p95_ms": 270.192,
+      "p99_ms": 283.252,
+      "graph_counter_deltas": {
+        "FAILED CollectorNode": 8,
+        "FAILED CombineNode": 1,
+        "FAILED OperationNode": 8,
+        "FAILED RankNode": 8,
+        "TIMED_OUT CombineNode": 7,
+        "TIMED_OUT NewNode": 1,
+        "executions": 1000
+      }
+    }
+  ],
+  "assessment": {
+    "stop": "plateau",
+    "peak_valid_qps_clients": 32,
+    "best_passing_clients": 32
+  }
+}

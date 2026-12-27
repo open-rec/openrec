@@ -1,0 +1,134 @@
+{
+  "method": "Longest completed Elasticsearch JVM pause in each measured client window. GC log UTC times were aligned to the host monotonic clock. Warmups excluded.",
+  "runs": [
+    {
+      "summary": "standalone-confirm.json",
+      "es_java_opts": "-Xms2g -Xmx2g",
+      "levels": [
+        {
+          "concurrency": 16,
+          "pause_count": 111,
+          "longest_pause_ms": 49.15
+        },
+        {
+          "concurrency": 24,
+          "pause_count": 111,
+          "longest_pause_ms": 307.372
+        },
+        {
+          "concurrency": 32,
+          "pause_count": 110,
+          "longest_pause_ms": 4.724
+        },
+        {
+          "concurrency": 64,
+          "pause_count": 110,
+          "longest_pause_ms": 863.613
+        },
+        {
+          "concurrency": 128,
+          "pause_count": 110,
+          "longest_pause_ms": 835.811
+        }
+      ]
+    },
+    {
+      "summary": "standalone-repeat.json",
+      "es_java_opts": "-Xms2g -Xmx2g",
+      "levels": [
+        {
+          "concurrency": 16,
+          "pause_count": 110,
+          "longest_pause_ms": 1122.134
+        },
+        {
+          "concurrency": 24,
+          "pause_count": 110,
+          "longest_pause_ms": 867.87
+        },
+        {
+          "concurrency": 32,
+          "pause_count": 111,
+          "longest_pause_ms": 67.529
+        },
+        {
+          "concurrency": 64,
+          "pause_count": 111,
+          "longest_pause_ms": 4.522
+        },
+        {
+          "concurrency": 128,
+          "pause_count": 111,
+          "longest_pause_ms": 1086.142
+        },
+        {
+          "concurrency": 256,
+          "pause_count": 111,
+          "longest_pause_ms": 794.394
+        }
+      ]
+    },
+    {
+      "summary": "standalone-gc.json",
+      "es_java_opts": "-Xms2g -Xmx2g -XX:ParallelGCThreads=8 -XX:ConcGCThreads=2",
+      "levels": [
+        {
+          "concurrency": 16,
+          "pause_count": 112,
+          "longest_pause_ms": 8.937
+        },
+        {
+          "concurrency": 24,
+          "pause_count": 111,
+          "longest_pause_ms": 4.734
+        },
+        {
+          "concurrency": 32,
+          "pause_count": 111,
+          "longest_pause_ms": 6.912
+        },
+        {
+          "concurrency": 64,
+          "pause_count": 111,
+          "longest_pause_ms": 125.829
+        },
+        {
+          "concurrency": 128,
+          "pause_count": 111,
+          "longest_pause_ms": 5.956
+        }
+      ]
+    },
+    {
+      "summary": "standalone-gc-repeat.json",
+      "es_java_opts": "-Xms2g -Xmx2g -XX:ParallelGCThreads=8 -XX:ConcGCThreads=2",
+      "levels": [
+        {
+          "concurrency": 16,
+          "pause_count": 110,
+          "longest_pause_ms": 6.574
+        },
+        {
+          "concurrency": 24,
+          "pause_count": 111,
+          "longest_pause_ms": 4.595
+        },
+        {
+          "concurrency": 32,
+          "pause_count": 111,
+          "longest_pause_ms": 6.386
+        },
+        {
+          "concurrency": 64,
+          "pause_count": 111,
+          "longest_pause_ms": 4.947
+        },
+        {
+          "concurrency": 128,
+          "pause_count": 111,
+          "longest_pause_ms": 61.642
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 410" width="934" height="410">
+<title>Valid requests per second and P99 latency by client count</title>
+<rect width="100%" height="100%" rx="10" fill="#f7fafc"/>
+<g font-family="Arial, DejaVu Sans, sans-serif" font-size="13" fill="#24394e">
+<text x="24" y="29" font-size="17" font-weight="bold">OpenRec · cluster</text>
+<text x="892" y="29" text-anchor="end">Hollow points below 99% valid</text>
+<text x="24" y="64" fill="#00786e" font-weight="bold">Valid QPS</text>
+<path d="M78,188 H892" stroke="#d6e1ea"/>
+<text x="66" y="192" text-anchor="end">0</text>
+<path d="M78,133 H892" stroke="#d6e1ea"/>
+<text x="66" y="137" text-anchor="end">175</text>
+<path d="M78,78 H892" stroke="#d6e1ea"/>
+<text x="66" y="82" text-anchor="end">350</text>
+<polyline points="78.00,180.99 179.75,175.09 281.50,162.92 383.25,132.36 485.00,102.00 586.75,126.31 688.50,97.42 790.25,92.90 892.00,97.51" fill="none" stroke="#00786e" stroke-width="3"/>
+<circle cx="78.00" cy="180.99" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>1 clients, 22.31</title></circle>
+<circle cx="179.75" cy="175.09" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>2 clients, 41.09</title></circle>
+<circle cx="281.50" cy="162.92" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>4 clients, 79.79</title></circle>
+<circle cx="383.25" cy="132.36" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>8 clients, 177.05</title></circle>
+<circle cx="485.00" cy="102.00" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>16 clients, 273.63</title></circle>
+<circle cx="586.75" cy="126.31" r="5" stroke-width="2" stroke="#00786e" fill="white"><title>32 clients, 196.28</title></circle>
+<circle cx="688.50" cy="97.42" r="5" stroke-width="2" stroke="#00786e" fill="white"><title>64 clients, 288.22</title></circle>
+<circle cx="790.25" cy="92.90" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>128 clients, 302.59</title></circle>
+<circle cx="892.00" cy="97.51" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>256 clients, 287.93</title></circle>
+<text x="24" y="229" fill="#285bb2" font-weight="bold">P99 latency (ms)</text>
+<path d="M78,353 H892" stroke="#d6e1ea"/>
+<text x="66" y="357" text-anchor="end">0</text>
+<path d="M78,298 H892" stroke="#d6e1ea"/>
+<text x="66" y="302" text-anchor="end">500</text>
+<path d="M78,243 H892" stroke="#d6e1ea"/>
+<text x="66" y="247" text-anchor="end">1000</text>
+<polyline points="78.00,346.75 179.75,343.53 281.50,335.97 383.25,345.88 485.00,341.19 586.75,253.96 688.50,310.89 790.25,300.56 892.00,248.01" fill="none" stroke="#285bb2" stroke-width="3"/>
+<circle cx="78.00" cy="346.75" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>1 clients, 56.82</title></circle>
+<circle cx="179.75" cy="343.53" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>2 clients, 86.13</title></circle>
+<circle cx="281.50" cy="335.97" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>4 clients, 154.812</title></circle>
+<circle cx="383.25" cy="345.88" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>8 clients, 64.686</title></circle>
+<circle cx="485.00" cy="341.19" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>16 clients, 107.338</title></circle>
+<circle cx="586.75" cy="253.96" r="5" stroke-width="2" stroke="#285bb2" fill="white"><title>32 clients, 900.385</title></circle>
+<circle cx="688.50" cy="310.89" r="5" stroke-width="2" stroke="#285bb2" fill="white"><title>64 clients, 382.808</title></circle>
+<circle cx="790.25" cy="300.56" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>128 clients, 476.76</title></circle>
+<circle cx="892.00" cy="248.01" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>256 clients, 954.485</title></circle>
+<text x="78.00" y="375" text-anchor="middle">1</text>
+<text x="179.75" y="375" text-anchor="middle">2</text>
+<text x="281.50" y="375" text-anchor="middle">4</text>
+<text x="383.25" y="375" text-anchor="middle">8</text>
+<text x="485.00" y="375" text-anchor="middle">16</text>
+<text x="586.75" y="375" text-anchor="middle">32</text>
+<text x="688.50" y="375" text-anchor="middle">64</text>
+<text x="790.25" y="375" text-anchor="middle">128</text>
+<text x="892.00" y="375" text-anchor="middle">256</text>
+<text x="467.0" y="398" text-anchor="middle">Concurrent clients</text>
+</g></svg>
