@@ -44,6 +44,22 @@ Point both origins at the same deployment if you map different host ports.
 ./benchmark/run.sh cluster --concurrency 1 4 8 --max-concurrency 64 --min-valid-rate 0.99
 ```
 
+## Set a latency budget
+
+To find the highest valid QPS that also meets an application latency budget, add
+`--max-p99-ms`. For example, to require at least 99.9% valid responses and P99 at
+most 150 ms in a Standalone fixed sweep, use the following command.
+
+```bash
+./benchmark/run.sh standalone --fixed --concurrency 16 24 32 64 \
+  --requests 8000 --min-valid-rate 0.999 --max-p99-ms 150
+```
+
+The budget is inclusive. It affects qualification, exit status and comparison charts.
+Discovery continues beyond a missed latency budget to locate the throughput plateau.
+Omit the flag for the original validity-only rule. Both versions must use identical
+budgets. Reports from v0.2.2 and earlier have no latency budget.
+
 ## Compare versions
 
 Run the same fixed confirmation steps on each version after discovery, starting with
@@ -125,8 +141,17 @@ monotonic nanoseconds. The version, rec-server ref, cluster rank-engine ref and 
 driver's local distribution. Verify the deployed services match before publishing results.
 Record hardware, model bundle, graph settings, warmup and data state alongside reviewed summaries.
 
-Exit code 0 means at least one level met the valid-rate threshold in discovery, or every level
-met it in fixed mode. Exit code 1 means that criterion failed. Exit code 2 indicates a setup or
+The same before/after scrapes supply `rec_server` metrics in each measured level.
+CPU seconds cover the Java process across all cores. Heap values are endpoint samples
+in MiB. GC pause counts and times are window deltas. The JSON includes per-node
+execution and queue means for the item graph. Nodes can overlap. Counts may differ
+from request totals because individual paths can be skipped. Process restarts, missing
+series or reset counters can leave fields unavailable. Other traffic and scraping
+overhead can affect short windows. These numbers exclude Elasticsearch, Redis and
+the separate rank-engine process.
+
+Exit code 0 means at least one level met all selected budgets in discovery, or every level
+met them in fixed mode. Exit code 1 means that criterion failed. Exit code 2 indicates a setup or
 argument error. Check the stop condition even when the command succeeds.
 
 Quality CI runs `python3 -m unittest discover -s benchmark -v` with a loopback test server.

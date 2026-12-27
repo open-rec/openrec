@@ -10,12 +10,12 @@ import os
 import platform
 import queue
 import socket
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from report import (
     TOP_K,
@@ -23,11 +23,16 @@ from report import (
     assess,
     findings,
     graph_counts,
+    qualifies,
     summarize,
     write_report,
 )
+from telemetry import costs, snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts/lib"))
+from item_api import connection, decode, get
+
 SCENE = "scene_0"
 PROTOCOL = "item-v1"
 
@@ -65,62 +70,9 @@ def payload(uid, index):
     return json.dumps({"requestId": f"benchmark-{index}", "body": body}).encode()
 
 
-def finite_number(value):
-    return type(value) in (float, int) and math.isfinite(value)
-
-
 def classify(status, raw, mode):
-    """Return mutually exclusive response outcomes and the returned list length."""
-    if status != 200:
-        return f"http_{status}", 0
-    try:
-        result = json.loads(raw)
-        if result["code"] != 200 or result["status"] is not True:
-            return "business_error", 0
-        items = result["data"]["results"]
-        if not isinstance(items, list) or len(items) > TOP_K:
-            return "malformed", 0
-        if not items:
-            return "empty", 0
-        if any(
-            not isinstance(item["id"], str) or not item["id"] or not finite_number(item["score"])
-            for item in items
-        ):
-            return "malformed", 0
-        if len({item["id"] for item in items}) != len(items):
-            return "duplicate_items", len(items)
-        scores = [item.get("rankScore") for item in items]
-        if mode == "cluster" and not all(finite_number(score) for score in scores):
-            return "rank_missing", len(items)
-        if mode == "standalone" and any(score is not None for score in scores):
-            return "unexpected_rank", len(items)
-        return "ok", len(items)
-    except (ValueError, TypeError, KeyError, OverflowError):
-        return "malformed", 0
-
-
-def connection(url, timeout):
-    target = urlsplit(url)
-    if (
-        target.scheme not in ("http", "https")
-        or not target.hostname
-        or target.username is not None
-        or target.path not in ("", "/")
-        or target.query
-        or target.fragment
-    ):
-        raise ValueError("Use an HTTP(S) origin without credentials, path or query")
-    cls = http.client.HTTPSConnection if target.scheme == "https" else http.client.HTTPConnection
-    return cls(target.hostname, target.port, timeout=timeout)
-
-
-def get(url, path, timeout):
-    with closing(connection(url, timeout)) as client:
-        client.request("GET", path)
-        response = client.getresponse()
-        if response.status != 200:
-            raise RuntimeError(f"{path} returned HTTP {response.status}")
-        return response.read()
+    outcome, items = decode(status, raw, mode, TOP_K)
+    return outcome, len(items)
 
 
 def preflight(args):
@@ -173,7 +125,8 @@ def measure(pool, clients, jobs, mode):
 
 def counters(args):
     try:
-        return graph_counts(get(args.server, "/actuator/prometheus", args.timeout).decode())
+        text = get(args.server, "/actuator/prometheus", args.timeout).decode()
+        return graph_counts(text), snapshot(text)
     except (
         OSError,
         http.client.HTTPException,
@@ -183,7 +136,7 @@ def counters(args):
         IndexError,
         OverflowError,
     ):
-        return None
+        return None, None
 
 
 def levels(args):
@@ -224,6 +177,7 @@ def run(args):
         "schedule": schedule,
         "fixed": args.fixed,
         "min_valid_rate": args.min_valid_rate,
+        "max_p99_ms": args.max_p99_ms,
         "requests_per_level": args.requests,
         "warmup_per_level": args.warmup,
         "socket_timeout_seconds": args.timeout,
@@ -249,17 +203,18 @@ def run(args):
                 warm = measure(pool, clients, jobs[: args.warmup], args.mode)
                 if not report["levels"] and warm and not any(s.outcome == "ok" for s in warm):
                     raise RuntimeError("No valid warmup responses, first outcome: " + warm[0].outcome)
-                before = counters(args)
+                before, initial = counters(args)
                 cpu_start = time.process_time()
                 samples = measure(pool, clients, jobs[args.warmup :], args.mode)
                 cpu_seconds = time.process_time() - cpu_start
-                after = counters(args)
+                after, final = counters(args)
             for phase, rows in (("warmup", warm), ("measured", samples)):
                 writer.writerows((concurrency, phase, *sample) for sample in rows)
             stream.flush()
             level = summarize(concurrency, warm, samples, before, after, cpu_seconds)
+            level["rec_server"] = costs(initial, final)
             report["levels"].append(level)
-            result = assess(report["levels"], args.min_valid_rate, args.fixed, schedule[-1])
+            result = assess(report["levels"], args.min_valid_rate, args.fixed, schedule[-1], args.max_p99_ms)
             report["assessment"] = result
             write_report(out, report)
             print(
@@ -271,7 +226,8 @@ def run(args):
                 print(*findings(report), sep="\n")
                 break
     if args.fixed:
-        return int(any(level["valid"] / args.requests < args.min_valid_rate for level in report["levels"]))
+        return int(any(not qualifies(row, args.min_valid_rate, args.max_p99_ms)
+                       for row in report["levels"]))
     return int(result["best_passing_clients"] is None)
 
 
@@ -296,6 +252,7 @@ def main():
         "--max-concurrency", type=int, default=256, help="discovery ceiling, capped at --requests"
     )
     parser.add_argument("--min-valid-rate", type=float, default=0.99, help="minimum passing fraction")
+    parser.add_argument("--max-p99-ms", type=float, help="optional inclusive P99 budget for a passing level")
     parser.add_argument("--requests", type=int, default=1000, help="measured requests per level")
     parser.add_argument("--warmup", type=int, default=100, help="warmup requests per level")
     parser.add_argument("--timeout", type=float, default=5, help="socket timeout in seconds")
@@ -314,6 +271,8 @@ def main():
         parser.error("concurrency levels must increase strictly")
     if not args.fixed and args.concurrency[-1] > args.max_concurrency:
         parser.error("initial concurrency cannot exceed --max-concurrency")
+    if args.max_p99_ms is not None and (not math.isfinite(args.max_p99_ms) or args.max_p99_ms <= 0):
+        parser.error("--max-p99-ms must be positive and finite")
     if not 0 < args.min_valid_rate <= 1:
         parser.error("--min-valid-rate must be in (0, 1]")
     try:

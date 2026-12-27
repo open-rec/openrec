@@ -6,6 +6,8 @@ import re
 from collections import Counter
 from typing import NamedTuple
 
+from telemetry import cost_table
+
 TOP_K = 12
 
 
@@ -65,11 +67,16 @@ def summarize(concurrency, warm, samples, before, after, cpu_seconds):
     }
 
 
-def assess(levels, threshold, fixed, limit):
+def qualifies(row, threshold, max_p99_ms=None):
+    return (row["valid"] / row["attempts"] >= threshold
+            and (max_p99_ms is None or row["p99_ms"] <= max_p99_ms))
+
+
+def assess(levels, threshold, fixed, limit, max_p99_ms=None):
     """Classify the observed window. Never infer saturation from a configured cap."""
     last = levels[-1]
     best = max(levels, key=lambda row: row["valid_qps"])
-    usable = [r for r in levels if r["valid"] / r["attempts"] >= threshold]
+    usable = [r for r in levels if qualifies(r, threshold, max_p99_ms)]
     reason = None
     if fixed:
         if last["concurrency"] == limit:
@@ -106,6 +113,8 @@ def curves(report):
     left, right = 78, width - 42
     step = (right - left) / max(len(levels) - 1, 1)
     xs = [left + i * step for i in range(len(levels))] if len(levels) > 1 else [width / 2]
+    budget = report.get("max_p99_ms")
+    extra = f" or above {budget:g} ms P99" if budget is not None else ""
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 410" width="{width}" height="410">',
         "<title>Valid requests per second and P99 latency by client count</title>",
@@ -114,7 +123,7 @@ def curves(report):
         f'<text x="24" y="29" font-size="17" font-weight="bold">OpenRec · {report["mode"]}</text>',
         (
             f'<text x="{right}" y="29" text-anchor="end">Hollow points below '
-            f"{100 * report['min_valid_rate']:g}% valid</text>"
+            f"{100 * report['min_valid_rate']:g}% valid{extra}</text>"
         ),
     ]
     for key, name, top, color in (
@@ -135,7 +144,7 @@ def curves(report):
         points = " ".join(f"{x:.2f},{y:.2f}" for x, y in zip(xs, ys))
         svg.append(f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="3"/>')
         for x, y, row in zip(xs, ys, levels):
-            fill = color if row["valid"] / row["attempts"] >= report["min_valid_rate"] else "white"
+            fill = color if qualifies(row, report["min_valid_rate"], budget) else "white"
             svg.append(
                 f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" stroke-width="2" stroke="{color}" '
                 f'fill="{fill}"><title>{row["concurrency"]} clients, {row[key]:g}</title></circle>'
@@ -152,6 +161,8 @@ def findings(report):
     if result["stop"] in {"concurrency_limit", "driver_cpu_limit", "transport_limit"}:
         yield "The service saturation point is still unknown."
     passing = f"Best at >= {100 * report['min_valid_rate']:g}% valid"
+    if report.get("max_p99_ms") is not None:
+        passing += f" and P99 <= {report['max_p99_ms']:g} ms"
     for label, key in (("Peak", "peak_valid_qps_clients"), (passing, "best_passing_clients")):
         row = next((r for r in report["levels"] if r["concurrency"] == result[key]), None)
         if row:
@@ -188,6 +199,7 @@ def write_report(out, report):
             f"| {100 * row['valid'] / row['attempts']:.3f} "
             f"| {row['p50_ms']:.2f} | {row['p95_ms']:.2f} | {row['p99_ms']:.2f} | {errors or '—'} |"
         )
+    lines += cost_table(report["levels"])
     lines += [
         "",
         (

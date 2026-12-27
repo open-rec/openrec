@@ -109,6 +109,13 @@ class DiscoveryTest(unittest.TestCase):
         )
         self.assertIsNone(assess(levels, 0.99, True, 128)["stop"])
 
+    def test_latency_budget_keeps_ramping_but_changes_qualified_peak(self):
+        rows = [dict(self.level(4, 90, 30), p99_ms=50), dict(self.level(8, 130, 50), p99_ms=90)]
+        result = assess(rows, 0.99, False, 64, 50)
+        self.assertEqual(result["best_passing_clients"], 4)
+        self.assertEqual(result["peak_valid_qps_clients"], 8)
+        self.assertIsNone(result["stop"])
+
     def test_limit_and_client_pressure_are_not_saturation(self):
         high = self.level(32, 300, 150)
         self.assertEqual(assess([high], 0.99, False, 32)["stop"], "concurrency_limit")
@@ -127,6 +134,15 @@ class VersionComparisonTest(unittest.TestCase):
     def baseline():
         path = ROOT / "benchmark/results/v0.2.1/standalone-confirm.json"
         return json.loads(path.read_text())
+
+    def test_latency_gate_is_matched_and_visible(self):
+        a, b = self.baseline(), self.baseline()
+        a["max_p99_ms"] = 100
+        with self.assertRaisesRegex(ValueError, "max_p99_ms"):
+            comparison(a, b)
+        b["max_p99_ms"] = 100
+        self.assertIn("| 24 | 265.52 → 265.52 | — |", comparison(a, b))
+        self.assertIn("P99 &gt; 100 ms", comparison_svg(a, b))
 
     def test_only_report_gains_at_matched_valid_levels(self):
         before, after = self.baseline(), self.baseline()
@@ -238,7 +254,7 @@ class ShellTest(unittest.TestCase):
             url = f"http://127.0.0.1:{server.server_port}"
             out = Path(tmp) / "report"
 
-            def invoke(mode, target=out, *, fixed=True):
+            def invoke(mode, target=out, *, fixed=True, extra=()):
                 return subprocess.run(
                     [
                         str(ROOT / "benchmark/run.sh"),
@@ -257,6 +273,7 @@ class ShellTest(unittest.TestCase):
                         "1",
                         "--output",
                         str(target),
+                        *extra,
                     ],
                     check=False,
                     cwd=tmp,
@@ -299,6 +316,14 @@ class ShellTest(unittest.TestCase):
                 self.assertIsNone(report["assessment"]["best_passing_clients"])
                 self.assertEqual(len(report["levels"]), 1)
                 self.assertEqual(len(server.requests), 15)
+
+                gated = Path(tmp) / "gated"
+                result = invoke("cluster", gated, extra=("--min-valid-rate", "0.7", "--max-p99-ms", "0.001"))
+                self.assertEqual(result.returncode, 1, result.stderr)
+                report = json.loads((gated / "summary.json").read_text())
+                self.assertIsNone(report["assessment"]["best_passing_clients"])
+                self.assertIn("P99 <= 0.001 ms", result.stdout)
+                self.assertEqual(invoke("cluster", extra=("--max-p99-ms", "nan")).returncode, 2)
             finally:
                 server.shutdown()
                 thread.join()

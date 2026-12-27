@@ -6,12 +6,16 @@ import math
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from report import qualifies
+
 
 def valid_percent(row):
     return f"{100 * row['valid'] / row['attempts']:.3f}%"
 
 
 def matched_levels(baseline, candidate):
+    if baseline.get("max_p99_ms") != candidate.get("max_p99_ms"):
+        raise ValueError("different max_p99_ms values")
     for field in (
         "mode", "protocol", "scene", "fixture", "top_k", "user_pool", "min_valid_rate",
         "requests_per_level", "warmup_per_level", "socket_timeout_seconds",
@@ -52,19 +56,21 @@ def comparison(baseline, candidate):
     pairs = matched_levels(baseline, candidate)
     threshold = baseline["min_valid_rate"]
     first, second = run_labels(baseline, candidate)
+    budget = baseline.get("max_p99_ms")
+    requirement = f" and both P99s ≤ {budget:g} ms" if budget is not None else ""
     lines = [
         f'## {baseline["mode"].capitalize()} · {first} → {second}',
         "",
-        f"Matched {len(pairs)} levels at {baseline['requests_per_level']:,} requests each. "
-        f"Δ QPS requires both valid rates to reach {threshold:.2%}.",
+        (f"Matched {len(pairs)} levels at {baseline['requests_per_level']:,} requests each. "
+        f"Δ QPS requires both valid rates to reach {threshold:.2%}{requirement}."),
         "",
         "| Clients | Valid QPS | Δ QPS | Valid rate | P95 (ms) | P99 (ms) |",
         "|---:|---:|---:|---:|---:|---:|",
     ]
     for a, b in pairs:
         old, new = a["valid_qps"], b["valid_qps"]
-        rates = [r["valid"] / r["attempts"] for r in (a, b)]
-        delta = f"{new / old - 1:+.1%}" if old > 0 and min(rates) >= threshold else "—"
+        passed = all(qualifies(row, threshold, budget) for row in (a, b))
+        delta = f"{new / old - 1:+.1%}" if old > 0 and passed else "—"
         lines.append(
             f'| {a["concurrency"]} | {old:.2f} → {new:.2f} | {delta} | '
             f'{valid_percent(a)} → {valid_percent(b)} | '
@@ -83,13 +89,15 @@ def comparison_svg(baseline, candidate):
     labels = [escape(label) for label in run_labels(baseline, candidate)]
     colors = ("#5e6687", "#00745b")
     threshold = baseline["min_valid_rate"]
+    budget = baseline.get("max_p99_ms")
+    extra = f" or P99 &gt; {budget:g} ms" if budget is not None else ""
     elements = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 455" width="{width}" height="455">',
         f'<title>{mode} · valid QPS and P99 by version at matched concurrency</title>',
         '<rect width="100%" height="100%" rx="12" fill="#f6f8fa"/>',
         '<g font-family="Arial, DejaVu Sans, sans-serif" font-size="13" fill="#1b3043">',
         f'<text x="25" y="32" font-weight="bold" font-size="18">OpenRec · {mode}</text>',
-        f'<text x="{right}" y="32" text-anchor="end">Open circles indicate &lt; {threshold:.2%} valid</text>',
+        f'<text x="{right}" y="32" text-anchor="end">Open circles indicate &lt; {threshold:.2%} valid{extra}</text>',
     ]
     for i, (color, label) in enumerate(zip(colors, labels)):
         start = 29 + 200 * i
@@ -116,8 +124,7 @@ def comparison_svg(baseline, candidate):
             xy = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in points)
             elements.append(f'<polyline points="{xy}" fill="none" stroke="{color}" stroke-width="2.5"/>')
             for x, y, row in points:
-                rate = row["valid"] / row["attempts"]
-                fill = color if rate >= threshold else "white"
+                fill = color if qualifies(row, threshold, budget) else "white"
                 elements.append(
                     f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{fill}" stroke="{color}" stroke-width="2">'
                     f'<title>{labels[idx]}, {row["concurrency"]} clients, {row[key]:.2f}, '
