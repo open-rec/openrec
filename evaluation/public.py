@@ -13,6 +13,10 @@ VIDEO = "kuairand"
 VIDEO_WINDOWS = ("2022-04-27", "2022-05-01", "2022-05-05")
 
 
+# A separate evaluation date, outside the three original target intervals.
+VIDEO_DATES = ("2022-04-21", *VIDEO_WINDOWS)
+
+
 def epoch(value):
     return int(datetime.fromisoformat(value).replace(tzinfo=timezone.utc).timestamp())
 
@@ -85,7 +89,7 @@ def videos(root, window=None):
     """Restrict the catalog to videos with support on the standard feed before prediction."""
     import pandas as pd
 
-    if window is not None and window not in VIDEO_WINDOWS:
+    if window is not None and window not in VIDEO_DATES:
         raise ValueError("unknown KuaiRand window")
     cutoff = epoch(window or VIDEO_WINDOWS[-1]) - 8 * 3600
     paths = [root / "data/video_features_basic_1k.csv", root / "data/log_standard_4_22_to_5_08_1k.csv"]

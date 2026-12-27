@@ -1,5 +1,9 @@
 # OpenRec v0.2.3-dev · KuaiRand event-time backtests
 
+The later [Cluster strategy comparison](../strategies/README.md) evaluates
+multi-window training and new retrieval and diversity policies. The decision
+below applies to the original impression models.
+
 **Keep the current LR graph and absolute-time default.** Removing the first
 item event time improved LightGBM on May 5 but reduced recall in both earlier
 windows. Replacing user and item timestamps with relative age and a no-history

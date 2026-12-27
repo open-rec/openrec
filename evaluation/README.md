@@ -1,7 +1,8 @@
 # Evaluate OpenRec's three item recommendation tabs
 
 Compare **the same dataset, tab and deployment mode** across versions.
-See the [v0.2.3-dev fixed-time replay](results/v0.2.3-dev/public/README.md),
+See the [Cluster strategy comparison](results/v0.2.3-dev/strategies/README.md),
+[v0.2.3-dev fixed-time replay](results/v0.2.3-dev/public/README.md),
 [rolling event-time backtests](results/v0.2.3-dev/rolling/README.md) and
 [v0.2.2 public benchmarks](results/v0.2.2/public/README.md).
 Score everything the user receives, in display order. A new recall method, model or allocation rule earns its place by improving
@@ -378,3 +379,131 @@ Item cohorts separate history already present, first observed between snapshots
 and still missing. They refer to observed events, independent of publication time.
 Micro recall divides cohort hits by cohort targets. A cohort with no targets has
 no defined recall. Main Recall@K continues to average over evaluation cases.
+
+## Cluster strategy replays
+
+The [strategy report](results/v0.2.3-dev/strategies/README.md) uses For you
+at K = 10. Keep the normal service configuration for live traffic. Run these
+commands inside the distribution checkout with the rank-engine training
+dependencies and a separate, disposable deployment. Keep source datasets
+and all private outputs out of version control.
+
+### Prepare the training and serving inputs
+
+For each KuaiRand date in `2022-04-21 2022-04-27 2022-05-01 2022-05-05`,
+use a fresh work directory. The first date is a held-out strategy check.
+For news use `$root/news`, the EB-NeRD adapter above, `--horizon 21600`
+and the explicit diagnostic bootstrap gate of zero. Always use the matching
+cutoff, including for the Java service and rank-engine.
+
+```bash
+root="$PWD/evaluation/.runtime/strategies"
+day=2022-04-27
+work="$root/$day"
+./evaluation/run.sh public kuairand --window "$day" --raw ../experiments/data/raw/KuaiRand-1K --output "$work"
+split="$work/split"
+export OPENREC_REPLAY_EPOCH_SECONDS="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["cutoff"])' "$split/split.json")"
+export OPENREC_DATA_DIR="$split/train" OPENREC_MODEL_ROOT="$work/bundle"
+export OPENREC_DEFAULT_EVENT_TIME=absolute OPENREC_REPLAY_RANK_MODEL=lr
+export PYTHONPATH="$PWD/../rec-algorithm${PYTHONPATH:+:$PYTHONPATH}"
+python3 -m tool.build_default_artifacts --data "$split/train" --model-root "$work/bundle" --min-auc 0.70
+python3 -m tool.train_replay_rank --data "$split/train" --parent "$work/bundle" --output "$work/pit"
+mkdir -p "$work/scores"
+```
+
+Use the base bundle for startup and the same replay isolation and exposure
+settings as in [rolling evaluation](#rolling-event-time-evaluation).
+Keep the sampled bundles out of the bootstrap cache. Check them separately
+with `verify_replay.py`. Both objectives use the same serving tables and
+feature sidecar. The training cutoff in the LightGBM manifest is the last
+fitting decision. The parent cutoff remains valid for the other rankers.
+
+### Apply one trial to an isolated service
+
+Record the base Standalone run before Cluster trials. Use the test deployment's
+own ports, token and rank container name. Graph changes apply to the default
+item route of this deployment. Load one matched pair of files per trial,
+verify the active checksums and wait for readiness before timing. The example
+uses the CPU rank-engine image and a disposable writable container layer.
+
+```bash
+server=http://127.0.0.1:13579
+rank=http://127.0.0.1:8123
+web=http://127.0.0.1:12345
+graph=wide
+objective=lambdarank
+model="$work/pit/$objective"
+python3 -m evaluation.policies "$graph" --output "$work/$graph.json"
+dest=$(docker exec rank-engine mktemp -d /tmp/openrec-replay.XXXXXXXX)
+docker cp "$model/rank/item/lightgbm/." "rank-engine:$dest/"
+curl -fsS "$rank/model/load" -H 'Content-Type: application/json' \
+    --data "{\"type\":\"lightgbm\",\"model\":\"$dest/lightgbm.txt\",\"feature\":\"$dest/lightgbm.features.json\"}"
+curl -fsS "$server/internal/serving-graph" -H 'Content-Type: application/json' \
+    -H "X-OpenRec-Token: ${SERVING_GRAPH_TOKEN:?set the isolated graph token}" \
+    -H "X-Graph-Version: $graph" --data-binary "@$work/$graph.json"
+```
+
+Before scoring check `/ready` for a ready item route, then warm the first
+40 users through the Web Demo. Exclude all warmup traffic from the trace.
+The runner checks the graph, ranker, feature hashes and clock at both ends.
+
+```bash
+out="$work/scores/$graph-pit-$objective-lightgbm"
+start=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
+./evaluation/run.sh cluster --board guess --save-lists --split "$split" --model-root "$model" \
+    --server "$server" --web "$web" --rank-server "$rank" --rank-model lightgbm --output "$out"
+docker logs --since "$start" rec-server > "$out/server.log" 2>&1
+./evaluation/run.sh traces "$out/summary.json" --log "$out/server.log" --output "$out/nodes.json"
+```
+
+The policy generator writes a new file without publishing it. Reuse the same
+file for all models on that graph. For `default` use the unmodified
+`../rec-server/server/src/main/resources/item_graph.json` with version
+`default`. Use `$work/bundle` and the regular LR files for LR trials.
+Keep the initial Standalone route unchanged. Store each run under `scores/`.
+
+| Directory prefix | Rankers | Retrieval and list policy |
+|---|---|---|
+| `standalone` | none | Original graph and rank bypass |
+| `default` | lr, lambdarank | Original graph |
+| `quality` | lr, binary, lambdarank | Compact pool and score order |
+| `balanced` | lr, binary, lambdarank | Compact pool with soft category cap and two exploration slots |
+| `reach` | lr, lambdarank | Larger item CF and hot sources, up to 1,500 scores |
+| `wide` | lr, binary, lambdarank | User CF up to 1,000, total ranking budget 1,350, balanced list rule |
+
+Use suffix `-bundle-lr` or `-pit-<objective>-lightgbm` for Cluster. With all
+five windows complete, run the aggregate check below. A graph with a failed
+node, any fallback, different serving inputs or an incomplete list fails the
+comparison. Use the ordinary per-run reports to inspect those failures.
+
+```bash
+python3 -m evaluation.strategies --root "$root" --output "$root/summary.json"
+```
+
+The optional `--pools` diagnostic requires an observer in an isolated test
+build. Immediately after each non-warmup item graph, capture the user ID and
+ordered `combineItems` IDs before truncation as one comma-separated line per
+case. Use the public adapter's comma-free IDs, clear the private capture after
+warmup and store it at `$out.candidates`. This observer is absent from the
+shipped service. Never publish request IDs, candidate lists or trace logs.
+
+### Check the serving cost separately
+
+Run the clean build on the May 5 split. The command uses the direct item
+API with ten cards, no search, a 5 s client timeout and 100 warmup requests
+per level. It reports successful full-list QPS, response outcomes and
+latency percentiles. Use `--concurrency 8 16 --repeats 1` for short sweeps.
+Omit both rank flags for Standalone. The check uses the frozen history and
+does not run continuous ingestion or measure the saturation point.
+
+```bash
+python3 -m evaluation.pressure cluster --split "$split" --model-root "$model" \
+    --server "$server" --rank-server "$rank" --rank-model lightgbm \
+    --concurrency 16 --repeats 6 --output "$work/wide-pressure.json"
+python3 -m evaluation.policies guard --graph "$work/wide.json" --output "$work/wide-guard.json"
+```
+
+The optional guard raises the blacklist node budget to at least 50 ms.
+Publish that file to the isolated deployment and repeat with a new output.
+Use the same budget on all controls. Keep the original failures visible.
+Discard the disposable deployment and its private model state after the trial.

@@ -1,0 +1,705 @@
+{
+  "cases_sha256": "41b1144a42eae94536916137648953691b33c44066169908490228ba401d8661",
+  "rounds": {
+    "cold": {
+      "default1": {
+        "graph": {
+          "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+          "experiment": "default",
+          "version": "default"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 47.901345,
+              "p95": 66.647286,
+              "p99": 77.054692
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 158.79915296300302,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 65.767071,
+              "p95": 85.960853,
+              "p99": 103.644183
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 236.3735096298215,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "wide1": {
+        "graph": {
+          "checksum": "sha256:038927bde31f859c2971e4bd85af0cce44299b8708d6766aef9fb069bceb754d",
+          "experiment": "default",
+          "version": "wide"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 29.404246,
+              "p95": 40.333063,
+              "p99": 44.95618
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 267.8535438202952,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 50.332772,
+              "p95": 76.83301,
+              "p99": 162.676896
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 299.11195235261334,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      }
+    },
+    "follow": {
+      "balanced1": {
+        "graph": {
+          "checksum": "sha256:26d50bbdc42c2819d865c584e525639b293e3f5291a555b5f837557041f7e3b9",
+          "experiment": "default",
+          "version": "balanced"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 22.060307,
+              "p95": 29.826602,
+              "p99": 32.807652
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 350.3300042005046,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 38.796587,
+              "p95": 58.564699,
+              "p99": 130.095112
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 387.55939018802985,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "balanced2": {
+        "graph": {
+          "checksum": "sha256:26d50bbdc42c2819d865c584e525639b293e3f5291a555b5f837557041f7e3b9",
+          "experiment": "default",
+          "version": "balanced"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 23.014746,
+              "p95": 31.630165,
+              "p99": 34.581704
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 339.89540880941973,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 40.225503,
+              "p95": 57.454952,
+              "p99": 63.771898
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 395.2495580454943,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "guard1": {
+        "graph": {
+          "checksum": "sha256:e8c2254b5f1aab9d223528c0a27ba49104d94c5f6baefafaa96aad03f51112c2",
+          "experiment": "default",
+          "version": "guard"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 37.615345,
+              "p95": 42.561469,
+              "p99": 49.800593
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 208.9723264179213,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 60.250537,
+              "p95": 70.465385,
+              "p99": 76.632231
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 262.52146736783214,
+            "warmup": 100
+          }
+        ],
+        "mode": "standalone"
+      },
+      "guard2": {
+        "graph": {
+          "checksum": "sha256:e8c2254b5f1aab9d223528c0a27ba49104d94c5f6baefafaa96aad03f51112c2",
+          "experiment": "default",
+          "version": "guard"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 37.824404,
+              "p95": 43.215783,
+              "p99": 49.374657
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 207.6044255941486,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 60.174089,
+              "p95": 71.651092,
+              "p99": 80.915739
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 261.07279348991904,
+            "warmup": 100
+          }
+        ],
+        "mode": "standalone"
+      },
+      "wide1": {
+        "graph": {
+          "checksum": "sha256:038927bde31f859c2971e4bd85af0cce44299b8708d6766aef9fb069bceb754d",
+          "experiment": "default",
+          "version": "wide"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 28.083503,
+              "p95": 38.052335,
+              "p99": 42.193876
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 281.6830119666871,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 48.826425,
+              "p95": 70.434777,
+              "p99": 77.63041
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 324.7966811988051,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "wide2": {
+        "graph": {
+          "checksum": "sha256:038927bde31f859c2971e4bd85af0cce44299b8708d6766aef9fb069bceb754d",
+          "experiment": "default",
+          "version": "wide"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 28.06125,
+              "p95": 38.724494,
+              "p99": 43.58855
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 281.5076822491027,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 50.178568,
+              "p95": 72.330749,
+              "p99": 81.338973
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 318.83457413448593,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      }
+    },
+    "guarded": {
+      "balanced1": {
+        "graph": {
+          "checksum": "sha256:1178ea0e1685625781811c746d8cbe713db4922df40552d61b7647d6f4418974",
+          "experiment": "default",
+          "version": "balanced"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 40.326518,
+              "p95": 57.180163,
+              "p99": 65.357293
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 5268
+            },
+            "valid_qps": 393.40671212681065,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "default1": {
+        "graph": {
+          "checksum": "sha256:47462f6bf8528504db0c82630b119080a4025a91c23157cc56577db231c6e4af",
+          "experiment": "default",
+          "version": "default"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 62.618146,
+              "p95": 78.979776,
+              "p99": 90.154687
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 5268
+            },
+            "valid_qps": 250.84047459121976,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "guard1": {
+        "graph": {
+          "checksum": "sha256:47462f6bf8528504db0c82630b119080a4025a91c23157cc56577db231c6e4af",
+          "experiment": "default",
+          "version": "guard"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 60.281359,
+              "p95": 70.430151,
+              "p99": 76.858548
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 5268
+            },
+            "valid_qps": 263.9647243759645,
+            "warmup": 100
+          }
+        ],
+        "mode": "standalone"
+      },
+      "wide1": {
+        "graph": {
+          "checksum": "sha256:e51ee04761e18b50643b4ccf8cd3281176697b46148db1fa82a903d553a5bf64",
+          "experiment": "default",
+          "version": "wide"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 49.378618,
+              "p95": 72.333682,
+              "p99": 81.876553
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 5268
+            },
+            "valid_qps": 318.54321234953284,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      }
+    },
+    "perf": {
+      "default1": {
+        "graph": {
+          "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+          "experiment": "default",
+          "version": "default"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 43.042584,
+              "p95": 52.551921,
+              "p99": 63.376195
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 180.67877648043273,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 64.425927,
+              "p95": 82.220626,
+              "p99": 92.617269
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 243.73157308977346,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "default2": {
+        "graph": {
+          "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+          "experiment": "default",
+          "version": "default"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 42.430868,
+              "p95": 50.319547,
+              "p99": 58.375786
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 183.6274757330503,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 62.213251,
+              "p95": 78.201347,
+              "p99": 87.909638
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 251.46491804508003,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "standalone1": {
+        "graph": {
+          "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+          "experiment": "default",
+          "version": "classpath-default"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 40.558036,
+              "p95": 51.175894,
+              "p99": 56.089649
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 191.21164172210294,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 61.295877,
+              "p95": 74.326105,
+              "p99": 83.752258
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 256.3498322797792,
+            "warmup": 100
+          }
+        ],
+        "mode": "standalone"
+      },
+      "standalone2": {
+        "graph": {
+          "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+          "experiment": "default",
+          "version": "classpath-default"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 37.987722,
+              "p95": 42.702955,
+              "p99": 47.977487
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 207.21303471395294,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 61.274524,
+              "p95": 75.758362,
+              "p99": 84.874249
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "http_500": 1,
+              "ok": 877
+            },
+            "valid_qps": 255.36590951390804,
+            "warmup": 100
+          }
+        ],
+        "mode": "standalone"
+      },
+      "wide1": {
+        "graph": {
+          "checksum": "sha256:038927bde31f859c2971e4bd85af0cce44299b8708d6766aef9fb069bceb754d",
+          "experiment": "default",
+          "version": "wide"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 28.507422,
+              "p95": 39.541782,
+              "p99": 43.737315
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 276.7860847083378,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 53.886227,
+              "p95": 80.946369,
+              "p99": 165.509421
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 287.4243530529573,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "wide2": {
+        "graph": {
+          "checksum": "sha256:038927bde31f859c2971e4bd85af0cce44299b8708d6766aef9fb069bceb754d",
+          "experiment": "default",
+          "version": "wide"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 27.936709,
+              "p95": 39.043026,
+              "p99": 44.293397
+            },
+            "concurrency": 8,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 282.8670325983014,
+            "warmup": 100
+          },
+          {
+            "client_ms": {
+              "p50": 49.566018,
+              "p95": 75.087633,
+              "p99": 120.805615
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 878
+            },
+            "valid_qps": 311.18052005606353,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      }
+    },
+    "steady": {
+      "balanced1": {
+        "graph": {
+          "checksum": "sha256:26d50bbdc42c2819d865c584e525639b293e3f5291a555b5f837557041f7e3b9",
+          "experiment": "default",
+          "version": "balanced"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 40.065929,
+              "p95": 57.571687,
+              "p99": 66.156511
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 5268
+            },
+            "valid_qps": 390.7983184607699,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "default1": {
+        "graph": {
+          "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+          "experiment": "default",
+          "version": "default"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 62.152971,
+              "p95": 77.123569,
+              "p99": 85.970214
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 5268
+            },
+            "valid_qps": 253.94939221696134,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      },
+      "guard1": {
+        "graph": {
+          "checksum": "sha256:e8c2254b5f1aab9d223528c0a27ba49104d94c5f6baefafaa96aad03f51112c2",
+          "experiment": "default",
+          "version": "guard"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 60.212032,
+              "p95": 70.594258,
+              "p99": 79.024316
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "ok": 5268
+            },
+            "valid_qps": 263.57888176179085,
+            "warmup": 100
+          }
+        ],
+        "mode": "standalone"
+      },
+      "wide1": {
+        "graph": {
+          "checksum": "sha256:038927bde31f859c2971e4bd85af0cce44299b8708d6766aef9fb069bceb754d",
+          "experiment": "default",
+          "version": "wide"
+        },
+        "levels": [
+          {
+            "client_ms": {
+              "p50": 49.441325,
+              "p95": 71.850658,
+              "p99": 89.247055
+            },
+            "concurrency": 16,
+            "outcomes": {
+              "http_500": 3,
+              "ok": 5265
+            },
+            "valid_qps": 316.4918028316493,
+            "warmup": 100
+          }
+        ],
+        "mode": "cluster"
+      }
+    }
+  }
+}

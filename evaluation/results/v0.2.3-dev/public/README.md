@@ -1,5 +1,9 @@
 # OpenRec v0.2.3-dev · fixed-time replay at K = 10
 
+The later [Cluster strategy comparison](../strategies/README.md) evaluates
+multi-window training and new retrieval and diversity policies. The decision
+below applies to the original impression models.
+
 **Keep LR and the current default fusion policy.** FM found four more positive
 targets on KuaiRand but placed hits lower on average. Both paired intervals include
 zero. LightGBM achieved the best offline validation AUC (0.7169, versus LR 0.7116

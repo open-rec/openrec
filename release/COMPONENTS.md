@@ -9,10 +9,10 @@ The Go client also uses the nested module tag `go-client/v0.2.2`.
 |---|---|
 | [bigdata-platform](https://github.com/open-rec/bigdata-platform/tree/a29a7d090824f0fb886c556a0a9a87e6263f0a7a) | `a29a7d090824f0fb886c556a0a9a87e6263f0a7a` |
 | [data-processor](https://github.com/open-rec/data-processor/tree/76a587247ba2a5f537a25b67a6f30cdcb632171a) | `76a587247ba2a5f537a25b67a6f30cdcb632171a` |
-| [rank-engine](https://github.com/open-rec/rank-engine/tree/eca6f7b4ba91d4e7d572a62d726eede714c88168) | `eca6f7b4ba91d4e7d572a62d726eede714c88168` |
-| [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/23447b6b4c73f6a57e048b166bdbb71e762edd25) | `23447b6b4c73f6a57e048b166bdbb71e762edd25` |
-| [rec-console](https://github.com/open-rec/rec-console/tree/659ac04be6d90f24f3ca2fdcabd2835967e13310) | `659ac04be6d90f24f3ca2fdcabd2835967e13310` |
-| [rec-server](https://github.com/open-rec/rec-server/tree/c20cd9378481e0f2a5ea0f572206111e1a2e651e) | `c20cd9378481e0f2a5ea0f572206111e1a2e651e` |
+| [rank-engine](https://github.com/open-rec/rank-engine/tree/cafb6218fc1e98057bcf6897985cd51e7ffd7e3f) | `cafb6218fc1e98057bcf6897985cd51e7ffd7e3f` |
+| [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/c8e317a350e56402891de155770b3731c0f3a85e) | `c8e317a350e56402891de155770b3731c0f3a85e` |
+| [rec-console](https://github.com/open-rec/rec-console/tree/b3d7bf392289625361d5752c3b964fc3e955243a) | `b3d7bf392289625361d5752c3b964fc3e955243a` |
+| [rec-server](https://github.com/open-rec/rec-server/tree/eaf17af999c695b0ff0d7182cddd26e1a87b8b1a) | `eaf17af999c695b0ff0d7182cddd26e1a87b8b1a` |
 | [sdk](https://github.com/open-rec/sdk/tree/c36c47aeb9f1dbc3d01db538bb1a6a89d3da4bb0) | `c36c47aeb9f1dbc3d01db538bb1a6a89d3da4bb0` |
 
 The SDK and data-processor build against the rec-server protocol at the listed commit.

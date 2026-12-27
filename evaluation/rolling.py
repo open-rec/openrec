@@ -22,6 +22,11 @@ def verified_run(root, split, cases, categories, encoding, family):
         or guess["errors"]
     ):
         raise ValueError(f"incomplete or mismatched run at {root}")
+    verify_trace(root, cases)
+    return report, rows
+
+
+def verify_trace(root, cases):
     trace = json.loads((root / "nodes.json").read_text())
     if (
         trace["summary_sha256"] != digest(root / "summary.json")
@@ -32,7 +37,7 @@ def verified_run(root, split, cases, categories, encoding, family):
         or any(node["statuses"] != {"SUCCESS": len(cases)} for node in trace["nodes"].values())
     ):
         raise ValueError(f"invalid graph trace summary at {root}")
-    return report, rows
+    return trace
 
 
 def summarize_window(root, window):

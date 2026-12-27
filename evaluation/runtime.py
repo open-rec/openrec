@@ -43,6 +43,15 @@ def verify_rank(args, model_root, bundle, epoch):
     }
     if "feature_cutoff_time" in bundle:
         cutoff = bundle["feature_cutoff_time"]
+        replay = bundle.get("training", {}).get("replay_rank")
+        if replay and family == "lightgbm":
+            cutoff = replay["feature_cutoff_time"]
+            objective = replay["objective"]
+            if (objective not in ("binary", "lambdarank") or manifest.get("objective") != objective
+                    or not 0 < replay["first_decision"] <= cutoff < replay["validation_start"]
+                    <= replay["last_decision"] < epoch):
+                raise ValueError("invalid replay ranking objective or decision times")
+            metadata.update(objective=objective, sampling=replay["sampling"])
         if manifest.get("feature_cutoff_time") != cutoff or not 0 < cutoff < epoch:
             raise ValueError("invalid ranker feature cutoff")
         metadata["feature_cutoff_time"] = cutoff

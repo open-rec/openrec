@@ -136,6 +136,13 @@ Use disposable data for full regression.
 
 ## Evaluation
 
+[Cluster strategy comparison](evaluation/results/v0.2.3-dev/strategies/README.md)
+covers four KuaiRand-1K windows and a separate EB-NeRD diagnostic. The opt-in
+wide graph with a multi-window LambdaRank model raised mean For you Recall@10
+from 1.883% on stock Cluster to 3.754%, with 32.01% catalog coverage and
+92.98% category diversity. The report includes the Standalone control,
+paired user intervals and API throughput at fixed concurrency.
+
 [KuaiRand-1K and EB-NeRD replay](evaluation/results/v0.2.3-dev/public/README.md)
 covers all three Web Demo tabs on held-out behavior logs. The v0.2.3-dev report
 compares LR, FM and LightGBM inside the full Cluster DAG and measures how channel

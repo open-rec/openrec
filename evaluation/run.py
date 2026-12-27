@@ -17,7 +17,7 @@ from .boards import BOARDS, PROTOCOL, board_markdown, diagnostics, replay, verif
 from .dataset import FIXTURE, ROOT, digest, load, prepare, read_rows, write_json
 from .metrics import Summary
 from .paired import diagnose
-from .public import NEWS, VIDEO, VIDEO_WINDOWS, prepare_public
+from .public import NEWS, VIDEO, VIDEO_DATES, prepare_public
 from .rolling import rolling
 from .runtime import FAMILIES, verify_runtime
 from .traces import node_diagnostics
@@ -286,7 +286,7 @@ def main():
     build.add_argument("--split", type=Path, default=RUNTIME / "split")
     public = commands.add_parser("public", help="prepare a public dataset from local files")
     public.add_argument("dataset", choices=(NEWS, VIDEO))
-    public.add_argument("--window", choices=VIDEO_WINDOWS, help="KuaiRand target start (UTC+8)")
+    public.add_argument("--window", choices=VIDEO_DATES, help="KuaiRand target start (UTC+8)")
     public.add_argument("--raw", required=True, type=Path)
     public.add_argument("--output", required=True, type=Path)
     backtest = commands.add_parser("rolling", help="validate and aggregate KuaiRand time controls")

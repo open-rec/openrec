@@ -1,0 +1,97 @@
+{
+  "2022-04-21": {
+    "checked": {
+      "fm": {
+        "item_values": 447576,
+        "user_values": 43020
+      },
+      "lightgbm": {
+        "item_values": 49365,
+        "user_values": 13384
+      },
+      "lr": {
+        "item_values": 447576,
+        "user_values": 43020
+      }
+    },
+    "epoch": 1650470400,
+    "items": 3291,
+    "users": 956
+  },
+  "2022-04-27": {
+    "checked": {
+      "fm": {
+        "item_values": 449168,
+        "user_values": 43335
+      },
+      "lightgbm": {
+        "item_values": 50280,
+        "user_values": 13482
+      },
+      "lr": {
+        "item_values": 449168,
+        "user_values": 43335
+      }
+    },
+    "epoch": 1650988800,
+    "items": 3352,
+    "users": 963
+  },
+  "2022-05-01": {
+    "checked": {
+      "fm": {
+        "item_values": 494159,
+        "user_values": 44100
+      },
+      "lightgbm": {
+        "item_values": 54105,
+        "user_values": 13720
+      },
+      "lr": {
+        "item_values": 494159,
+        "user_values": 44100
+      }
+    },
+    "epoch": 1651334400,
+    "items": 3607,
+    "users": 980
+  },
+  "2022-05-05": {
+    "checked": {
+      "fm": {
+        "item_values": 564029,
+        "user_values": 44550
+      },
+      "lightgbm": {
+        "item_values": 61755,
+        "user_values": 13860
+      },
+      "lr": {
+        "item_values": 564029,
+        "user_values": 44550
+      }
+    },
+    "epoch": 1651680000,
+    "items": 4117,
+    "users": 990
+  },
+  "news": {
+    "checked": {
+      "fm": {
+        "item_values": 91800,
+        "user_values": 46080
+      },
+      "lightgbm": {
+        "item_values": 12750,
+        "user_values": 14336
+      },
+      "lr": {
+        "item_values": 91800,
+        "user_values": 46080
+      }
+    },
+    "epoch": 1684929600,
+    "items": 850,
+    "users": 1024
+  }
+}

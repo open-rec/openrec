@@ -2,6 +2,8 @@
 
 import http.client
 import json
+import math
+import time
 from collections import Counter
 from contextlib import closing
 from urllib.parse import urlencode
@@ -89,8 +91,11 @@ def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None, m
     summary = Summary({i: row["category"] for i, row in catalog.items()}, args.k)
     experiment = args.experiment if board == "guess" else "default"
     cards = ranked = unranked_lists = age_seconds = fresh = historical_clicks = 0
+    durations = []
     for case in cases:
+        start = time.perf_counter_ns()
         outcome, items = tab_request(client, board, case, args.k, experiment)
+        durations.append((time.perf_counter_ns() - start) / 1e6)
         ids = [item["id"] for item in items]
         if any(i not in catalog or catalog[i]["scene"] != case["scene"] for i in ids):
             outcome = "out_of_catalog"
@@ -116,6 +121,11 @@ def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None, m
             monitor.record(relevant, ids if outcome == "ok" else [])
         summary.record(outcome, ids, relevant)
     stats = summary.report()
+    durations.sort()
+    stats["client_ms"] = {
+        f"p{q}": round(durations[math.ceil(q * len(durations) / 100) - 1], 3)
+        for q in (50, 95, 99)
+    }
     stats["errors"] = len(cases) - stats["outcomes"].get("ok", 0)
     stats["cards"] = cards
     if board == "guess":
@@ -216,6 +226,13 @@ def board_markdown(report):
             f"- {ranker['family']} validation AUC {ranker['validation_auc']:.6f}, "
             f"configured minimum {ranker['minimum_auc']:.2f}, lists missing rank scores {missing}"
         )
+        if "sampling" in ranker:
+            lines.append(
+                f"- {ranker['objective']} uses {ranker['sampling']} negatives. "
+                "Compare AUC only with runs using the same labels and sampling."
+            )
+        if ranker["validation_auc"] < ranker["minimum_auc"]:
+            lines.append("- Diagnostic only. Validation AUC missed the configured minimum.")
         if ranker["minimum_auc"] < 0.70:
             lines.append("- Diagnostic only. The configured gate is below the release default.")
     elif report.get("bootstrap_lr") and report["mode"] == "cluster" and "guess" in report["boards"]:
@@ -230,6 +247,9 @@ def board_markdown(report):
         if name == "guess":
             label += f" (DAG route `{row['experiment']}`)"
         values = ", ".join(f"{key} = {value:.6f}" for key, value in diagnostics(name, row).items())
+        if row.get("client_ms"):
+            times = ", ".join(f"{q} {v:.3f} ms" for q, v in row["client_ms"].items())
+            values += f", serial HTTP {times}"
         lines.append(f"- {label} · {values}")
     history = report["boards"].get("guess", {}).get("history")
     if history:
