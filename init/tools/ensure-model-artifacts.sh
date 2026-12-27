@@ -7,6 +7,7 @@ DATA_DIR="${OPENREC_DATA_DIR:-${WORKSPACE}/openrec/data/test}"
 MODEL_ROOT="${OPENREC_MODEL_ROOT:-${WORKSPACE}/openrec/model}"
 BUILD_OUTPUT=""
 training=(--epochs "${OPENREC_DEFAULT_MODEL_EPOCHS:-8}"
+          --event-time "${OPENREC_DEFAULT_EVENT_TIME:-absolute}"
           --factor-dim "${OPENREC_DEFAULT_FM_FACTORS:-8}"
           --min-auc "${OPENREC_DEFAULT_MIN_AUC:-0.70}")
 

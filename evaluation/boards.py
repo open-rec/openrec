@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from scripts.lib.item_api import connection, finite_number, get
 
 from .dataset import digest, read_rows
+from .history import HistoryMonitor
 from .metrics import Summary
 
 PROTOCOL = "openrec-tabs-v1"
@@ -70,11 +71,13 @@ def tab_request(client, board, case, k, experiment):
     return "ok", items
 
 
-def training_context(train, cases):
+def training_context(train, cases, monitor=None):
     """Count prior clicks without excluding users who rely on other parts of the DAG."""
     clicked = set()
     clicks = Counter()
     for row in read_rows(train, "event"):
+        if monitor is not None:
+            monitor.observe(row)
         if row["type"] == "click":
             clicks[row["item_id"]] += 1
             clicked.add((row["scene"], row["user_id"]))
@@ -82,7 +85,7 @@ def training_context(train, cases):
     return clicks, with_click
 
 
-def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None):
+def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None, monitor=None):
     summary = Summary({i: row["category"] for i, row in catalog.items()}, args.k)
     experiment = args.experiment if board == "guess" else "default"
     cards = ranked = unranked_lists = age_seconds = fresh = historical_clicks = 0
@@ -108,7 +111,10 @@ def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None):
         if log is not None:
             # Position in this private file identifies the case in the immutable split.
             log.write(json.dumps({"outcome": outcome, "ids": ids if outcome == "ok" else []}) + "\n")
-        summary.record(outcome, ids, set(case["relevant"]))
+        relevant = set(case["relevant"])
+        if board == "guess" and monitor is not None:
+            monitor.record(relevant, ids if outcome == "ok" else [])
+        summary.record(outcome, ids, relevant)
     stats = summary.report()
     stats["errors"] = len(cases) - stats["outcomes"].get("ok", 0)
     stats["cards"] = cards
@@ -134,7 +140,13 @@ def verify_web(args):
 
 def replay(args, report, cases, catalog, output):
     names = list(BOARDS) if args.board == "all" else [args.board]
-    clicks, with_click = training_context(args.split / "train", cases)
+    train = args.split / "train"
+    cutoff = report.get("ranker", {}).get("feature_cutoff_time")
+    monitor = None
+    if cutoff is not None and "guess" in names:
+        users = {row["id"] for row in read_rows(train, "user")}
+        monitor = HistoryMonitor(users, catalog, cutoff, report["split"]["cutoff"])
+    clicks, with_click = training_context(train, cases, monitor)
     report.update(protocol=PROTOCOL, boards={}, cases_with_prior_click=with_click)
     with closing(connection(args.web, args.timeout)) as client:
         for name in names:
@@ -143,10 +155,16 @@ def replay(args, report, cases, catalog, output):
                 path = output / "guess.jsonl"
                 path.touch(mode=0o600, exist_ok=False)
                 with path.open("w", encoding="utf-8") as log:
-                    stats = score_board(*params, log=log)
+                    stats = score_board(*params, log=log, monitor=monitor)
                 stats["lists_sha256"] = digest(path)
             else:
-                stats = score_board(*params)
+                stats = score_board(*params, monitor=monitor)
+            if name == "guess" and monitor is not None:
+                stats["history"] = monitor.report()
+                cohorts = stats["history"]["item_cohorts"].values()
+                for field in ("hits", "cards", "positives"):
+                    if sum(group[field] for group in cohorts) != stats[field]:
+                        raise ValueError(f"history cohorts disagree with {field}")
             report["boards"][name] = stats
             print(f"{name}: {stats['cases']} cases, {stats['errors']} errors", flush=True)
 
@@ -213,6 +231,35 @@ def board_markdown(report):
             label += f" (DAG route `{row['experiment']}`)"
         values = ", ".join(f"{key} = {value:.6f}" for key, value in diagnostics(name, row).items())
         lines.append(f"- {label} · {values}")
+    history = report["boards"].get("guess", {}).get("history")
+    if history:
+        lines += [
+            "", "## Event history", "",
+            (
+                f"Compared all entities at {history['feature_cutoff_time']} and "
+                f"{history['replay_cutoff_time']} Unix seconds. "
+                "Age measures time since the first observed event."
+            ),
+            "",
+            "| Entity | Total | First observed between snapshots | Age TV | Recency TV |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for role, stats in history["drift"].items():
+            lines.append(
+                f"| {role} | {stats['entities']} | {stats['new_history']} | "
+                f"{stats['age_seconds']['total_variation']:.4f} | "
+                f"{stats['recency_seconds']['total_variation']:.4f} |"
+            )
+        lines += [
+            "", "TV is total variation distance between bucket shares (0 to 1).", "",
+            "| Item history | Cards | Hits | Targets | Micro recall |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for group, stats in history["item_cohorts"].items():
+            recall = f"{stats['micro_recall']:.4%}" if stats["positives"] else "—"
+            lines.append(
+                f"| {group} | {stats['cards']} | {stats['hits']} | {stats['positives']} | {recall} |"
+            )
     lines += [
         "",
         "Compare each tab with the same tab in another OpenRec run.",

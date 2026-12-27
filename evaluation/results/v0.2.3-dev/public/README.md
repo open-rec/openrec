@@ -5,6 +5,10 @@ targets on KuaiRand but placed hits lower on average. Both paired intervals incl
 zero. LightGBM achieved the best offline validation AUC (0.7169, versus LR 0.7116
 and FM 0.7074) yet lost 108 hits against LR in the full serving graph.
 
+The follow-up [event-time backtests](../rolling/README.md) reproduce the
+May 5 result and examine two earlier windows. The effect of removing the
+item first-event timestamp reversed in both earlier periods.
+
 All results below measure the final Web Demo list, including filters, recall,
 candidate truncation, ranking, channel quotas and display order. Popular and New
 arrivals bypass the model. Both profiles produced identical aggregates for these

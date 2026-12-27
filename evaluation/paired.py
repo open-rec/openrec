@@ -95,7 +95,32 @@ def analyze(cases, categories, history, left, right, k):
     return dict(totals, users=len(by_user), cohorts=cohorts, paired_user_ci95=bootstrap(by_user))
 
 
-def diagnose(split_dir, baseline, candidate):
+def check_time_control(a, b):
+    """Allow distinct checkpoints only when the event-time policy alone changed."""
+    for row in (a, b):
+        rank = row.get("ranker") or {}
+        guess = row["boards"]["guess"]
+        if (
+            row.get("mode") != "cluster" or not row.get("replay_epoch_seconds")
+            or not row.get("serving_inputs_sha256") or not row.get("graph")
+            or not rank.get("feature_cutoff_time") or not rank.get("family")
+            or guess["errors"] or guess["cards"] != guess["ranked_cards"]
+        ):
+            raise ValueError("time comparison requires complete fixed-time Cluster runs")
+    for key in ("graph", "serving_inputs_sha256"):
+        if a[key] != b[key]:
+            raise ValueError(f"different {key} values")
+    for key in ("family", "feature_cutoff_time", "device", "minimum_auc"):
+        if a["ranker"][key] != b["ranker"][key]:
+            raise ValueError(f"different ranker {key} values")
+    recipes = [dict(row["training"]) for row in (a, b)]
+    modes = {recipe.pop("event_time", None) for recipe in recipes}
+    if (len(modes) != 2 or not modes <= {"relative", "absolute", "drop-item-first"}
+            or recipes[0] != recipes[1]):
+        raise ValueError("expected only event_time to change")
+
+
+def diagnose(split_dir, baseline, candidate, *, time_control=False):
     split, cases = load(split_dir)
     train = split_dir / "train"
     categories = {r["id"]: r["category"] for r in read_rows(train, "item")}
@@ -108,7 +133,11 @@ def diagnose(split_dir, baseline, candidate):
     b, right = read_run(candidate, split, cases, categories)
     if a.get("replay_epoch_seconds") != b.get("replay_epoch_seconds"):
         raise ValueError("different replay clocks")
-    fields = ("k", "timeout", "distribution", "component_refs", "model_sha256")
+    fields = ("k", "timeout", "distribution", "component_refs")
+    if time_control:
+        check_time_control(a, b)
+    else:
+        fields += ("model_sha256",)
     for key in fields:
         if a[key] != b[key]:
             raise ValueError(f"different {key} values")

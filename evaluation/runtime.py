@@ -1,5 +1,6 @@
 """Cross-check a replay against the running services and the local training bundle."""
 
+import hashlib
 import json
 import os
 from contextlib import closing
@@ -40,6 +41,11 @@ def verify_rank(args, model_root, bundle, epoch):
         "validation_auc": manifest["metrics"]["auc"],
         "minimum_auc": manifest["gate"]["min_auc"],
     }
+    if "feature_cutoff_time" in bundle:
+        cutoff = bundle["feature_cutoff_time"]
+        if manifest.get("feature_cutoff_time") != cutoff or not 0 < cutoff < epoch:
+            raise ValueError("invalid ranker feature cutoff")
+        metadata["feature_cutoff_time"] = cutoff
     for kind in ("model", "feature"):
         checksum = bundle["outputs"][f"{folder}/{manifest[kind]}"]
         if model.get(kind + "_sha256") != checksum:
@@ -61,4 +67,14 @@ def verify_runtime(args, ready, cutoff, model_root, bundle):
         result["graph"] = graph_status(args)
         if args.mode == "cluster":
             result["ranker"] = verify_rank(args, model_root, bundle, epoch)
+            # A controlled time-encoding experiment rebuilds weights, but
+            # recall tables and the raw serving snapshots must stay identical.
+            shared = {
+                key: value for key, value in bundle["outputs"].items()
+                if key.startswith("recall/") or key.endswith("_feature.csv")
+            }
+            if shared:
+                result["serving_inputs_sha256"] = hashlib.sha256(
+                    json.dumps(shared, sort_keys=True).encode()
+                ).hexdigest()
     return result

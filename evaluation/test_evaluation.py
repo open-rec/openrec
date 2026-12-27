@@ -282,6 +282,11 @@ class HoldoutTest(unittest.TestCase):
             try:
                 with (
                     patch("evaluation.run.verify_model", return_value=("model", {})),
+                    patch("evaluation.run.verify_runtime", return_value={
+                        "graph": {"version": "v1"},
+                        "ranker": {"feature_cutoff_time": 10, "family": "lr",
+                                   "validation_auc": 0.8, "minimum_auc": 0.7},
+                    }),
                     patch("builtins.print"),
                 ):
                     self.assertEqual(evaluate(args), 1)
@@ -307,6 +312,9 @@ class HoldoutTest(unittest.TestCase):
         report = json.loads((args.output / "summary.json").read_text())
         self.assertEqual(report["protocol"], PROTOCOL)
         rows = report["boards"]
+        history = rows["guess"]["history"]
+        self.assertEqual(history["item_cohorts"]["new_history"]["hits"], 2)
+        self.assertEqual(history["item_cohorts"]["new_history"]["cards"], 4)
         self.assertEqual(rows["guess"]["ranked_cards"], 2)
         self.assertEqual(rows["guess"]["metrics"]["mrr"], 0.5)
         self.assertEqual(rows["guess"]["metrics"]["recall"], 1)
@@ -318,7 +326,7 @@ class HoldoutTest(unittest.TestCase):
         self.assertIn("rank_score_share = 0.500000", (args.output / "report.md").read_text())
         with self.assertRaisesRegex(ValueError, "hot"):
             compare(report, report)
-        self.assertIn("trial → trial", compare(report, report, "guess"))
+        self.assertIn("trial / lr / v1 → trial / lr / v1", compare(report, report, "guess"))
         pairs = diagnose(self.split, args.output, args.output)
         self.assertEqual(pairs["identical_order"], 2)
         lists = args.output / "guess.jsonl"

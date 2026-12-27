@@ -17,7 +17,8 @@ from .boards import BOARDS, PROTOCOL, board_markdown, diagnostics, replay, verif
 from .dataset import FIXTURE, ROOT, digest, load, prepare, read_rows, write_json
 from .metrics import Summary
 from .paired import diagnose
-from .public import NEWS, VIDEO, prepare_public
+from .public import NEWS, VIDEO, VIDEO_WINDOWS, prepare_public
+from .rolling import rolling
 from .runtime import FAMILIES, verify_runtime
 from .traces import node_diagnostics
 
@@ -285,8 +286,12 @@ def main():
     build.add_argument("--split", type=Path, default=RUNTIME / "split")
     public = commands.add_parser("public", help="prepare a public dataset from local files")
     public.add_argument("dataset", choices=(NEWS, VIDEO))
+    public.add_argument("--window", choices=VIDEO_WINDOWS, help="KuaiRand target start (UTC+8)")
     public.add_argument("--raw", required=True, type=Path)
     public.add_argument("--output", required=True, type=Path)
+    backtest = commands.add_parser("rolling", help="validate and aggregate KuaiRand time controls")
+    backtest.add_argument("--root", required=True, type=Path)
+    backtest.add_argument("--output", required=True, type=Path)
     traces = commands.add_parser("traces", help="summarize one isolated replay's rec-server log")
     traces.add_argument("summary", type=Path)
     traces.add_argument("--log", type=Path, required=True)
@@ -295,6 +300,8 @@ def main():
     paired.add_argument("baseline", type=Path)
     paired.add_argument("candidate", type=Path)
     paired.add_argument("--split", required=True, type=Path)
+    paired.add_argument("--time-control", action="store_true",
+                        help="compare only event-time encodings with identical serving inputs")
     paired.add_argument("--output", required=True, type=Path)
     diff = commands.add_parser("compare", help="compare two reports for the same workload")
     diff.add_argument("reports", nargs=2, type=Path)
@@ -345,11 +352,17 @@ def main():
             print(f"Training data: {args.split / 'train'}")
             return 0
         if args.mode == "public":
-            split, counts = prepare_public(args.dataset, args.raw, args.output)
+            split, counts = prepare_public(args.dataset, args.raw, args.output, args.window)
             print(f"Prepared {split['cases']} cases in {args.output / 'split'}")
             print(
                 f"Future positive user/item pairs in catalog: {counts['in_catalog']} of {counts['raw_user_item_pairs']}"
             )
+            return 0
+        if args.mode == "rolling":
+            if args.output.exists():
+                raise ValueError("choose a new output file")
+            write_json(args.output, rolling(args.root))
+            print(f"Wrote rolling backtest to {args.output}")
             return 0
         if args.mode == "traces":
             if args.output.exists():
@@ -361,7 +374,8 @@ def main():
         if args.mode == "paired":
             if args.output.exists():
                 raise ValueError("choose a new output file")
-            result = diagnose(args.split, args.baseline, args.candidate)
+            result = diagnose(args.split, args.baseline, args.candidate,
+                              time_control=args.time_control)
             write_json(args.output, result)
             print(f"Wrote paired diagnostics for {result['users']} users to {args.output}")
             return 0

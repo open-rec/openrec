@@ -7,6 +7,17 @@ OpenRec owns the canonical catalog, bootstrap format and release assets. The
 tables from the raw files under `data/test/`. Runtime versions trained in a cluster stay in
 the shared model volume.
 
+## Event time and checkpoint compatibility
+
+Bootstrap build 20 records the event-time policy in `default.manifest.json`.
+The default is `absolute`. For a controlled replay set `OPENREC_DEFAULT_EVENT_TIME=relative`
+or `OPENREC_DEFAULT_EVENT_TIME=drop-item-first` before preparing the bundle. Use a separate
+model root for each policy. The [rolling evaluation](../evaluation/README.md#rolling-event-time-evaluation)
+explains why the default remains unchanged. The fitted feature space stores the encoder
+kinds in schema 3. Deploy the matching rec-algorithm and rank-engine together. New readers
+can still load individual schema 1 and 2 checkpoints. Startup rebuilds stale build 19
+bundles, reusing verified recall files where possible. Keep backups of custom models.
+
 ## Build and reuse
 
 Run these commands from the **distribution root** after `./scripts/release/checkout-components.sh`.
@@ -96,7 +107,7 @@ The historical Music CRS experiment uses Qwen3-Embedding-8B (4096D); those vecto
 must not be mixed with this bootstrap index. Historical experiment caches keep their
 upstream `query_embeddings.npy` filenames. `text_search.csv` files contain searchable documents.
 
-Build version 19 supports local validation from the distribution root.
+Build version 20 supports local validation from the distribution root.
 
 ```bash
 PYTHONPATH=../rec-algorithm python3 ../rec-algorithm/tool/check_default_artifacts.py \
@@ -211,7 +222,7 @@ serving tables. Standalone and cluster initialize both tables from these model C
 
 ## Manifest scope
 
-`default.manifest.json` schema v1 / build v19 covers 39 required files: 27 rank
+`default.manifest.json` schema v1 / build v20 covers 39 required files: 27 rank
 artifacts and 12 recall CSVs. A language-enabled bundle includes
 `item_title_emb.csv` and records 40 outputs. It records raw-input hashes,
 feature catalog identity, feature cutoff and output hashes. `created_at` and `source`

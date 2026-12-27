@@ -9,6 +9,8 @@ from .dataset import digest, prepare, write_json, write_rows
 DAY = 86400
 NEWS = "ebnerd"
 VIDEO = "kuairand"
+# Local midnight in the KuaiRand logs (UTC+8). Four-day target intervals do not overlap.
+VIDEO_WINDOWS = ("2022-04-27", "2022-05-01", "2022-05-05")
 
 
 def epoch(value):
@@ -79,17 +81,31 @@ def articles(root):
     return cutoff, catalog, views, paths, target_counts(views, cutoff, raw_targets)
 
 
-def videos(root):
+def videos(root, window=None):
     """Restrict the catalog to videos with support on the standard feed before prediction."""
     import pandas as pd
 
-    cutoff = epoch("2022-05-05T00:00:00") - 8 * 3600
+    if window is not None and window not in VIDEO_WINDOWS:
+        raise ValueError("unknown KuaiRand window")
+    cutoff = epoch(window or VIDEO_WINDOWS[-1]) - 8 * 3600
     paths = [root / "data/video_features_basic_1k.csv", root / "data/log_standard_4_22_to_5_08_1k.csv"]
     columns = ["user_id", "video_id", "is_click", "tab", "is_rand", "time_ms"]
-    rows = pd.read_csv(paths[1], usecols=columns)
-    rows = rows[(rows.tab == 1) & (rows.is_rand == 0)].copy()
-    rows["time"] = rows.time_ms // 1000
-    rows = rows[(rows.time >= cutoff - 13 * DAY) & (rows.time < cutoff + 4 * DAY)]
+    if cutoff - 13 * DAY < epoch("2022-04-22") - 8 * 3600:
+        paths.insert(1, root / "data/log_standard_4_08_to_4_21_1k.csv")
+
+    def batches():
+        for path in paths[1:]:
+            for batch in pd.read_csv(path, usecols=columns, chunksize=200000):
+                times = batch.time_ms // 1000
+                use = (
+                    (batch.tab == 1)
+                    & (batch.is_rand == 0)
+                    & (times >= cutoff - 13 * DAY)
+                    & (times < cutoff + 4 * DAY)
+                )
+                yield batch[use].assign(time=times[use])
+
+    rows = pd.concat(batches(), ignore_index=True)
     positives = rows[(rows.time >= cutoff) & (rows.is_click == 1)]
     raw_targets = zip(positives.user_id, positives.video_id)
     counts = rows.loc[rows.time < cutoff, "video_id"].value_counts()
@@ -184,12 +200,16 @@ def project(data, cutoff, catalog, views):
     write_rows(data / "event.csv", events())
 
 
-def prepare_public(dataset, raw, output):
+def prepare_public(dataset, raw, output, window=None):
     if output.exists():
         raise ValueError("use a new output directory")
     if dataset not in (NEWS, VIDEO):
         raise ValueError("unknown public dataset")
-    cutoff, catalog, views, paths, counts = (articles if dataset == NEWS else videos)(raw)
+    if dataset == NEWS and window is not None:
+        raise ValueError("--window applies only to KuaiRand")
+    cutoff, catalog, views, paths, counts = (
+        articles(raw) if dataset == NEWS else videos(raw, window)
+    )
     project(output / "data", cutoff, catalog, views)
     split = prepare(output / "data", output / "split", cutoff)
     meta = {

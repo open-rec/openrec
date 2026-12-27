@@ -1,0 +1,59 @@
+{
+  "2022-04-27": {
+    "checked": {
+      "fm": {
+        "item_values": 449168,
+        "user_values": 43335
+      },
+      "lightgbm": {
+        "item_values": 449168,
+        "user_values": 43335
+      },
+      "lr": {
+        "item_values": 449168,
+        "user_values": 43335
+      }
+    },
+    "epoch": 1650988800,
+    "items": 3352,
+    "users": 963
+  },
+  "2022-05-01": {
+    "checked": {
+      "fm": {
+        "item_values": 494159,
+        "user_values": 44100
+      },
+      "lightgbm": {
+        "item_values": 494159,
+        "user_values": 44100
+      },
+      "lr": {
+        "item_values": 494159,
+        "user_values": 44100
+      }
+    },
+    "epoch": 1651334400,
+    "items": 3607,
+    "users": 980
+  },
+  "2022-05-05": {
+    "checked": {
+      "fm": {
+        "item_values": 564029,
+        "user_values": 44550
+      },
+      "lightgbm": {
+        "item_values": 564029,
+        "user_values": 44550
+      },
+      "lr": {
+        "item_values": 564029,
+        "user_values": 44550
+      }
+    },
+    "epoch": 1651680000,
+    "items": 4117,
+    "users": 990
+  }
+}

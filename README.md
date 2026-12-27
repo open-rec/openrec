@@ -139,7 +139,10 @@ Use disposable data for full regression.
 [KuaiRand-1K and EB-NeRD replay](evaluation/results/v0.2.3-dev/public/README.md)
 covers all three Web Demo tabs on held-out behavior logs. The v0.2.3-dev report
 compares LR, FM and LightGBM inside the full Cluster DAG and measures how channel
-scaling and category diversification change the final lists. The earlier
+scaling and category diversification change the final lists. The
+[three-window backtest](evaluation/results/v0.2.3-dev/rolling/README.md)
+shows why the effect of event time encoding depends on the evaluation period.
+The earlier
 [v0.2.2 controls](evaluation/results/v0.2.2/public/README.md) used live clocks.
 Compare runs with the same clock, dataset, tab and deployment mode.
 

@@ -1,0 +1,1579 @@
+{
+  "protocol": "kuairand-event-time-v1",
+  "windows": {
+    "2022-04-27": {
+      "bucket_lower_seconds": [
+        null,
+        0,
+        86400,
+        259200,
+        604800,
+        1209600,
+        2592000
+      ],
+      "clock": 1650988800,
+      "distribution": "0.2.3-dev",
+      "drift": {
+        "item": {
+          "age_seconds": {
+            "serving": [
+              0,
+              64,
+              323,
+              967,
+              1998,
+              0,
+              0
+            ],
+            "total_variation": 0.22195704057279236,
+            "training": [
+              362,
+              213,
+              499,
+              1024,
+              1254,
+              0,
+              0
+            ]
+          },
+          "entities": 3352,
+          "new_history": 362,
+          "recency_seconds": {
+            "serving": [
+              0,
+              1757,
+              820,
+              508,
+              267,
+              0,
+              0
+            ],
+            "total_variation": 0.23657517899761338,
+            "training": [
+              362,
+              2188,
+              422,
+              296,
+              84,
+              0,
+              0
+            ]
+          }
+        },
+        "user": {
+          "age_seconds": {
+            "serving": [
+              0,
+              4,
+              8,
+              24,
+              927,
+              0,
+              0
+            ],
+            "total_variation": 0.033229491173416406,
+            "training": [
+              12,
+              5,
+              13,
+              38,
+              895,
+              0,
+              0
+            ]
+          },
+          "entities": 963,
+          "new_history": 12,
+          "recency_seconds": {
+            "serving": [
+              0,
+              790,
+              103,
+              50,
+              20,
+              0,
+              0
+            ],
+            "total_variation": 0.07892004153686397,
+            "training": [
+              12,
+              854,
+              54,
+              29,
+              14,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "feature_cutoff_time": 1650753512,
+      "graph": {
+        "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+        "experiment": "default",
+        "version": "classpath-default"
+      },
+      "k": 10,
+      "positives": 10639,
+      "runs": {
+        "absolute-fm": {
+          "hits": 87,
+          "item_cohorts": {
+            "established": {
+              "cards": 8208,
+              "hits": 45,
+              "micro_recall": 0.0062717770034843206,
+              "positives": 7175
+            },
+            "new_history": {
+              "cards": 452,
+              "hits": 42,
+              "micro_recall": 0.01212471131639723,
+              "positives": 3464
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "78e28806391cf4a6dee6620436d7cb84b41cdb0e64f2251c3d7465a7bb5d11d5",
+          "metrics": {
+            "coverage": 0.07279236276849642,
+            "diversity": 0.4168591224018462,
+            "hit_rate": 0.09006928406466513,
+            "mrr": 0.023670680743429016,
+            "ndcg": 0.010779457944485222,
+            "precision": 0.010046189376443403,
+            "recall": 0.008834923262427546
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "fm",
+            "feature_cutoff_time": 1650753512,
+            "feature_sha256": "47ecfc29555cb5e6caef2ca52c611daaa2bead1c515e98d5bf0a26daa30e9a47",
+            "minimum_auc": 0.7,
+            "model_sha256": "1eada75156b10d39af3e1734b7e0906fd5b67ed1efd62ce2845114220c746286",
+            "validation_auc": 0.7181611618029097
+          }
+        },
+        "absolute-lightgbm": {
+          "hits": 198,
+          "item_cohorts": {
+            "established": {
+              "cards": 6158,
+              "hits": 60,
+              "micro_recall": 0.008362369337979094,
+              "positives": 7175
+            },
+            "new_history": {
+              "cards": 2502,
+              "hits": 138,
+              "micro_recall": 0.03983833718244804,
+              "positives": 3464
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "d19364e5a9738c8c07b27cfb772bb3c1a5d4ad373a0760797570be0a9fde332c",
+          "metrics": {
+            "coverage": 0.08233890214797136,
+            "diversity": 0.41567872722607013,
+            "hit_rate": 0.1928406466512702,
+            "mrr": 0.07180844239158338,
+            "ndcg": 0.02990382884329977,
+            "precision": 0.022863741339491928,
+            "recall": 0.022294029146458352
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1650753512,
+            "feature_sha256": "b49bdea5fe8840693eddf7f0dc50548529f4a060604b5a527998b4098ea09a33",
+            "minimum_auc": 0.7,
+            "model_sha256": "91fdea258e000a72c40eacb3fd19de85d64280caaa4aa02d387a5ed20f287b69",
+            "validation_auc": 0.7182310417245024
+          }
+        },
+        "absolute-lr": {
+          "hits": 140,
+          "item_cohorts": {
+            "established": {
+              "cards": 7115,
+              "hits": 50,
+              "micro_recall": 0.006968641114982578,
+              "positives": 7175
+            },
+            "new_history": {
+              "cards": 1545,
+              "hits": 90,
+              "micro_recall": 0.025981524249422634,
+              "positives": 3464
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "322ceff1794f6577a5957054234412a1a1cfa991fd966a8a431fcc685f661f21",
+          "metrics": {
+            "coverage": 0.06891408114558473,
+            "diversity": 0.3888888888888879,
+            "hit_rate": 0.1420323325635104,
+            "mrr": 0.04612064225228198,
+            "ndcg": 0.0199295720256547,
+            "precision": 0.016166281755196275,
+            "recall": 0.016075592816482288
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lr",
+            "feature_cutoff_time": 1650753512,
+            "feature_sha256": "c507846d0cf205ef28d54f129de7d60103bc2d5eb91d4c8e650b8e0a36b477a3",
+            "minimum_auc": 0.7,
+            "model_sha256": "3cee1c671dd19a5eebeb360376ffa27d1acd25180bd0107e98111b45c1f2f8b3",
+            "validation_auc": 0.7187583447614133
+          }
+        },
+        "drop-item-first-lightgbm": {
+          "hits": 143,
+          "item_cohorts": {
+            "established": {
+              "cards": 7130,
+              "hits": 56,
+              "micro_recall": 0.007804878048780488,
+              "positives": 7175
+            },
+            "new_history": {
+              "cards": 1530,
+              "hits": 87,
+              "micro_recall": 0.025115473441108545,
+              "positives": 3464
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "6bd433d05201db4b43e50e0ca11edebd484628d31b8b295371eb34e36b238572",
+          "metrics": {
+            "coverage": 0.08233890214797136,
+            "diversity": 0.4303053630998195,
+            "hit_rate": 0.14549653579676675,
+            "mrr": 0.05481047692364096,
+            "ndcg": 0.021020373256612716,
+            "precision": 0.01651270207852191,
+            "recall": 0.014800306075275202
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1650753512,
+            "feature_sha256": "a200882a2d4a0a8f04f3f10ab522d9b15e1fef21bb32d03a270c545f260b0982",
+            "minimum_auc": 0.7,
+            "model_sha256": "6a7682ae4cd8048ab5a15152362cd833f768dd2c9307be3211c0e3d12c6a1621",
+            "validation_auc": 0.7181448573967011
+          },
+          "vs_absolute": {
+            "common_hits": 130,
+            "delta_ndcg": -0.00888345558668706,
+            "delta_recall": -0.007493723071183149,
+            "left_only_hits": 68,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.012140275694313774,
+                -0.005977607486225233
+              ],
+              "recall": [
+                -0.01151530135511207,
+                -0.004136392115078024
+              ]
+            },
+            "right_only_hits": 13,
+            "users": 866
+          }
+        },
+        "relative-fm": {
+          "hits": 116,
+          "item_cohorts": {
+            "established": {
+              "cards": 7684,
+              "hits": 62,
+              "micro_recall": 0.008641114982578397,
+              "positives": 7175
+            },
+            "new_history": {
+              "cards": 976,
+              "hits": 54,
+              "micro_recall": 0.01558891454965358,
+              "positives": 3464
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "a5ecdbc789baf36c4797b870518e1913f6047eb0b350cd6b2c00a2add333506f",
+          "metrics": {
+            "coverage": 0.06354415274463007,
+            "diversity": 0.4496022581472924,
+            "hit_rate": 0.11316397228637413,
+            "mrr": 0.037732779793980716,
+            "ndcg": 0.01789672684454242,
+            "precision": 0.013394919168591207,
+            "recall": 0.014421136375618851
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "fm",
+            "feature_cutoff_time": 1650753512,
+            "feature_sha256": "8b5e40421ba4102e1acd9908cf8b86e8bcc3fbe1bcd7d78e69b7da5e8f18b07e",
+            "minimum_auc": 0.7,
+            "model_sha256": "effc1cfcf02fde13723bcac162159b3282833e1362ad531e91062684023e84e2",
+            "validation_auc": 0.7164179808481574
+          },
+          "vs_absolute": {
+            "common_hits": 45,
+            "delta_ndcg": 0.00711726890005719,
+            "delta_recall": 0.005586213113191305,
+            "left_only_hits": 42,
+            "paired_user_ci95": {
+              "ndcg": [
+                0.0029760316776213055,
+                0.011865230224629118
+              ],
+              "recall": [
+                0.0003129833252499492,
+                0.011349767127653804
+              ]
+            },
+            "right_only_hits": 71,
+            "users": 866
+          }
+        },
+        "relative-lightgbm": {
+          "hits": 160,
+          "item_cohorts": {
+            "established": {
+              "cards": 6707,
+              "hits": 64,
+              "micro_recall": 0.0089198606271777,
+              "positives": 7175
+            },
+            "new_history": {
+              "cards": 1953,
+              "hits": 96,
+              "micro_recall": 0.02771362586605081,
+              "positives": 3464
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "f145502b8ca95f3f9abd10ad96ffbe9fd06dba166244dc6a147253eec71ea302",
+          "metrics": {
+            "coverage": 0.07696897374701671,
+            "diversity": 0.441339491916858,
+            "hit_rate": 0.1581986143187067,
+            "mrr": 0.05441090215917012,
+            "ndcg": 0.022636291150271028,
+            "precision": 0.01847575057736717,
+            "recall": 0.017461778219315504
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1650753512,
+            "feature_sha256": "8fa3e633d94da28ce21c94b36371174aa05f483584ad69becf97f2a072659deb",
+            "minimum_auc": 0.7,
+            "model_sha256": "d6f56eb2253a1b2bce6268e4e64113cff60fb2da835ed88952ea6ba2897484f8",
+            "validation_auc": 0.7181016698056738
+          },
+          "vs_absolute": {
+            "common_hits": 132,
+            "delta_ndcg": -0.007267537693028743,
+            "delta_recall": -0.004832250927142848,
+            "left_only_hits": 66,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.010393990557359198,
+                -0.004208344419774556
+              ],
+              "recall": [
+                -0.008283915524622936,
+                -0.0016767511499795442
+              ]
+            },
+            "right_only_hits": 28,
+            "users": 866
+          }
+        },
+        "relative-lr": {
+          "hits": 138,
+          "item_cohorts": {
+            "established": {
+              "cards": 7098,
+              "hits": 49,
+              "micro_recall": 0.006829268292682927,
+              "positives": 7175
+            },
+            "new_history": {
+              "cards": 1562,
+              "hits": 89,
+              "micro_recall": 0.02569284064665127,
+              "positives": 3464
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "ea739fe590d7a7c441c47db06b16af6dc76f5622aa1ea909a89ae7488e4f744c",
+          "metrics": {
+            "coverage": 0.06563245823389022,
+            "diversity": 0.3944316140620978,
+            "hit_rate": 0.13856812933025403,
+            "mrr": 0.045337988929212966,
+            "ndcg": 0.019659860075175038,
+            "precision": 0.015935334872979188,
+            "recall": 0.015591439255265176
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lr",
+            "feature_cutoff_time": 1650753512,
+            "feature_sha256": "882e0b2e3e74cc72941455d3be60574bf2df6002d7452485c410d12d8e57c902",
+            "minimum_auc": 0.7,
+            "model_sha256": "bdc6502a21085f114c727cdde49d7c6ded3c8f0e916c6de2d875e6289b18bee5",
+            "validation_auc": 0.7192605913613586
+          },
+          "vs_absolute": {
+            "common_hits": 133,
+            "delta_ndcg": -0.00026971195047966357,
+            "delta_recall": -0.0004841535612171144,
+            "left_only_hits": 7,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.000943005046636439,
+                0.00036187719210341106
+              ],
+              "recall": [
+                -0.0014870231379937545,
+                0.0002389551291541266
+              ]
+            },
+            "right_only_hits": 5,
+            "users": 866
+          }
+        }
+      },
+      "serving_inputs_sha256": "678bae03ca9fca1bb48da05a7eda354001df6566af0cc0c1ca399b2a79521bc0",
+      "split": {
+        "cases": 866,
+        "cases_sha256": "cd229eae957c0a792a375bc8b5eb5696f0916caf5fcca43deddf57e1e12813f8",
+        "cutoff": 1650988800,
+        "events": {
+          "discarded": 0,
+          "holdout": 30217,
+          "train": 332008
+        },
+        "items": 3352,
+        "projection": {
+          "dataset": "kuairand",
+          "files": {
+            "data/log_standard_4_08_to_4_21_1k.csv": "355355897a84baa4df26b78b0271bb9a27b127a39cd7aa4a898cf86db0bc1810",
+            "data/log_standard_4_22_to_5_08_1k.csv": "548daf771e54e2b73086cc8e7c6f56787d44421f5026c2100421810e47ae9dd4",
+            "data/video_features_basic_1k.csv": "18cb8b9133635a5e53d4e33b1644137b8673b615cc1aaa500b6d3d09695efae3"
+          },
+          "projection": "public-impressions-v1"
+        },
+        "protocol": "item-click-v1",
+        "source": {
+          "event.csv": "97a5bb4fe34c1969918df0bffb4d05c4425f8ddf3a5f3941ce65316c178c3bf8",
+          "item.csv": "dc75be947a349ab6782faf9784ebce593830eab27a337953195a858fbc5dfc24",
+          "user.csv": "6da58c346687b581e847a1ecb9022988bfea802dcdf7a957c6aefedf2cffa06d"
+        },
+        "train": {
+          "event.csv": "5b299bd10727d6fac33c327b4b4d6f39f762335e8ea77815b6369b117e54d73e",
+          "item.csv": "dc75be947a349ab6782faf9784ebce593830eab27a337953195a858fbc5dfc24",
+          "user.csv": "6da58c346687b581e847a1ecb9022988bfea802dcdf7a957c6aefedf2cffa06d"
+        },
+        "users": 963
+      },
+      "successful_graphs": 6062,
+      "timeout": 5,
+      "training": {
+        "epochs": 8,
+        "factor_dim": 8,
+        "min_auc": 0.7,
+        "replay_epoch_seconds": 1650988800,
+        "seed": 42
+      }
+    },
+    "2022-05-01": {
+      "bucket_lower_seconds": [
+        null,
+        0,
+        86400,
+        259200,
+        604800,
+        1209600,
+        2592000
+      ],
+      "clock": 1651334400,
+      "distribution": "0.2.3-dev",
+      "drift": {
+        "item": {
+          "age_seconds": {
+            "serving": [
+              0,
+              80,
+              380,
+              1068,
+              2079,
+              0,
+              0
+            ],
+            "total_variation": 0.1915719434433047,
+            "training": [
+              319,
+              214,
+              519,
+              1167,
+              1388,
+              0,
+              0
+            ]
+          },
+          "entities": 3607,
+          "new_history": 319,
+          "recency_seconds": {
+            "serving": [
+              0,
+              2346,
+              497,
+              444,
+              320,
+              0,
+              0
+            ],
+            "total_variation": 0.10701413917382867,
+            "training": [
+              319,
+              2141,
+              564,
+              442,
+              141,
+              0,
+              0
+            ]
+          }
+        },
+        "user": {
+          "age_seconds": {
+            "serving": [
+              0,
+              10,
+              16,
+              29,
+              925,
+              0,
+              0
+            ],
+            "total_variation": 0.07959183673469387,
+            "training": [
+              21,
+              8,
+              13,
+              86,
+              852,
+              0,
+              0
+            ]
+          },
+          "entities": 980,
+          "new_history": 21,
+          "recency_seconds": {
+            "serving": [
+              0,
+              872,
+              80,
+              22,
+              6,
+              0,
+              0
+            ],
+            "total_variation": 0.07142857142857142,
+            "training": [
+              21,
+              802,
+              96,
+              55,
+              6,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "feature_cutoff_time": 1651144514,
+      "graph": {
+        "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+        "experiment": "default",
+        "version": "classpath-default"
+      },
+      "k": 10,
+      "positives": 14826,
+      "runs": {
+        "absolute-fm": {
+          "hits": 144,
+          "item_cohorts": {
+            "established": {
+              "cards": 6941,
+              "hits": 75,
+              "micro_recall": 0.006572605380772939,
+              "positives": 11411
+            },
+            "new_history": {
+              "cards": 1959,
+              "hits": 69,
+              "micro_recall": 0.02020497803806735,
+              "positives": 3415
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "d74ce6320fc8c1ad18faaea8dcb859c727617b7b9e5c317dfff3cb6a6cdd2dba",
+          "metrics": {
+            "coverage": 0.0518436373717771,
+            "diversity": 0.5159300873907621,
+            "hit_rate": 0.13146067415730336,
+            "mrr": 0.054240235420010725,
+            "ndcg": 0.019663514418321256,
+            "precision": 0.01617977528089885,
+            "recall": 0.011122591429222036
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "fm",
+            "feature_cutoff_time": 1651144514,
+            "feature_sha256": "479eec6e725c5a96c28c5ef13bc0fa6cd9e650027f135ddc4e47ef97550089ad",
+            "minimum_auc": 0.7,
+            "model_sha256": "d2ec609ec8a98ac858b57eb457f438083051d0d70fc11c00a0ffbcc8d96918fc",
+            "validation_auc": 0.708359594489155
+          }
+        },
+        "absolute-lightgbm": {
+          "hits": 211,
+          "item_cohorts": {
+            "established": {
+              "cards": 4688,
+              "hits": 63,
+              "micro_recall": 0.005520988519849268,
+              "positives": 11411
+            },
+            "new_history": {
+              "cards": 4212,
+              "hits": 148,
+              "micro_recall": 0.04333821376281113,
+              "positives": 3415
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "59362f0386001bb4dd41a3e2c29d66c3de1c464566ab570af170699f87908a5d",
+          "metrics": {
+            "coverage": 0.05766565012475742,
+            "diversity": 0.5700873907615486,
+            "hit_rate": 0.19101123595505617,
+            "mrr": 0.07375022293561628,
+            "ndcg": 0.02797959700242675,
+            "precision": 0.023707865168539344,
+            "recall": 0.015564422117304692
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1651144514,
+            "feature_sha256": "eb2ae09f59ba0bdc9fb0d2a623123cf36656098689471e10482a7188b685dc43",
+            "minimum_auc": 0.7,
+            "model_sha256": "fe0219e5803b5bd85ff91678b027dcb924190ef526dc995f4fa32cf34f45646a",
+            "validation_auc": 0.7231129188344183
+          }
+        },
+        "absolute-lr": {
+          "hits": 157,
+          "item_cohorts": {
+            "established": {
+              "cards": 6641,
+              "hits": 79,
+              "micro_recall": 0.006923144334414162,
+              "positives": 11411
+            },
+            "new_history": {
+              "cards": 2259,
+              "hits": 78,
+              "micro_recall": 0.022840409956076134,
+              "positives": 3415
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "53583486d8c4b8b1d8ed4348793747b7b47fa493576a752028d7d9d09082b1f8",
+          "metrics": {
+            "coverage": 0.051289159966731356,
+            "diversity": 0.5902871410736582,
+            "hit_rate": 0.14606741573033707,
+            "mrr": 0.05790217585161409,
+            "ndcg": 0.020652963828900618,
+            "precision": 0.017640449438202217,
+            "recall": 0.010247119327507105
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lr",
+            "feature_cutoff_time": 1651144514,
+            "feature_sha256": "9170224f51dc2f8c404ec11c0c2da4e063f289f45424f55f41d078a569ed9296",
+            "minimum_auc": 0.7,
+            "model_sha256": "350dca6f6d5c17275bc661fc2e15d924afd39c66a2cbbd87a7f8740a29720fdb",
+            "validation_auc": 0.7107910604544214
+          }
+        },
+        "drop-item-first-lightgbm": {
+          "hits": 189,
+          "item_cohorts": {
+            "established": {
+              "cards": 6109,
+              "hits": 80,
+              "micro_recall": 0.007010779072824468,
+              "positives": 11411
+            },
+            "new_history": {
+              "cards": 2791,
+              "hits": 109,
+              "micro_recall": 0.03191800878477306,
+              "positives": 3415
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "abdcbc0a6456644364d6bbfbd98f0800b007397b13d956542117ddf663a8c151",
+          "metrics": {
+            "coverage": 0.0568339340171888,
+            "diversity": 0.5318102372034957,
+            "hit_rate": 0.1752808988764045,
+            "mrr": 0.07161405386124493,
+            "ndcg": 0.025857819328218516,
+            "precision": 0.02123595505617977,
+            "recall": 0.012698649473567001
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1651144514,
+            "feature_sha256": "cbea4b732210020a61659b23d70095f69c351dd058ac3fd96c62e793f711356b",
+            "minimum_auc": 0.7,
+            "model_sha256": "f522eac9f16d579753c5d454d35cd60dd3317bf4833bc39c0d96b7077d640f12",
+            "validation_auc": 0.722855201087391
+          },
+          "vs_absolute": {
+            "common_hits": 157,
+            "delta_ndcg": -0.0021217776742082184,
+            "delta_recall": -0.0028657726437376933,
+            "left_only_hits": 54,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.004266898767468743,
+                -0.00013064774798925992
+              ],
+              "recall": [
+                -0.0061209790165727565,
+                -0.00047046995264407354
+              ]
+            },
+            "right_only_hits": 32,
+            "users": 890
+          }
+        },
+        "relative-fm": {
+          "hits": 123,
+          "item_cohorts": {
+            "established": {
+              "cards": 7313,
+              "hits": 88,
+              "micro_recall": 0.0077118569801069145,
+              "positives": 11411
+            },
+            "new_history": {
+              "cards": 1587,
+              "hits": 35,
+              "micro_recall": 0.010248901903367497,
+              "positives": 3415
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "b51a0525c7a9c564a6e89231773ac157934c3824e451a4fd88697102a0cee944",
+          "metrics": {
+            "coverage": 0.061546991960077624,
+            "diversity": 0.6183021223470668,
+            "hit_rate": 0.11573033707865168,
+            "mrr": 0.045760210451221715,
+            "ndcg": 0.01596262268227507,
+            "precision": 0.013820224719101102,
+            "recall": 0.00795868695862207
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "fm",
+            "feature_cutoff_time": 1651144514,
+            "feature_sha256": "c888b907a8997ba6dcd1dd2dd0c9fd13c3b4aedc322440ce1e050a25befe669e",
+            "minimum_auc": 0.7,
+            "model_sha256": "134deb73fbd38d628185a5ddf7392bec921a002af46d428c53d8847252fa3c12",
+            "validation_auc": 0.707011062310853
+          },
+          "vs_absolute": {
+            "common_hits": 92,
+            "delta_ndcg": -0.003700891736046182,
+            "delta_recall": -0.003163904470599961,
+            "left_only_hits": 52,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.0062633591659318364,
+                -0.001302283216597223
+              ],
+              "recall": [
+                -0.007784018357104604,
+                0.000604318110546954
+              ]
+            },
+            "right_only_hits": 31,
+            "users": 890
+          }
+        },
+        "relative-lightgbm": {
+          "hits": 170,
+          "item_cohorts": {
+            "established": {
+              "cards": 6325,
+              "hits": 79,
+              "micro_recall": 0.006923144334414162,
+              "positives": 11411
+            },
+            "new_history": {
+              "cards": 2575,
+              "hits": 91,
+              "micro_recall": 0.026647144948755492,
+              "positives": 3415
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "238ce4ebd2c6d51df6319f42113e9241494ea27c0c513890638010b875e80e9b",
+          "metrics": {
+            "coverage": 0.073745494871084,
+            "diversity": 0.6302871410736584,
+            "hit_rate": 0.15617977528089888,
+            "mrr": 0.06357499554128773,
+            "ndcg": 0.022349881493671127,
+            "precision": 0.019101123595505597,
+            "recall": 0.010023222334376627
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1651144514,
+            "feature_sha256": "b1013405159dbbe25eadea3a691f3ae873829dfb3159486427cd5fe2bbd98ae9",
+            "minimum_auc": 0.7,
+            "model_sha256": "f3fe20c31647252d3f3dcd75c4e4d928f5d0c81fcae090be418a5cafef5cf121",
+            "validation_auc": 0.7222446004949872
+          },
+          "vs_absolute": {
+            "common_hits": 134,
+            "delta_ndcg": -0.005629715508755627,
+            "delta_recall": -0.005541199782928069,
+            "left_only_hits": 77,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.008061586342230144,
+                -0.003320853132708929
+              ],
+              "recall": [
+                -0.00947549707029811,
+                -0.00240492157335874
+              ]
+            },
+            "right_only_hits": 36,
+            "users": 890
+          }
+        },
+        "relative-lr": {
+          "hits": 156,
+          "item_cohorts": {
+            "established": {
+              "cards": 6659,
+              "hits": 79,
+              "micro_recall": 0.006923144334414162,
+              "positives": 11411
+            },
+            "new_history": {
+              "cards": 2241,
+              "hits": 77,
+              "micro_recall": 0.02254758418740849,
+              "positives": 3415
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "0e003012a86108061f13345deb298b38e01b3d111a682157b46d24bafc770c5f",
+          "metrics": {
+            "coverage": 0.05101192126420848,
+            "diversity": 0.588339575530587,
+            "hit_rate": 0.1449438202247191,
+            "mrr": 0.057615926520420926,
+            "ndcg": 0.02051070575625959,
+            "precision": 0.01752808988764042,
+            "recall": 0.01022740712565416
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lr",
+            "feature_cutoff_time": 1651144514,
+            "feature_sha256": "ad55c0ade52b3e434ec37b284984d6db63395d0bab2c7d90f5fa22ff5da9e6b5",
+            "minimum_auc": 0.7,
+            "model_sha256": "de2056d10f70745316a3f5957ed8abd0314b55ca6ca08262319dbdc2e21bcb16",
+            "validation_auc": 0.7109490639264999
+          },
+          "vs_absolute": {
+            "common_hits": 156,
+            "delta_ndcg": -0.00014225807264103648,
+            "delta_recall": -1.9712201852946972e-05,
+            "left_only_hits": 1,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.00035677037017757356,
+                3.7493160575309656e-05
+              ],
+              "recall": [
+                -5.9136605558840916e-05,
+                0.0
+              ]
+            },
+            "right_only_hits": 0,
+            "users": 890
+          }
+        }
+      },
+      "serving_inputs_sha256": "890d2c46f17b9714b64b77dc8eb2f235bbfe368cc814906f76595ea8aee19533",
+      "split": {
+        "cases": 890,
+        "cases_sha256": "43dfd643d77c86226e07d6601bf058c2f34cbfd54c1a2265691152b01b0c3fff",
+        "cutoff": 1651334400,
+        "events": {
+          "discarded": 0,
+          "holdout": 42385,
+          "train": 364682
+        },
+        "items": 3607,
+        "projection": {
+          "dataset": "kuairand",
+          "files": {
+            "data/log_standard_4_08_to_4_21_1k.csv": "355355897a84baa4df26b78b0271bb9a27b127a39cd7aa4a898cf86db0bc1810",
+            "data/log_standard_4_22_to_5_08_1k.csv": "548daf771e54e2b73086cc8e7c6f56787d44421f5026c2100421810e47ae9dd4",
+            "data/video_features_basic_1k.csv": "18cb8b9133635a5e53d4e33b1644137b8673b615cc1aaa500b6d3d09695efae3"
+          },
+          "projection": "public-impressions-v1"
+        },
+        "protocol": "item-click-v1",
+        "source": {
+          "event.csv": "99d62f85c22dcf88332a465735e3b2891a009f75d9aa2c677130f422d62c367e",
+          "item.csv": "422052b1521eaa40fd3f13d0d285b58e94036c1afa72ab320345f75c8d048118",
+          "user.csv": "d1d3558b234e39385a5c5c98935e809a58c3f4cb8ede4cdb8a3a7986701eb0f1"
+        },
+        "train": {
+          "event.csv": "6045a87c117eceea07fb8d35cabb562caeea4d01b8797d57416f6614b02b126d",
+          "item.csv": "422052b1521eaa40fd3f13d0d285b58e94036c1afa72ab320345f75c8d048118",
+          "user.csv": "d1d3558b234e39385a5c5c98935e809a58c3f4cb8ede4cdb8a3a7986701eb0f1"
+        },
+        "users": 980
+      },
+      "successful_graphs": 6230,
+      "timeout": 5,
+      "training": {
+        "epochs": 8,
+        "factor_dim": 8,
+        "min_auc": 0.7,
+        "replay_epoch_seconds": 1651334400,
+        "seed": 42
+      }
+    },
+    "2022-05-05": {
+      "bucket_lower_seconds": [
+        null,
+        0,
+        86400,
+        259200,
+        604800,
+        1209600,
+        2592000
+      ],
+      "clock": 1651680000,
+      "distribution": "0.2.3-dev",
+      "drift": {
+        "item": {
+          "age_seconds": {
+            "serving": [
+              0,
+              62,
+              378,
+              1100,
+              2577,
+              0,
+              0
+            ],
+            "total_variation": 0.24119504493563274,
+            "training": [
+              389,
+              238,
+              537,
+              1369,
+              1584,
+              0,
+              0
+            ]
+          },
+          "entities": 4117,
+          "new_history": 389,
+          "recency_seconds": {
+            "serving": [
+              0,
+              2557,
+              694,
+              522,
+              344,
+              0,
+              0
+            ],
+            "total_variation": 0.14282244352683993,
+            "training": [
+              389,
+              2756,
+              472,
+              367,
+              133,
+              0,
+              0
+            ]
+          }
+        },
+        "user": {
+          "age_seconds": {
+            "serving": [
+              0,
+              2,
+              10,
+              35,
+              943,
+              0,
+              0
+            ],
+            "total_variation": 0.03838383838383838,
+            "training": [
+              11,
+              2,
+              24,
+              48,
+              905,
+              0,
+              0
+            ]
+          },
+          "entities": 990,
+          "new_history": 11,
+          "recency_seconds": {
+            "serving": [
+              0,
+              858,
+              92,
+              34,
+              6,
+              0,
+              0
+            ],
+            "total_variation": 0.03434343434343434,
+            "training": [
+              11,
+              881,
+              74,
+              23,
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "feature_cutoff_time": 1651454543,
+      "graph": {
+        "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+        "experiment": "default",
+        "version": "classpath-default"
+      },
+      "k": 10,
+      "positives": 12319,
+      "runs": {
+        "absolute-fm": {
+          "hits": 235,
+          "item_cohorts": {
+            "established": {
+              "cards": 5019,
+              "hits": 54,
+              "micro_recall": 0.005998000666444518,
+              "positives": 9003
+            },
+            "new_history": {
+              "cards": 3761,
+              "hits": 181,
+              "micro_recall": 0.054583835946924,
+              "positives": 3316
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "a18ed4737e231a99c32e2c9d9daed83af2e1b258f0b0a4e7c971b748e1abbfa1",
+          "metrics": {
+            "coverage": 0.06315278115132378,
+            "diversity": 0.5822070361933684,
+            "hit_rate": 0.22323462414578588,
+            "mrr": 0.07221996239650003,
+            "ndcg": 0.03178757859589442,
+            "precision": 0.026765375854214162,
+            "recall": 0.02680742587176037
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "fm",
+            "feature_cutoff_time": 1651454543,
+            "feature_sha256": "7e1f81b96f8be6b34f6ccdb2b0cefc4ed890c4a8907577460968d67d78915d3b",
+            "minimum_auc": 0.7,
+            "model_sha256": "07f3f047d3e37c8558c538ff5c856a8de5277bfff8f14a84062f3635fcd23b31",
+            "validation_auc": 0.7074096847451881
+          }
+        },
+        "absolute-lightgbm": {
+          "hits": 123,
+          "item_cohorts": {
+            "established": {
+              "cards": 7968,
+              "hits": 82,
+              "micro_recall": 0.009108075086082417,
+              "positives": 9003
+            },
+            "new_history": {
+              "cards": 812,
+              "hits": 41,
+              "micro_recall": 0.012364294330518697,
+              "positives": 3316
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "3615ff113222da3b92533d75f488ff918564fa4bd99f4aa6f517e99d51ee5f52",
+          "metrics": {
+            "coverage": 0.07748360456643187,
+            "diversity": 0.6098456087066556,
+            "hit_rate": 0.1264236902050114,
+            "mrr": 0.03806269660483783,
+            "ndcg": 0.016480630552164494,
+            "precision": 0.014009111617312048,
+            "recall": 0.015594460913294021
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1651454543,
+            "feature_sha256": "49a97c4351b63fea6e7f5be3fc1f23928a416d803b4c3f08a5bf006f671828ba",
+            "minimum_auc": 0.7,
+            "model_sha256": "18a37c98af193abb8425a1da0d034464cdfd484bfebc903e83175ea77e7dd330",
+            "validation_auc": 0.716898370142446
+          }
+        },
+        "absolute-lr": {
+          "hits": 231,
+          "item_cohorts": {
+            "established": {
+              "cards": 5540,
+              "hits": 68,
+              "micro_recall": 0.0075530378762634675,
+              "positives": 9003
+            },
+            "new_history": {
+              "cards": 3240,
+              "hits": 163,
+              "micro_recall": 0.04915560916767189,
+              "positives": 3316
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "a32675e098e55e7098e3812a7402c59418ab5fbcfb6b6bf09632bca6331c8d3e",
+          "metrics": {
+            "coverage": 0.0507651202331795,
+            "diversity": 0.6206783092887876,
+            "hit_rate": 0.21981776765375854,
+            "mrr": 0.07856645695483973,
+            "ndcg": 0.03329562181946386,
+            "precision": 0.026309794988610517,
+            "recall": 0.026393863641107893
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lr",
+            "feature_cutoff_time": 1651454543,
+            "feature_sha256": "7db153967b857a7eccb4c7a783d5de8e8af62dcdffe394f528f52a8879f478c8",
+            "minimum_auc": 0.7,
+            "model_sha256": "c0f2e0deaf109e84d3e95f5b7aa2c659fe9c29cd8847da06b341995fdf70cff6",
+            "validation_auc": 0.7115881809894268
+          }
+        },
+        "drop-item-first-lightgbm": {
+          "hits": 236,
+          "item_cohorts": {
+            "established": {
+              "cards": 5342,
+              "hits": 64,
+              "micro_recall": 0.0071087415306009104,
+              "positives": 9003
+            },
+            "new_history": {
+              "cards": 3438,
+              "hits": 172,
+              "micro_recall": 0.05186972255729795,
+              "positives": 3316
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "38fb4d8f2ee2a1ce30cf263fec5b12bcbf4535c6ecb30fb85daa66cfe891825e",
+          "metrics": {
+            "coverage": 0.06849647801797425,
+            "diversity": 0.564211592002025,
+            "hit_rate": 0.22209567198177677,
+            "mrr": 0.08675018982536069,
+            "ndcg": 0.03554567431867529,
+            "precision": 0.02687927107061508,
+            "recall": 0.02674501073498253
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1651454543,
+            "feature_sha256": "50055a4bf75d50da73978a1a7c6a1290e8bf33063f826ab0e0192d95e881e048",
+            "minimum_auc": 0.7,
+            "model_sha256": "5c971163598ff999f7f8e947666aaac13d8d1a0dd652fd7a768763807deeb603",
+            "validation_auc": 0.7172316645273635
+          },
+          "vs_absolute": {
+            "common_hits": 100,
+            "delta_ndcg": 0.019065043766510765,
+            "delta_recall": 0.011150549821688494,
+            "left_only_hits": 23,
+            "paired_user_ci95": {
+              "ndcg": [
+                0.014965226460924496,
+                0.023113875853782963
+              ],
+              "recall": [
+                0.00792250854797243,
+                0.014824075620504374
+              ]
+            },
+            "right_only_hits": 136,
+            "users": 878
+          }
+        },
+        "relative-fm": {
+          "hits": 220,
+          "item_cohorts": {
+            "established": {
+              "cards": 5657,
+              "hits": 43,
+              "micro_recall": 0.004776185715872487,
+              "positives": 9003
+            },
+            "new_history": {
+              "cards": 3123,
+              "hits": 177,
+              "micro_recall": 0.05337756332931243,
+              "positives": 3316
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "2e960f412ea4d991775dbe430681467cf5e0d7dcedd6db8a64824fe42776f063",
+          "metrics": {
+            "coverage": 0.06995384989069711,
+            "diversity": 0.6398633257403182,
+            "hit_rate": 0.2072892938496583,
+            "mrr": 0.0656280507647251,
+            "ndcg": 0.02890848113568681,
+            "precision": 0.025056947608200476,
+            "recall": 0.02398700807477322
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "fm",
+            "feature_cutoff_time": 1651454543,
+            "feature_sha256": "29d60f79c861d99069023d6dfa87bbbc5667230702252e42b80a4c7916b2096d",
+            "minimum_auc": 0.7,
+            "model_sha256": "58745a92aa08dd23acd8e2cd8b8c7b78df5ebf033ea5ab5db3cdc34f0f66bc0d",
+            "validation_auc": 0.709554723915404
+          },
+          "vs_absolute": {
+            "common_hits": 176,
+            "delta_ndcg": -0.0028790974602076144,
+            "delta_recall": -0.002820417796987152,
+            "left_only_hits": 59,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.0057471285621545805,
+                -3.8817299350081735e-05
+              ],
+              "recall": [
+                -0.006540107924554757,
+                0.0009551995489125556
+              ]
+            },
+            "right_only_hits": 44,
+            "users": 878
+          }
+        },
+        "relative-lightgbm": {
+          "hits": 194,
+          "item_cohorts": {
+            "established": {
+              "cards": 6125,
+              "hits": 59,
+              "micro_recall": 0.006553371098522715,
+              "positives": 9003
+            },
+            "new_history": {
+              "cards": 2655,
+              "hits": 135,
+              "micro_recall": 0.04071170084439083,
+              "positives": 3316
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "aeabd5eb709e643b6e60a954b8f01d5ae3a4f1db2ecdca7bc2104a1aafe2b2f1",
+          "metrics": {
+            "coverage": 0.06242409521496235,
+            "diversity": 0.567046317388003,
+            "hit_rate": 0.19362186788154898,
+            "mrr": 0.07303440358679542,
+            "ndcg": 0.028915415531476425,
+            "precision": 0.02209567198177676,
+            "recall": 0.02284191328406519
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lightgbm",
+            "feature_cutoff_time": 1651454543,
+            "feature_sha256": "1e3408f688388d4184608445dd88c994d846901b1fbc4c8e62987189319dbeca",
+            "minimum_auc": 0.7,
+            "model_sha256": "ee94b3febf87d9d59ddabdfd6067ec9f7388e60592e5f6d66be278ab44a4ce84",
+            "validation_auc": 0.7177357720783153
+          },
+          "vs_absolute": {
+            "common_hits": 93,
+            "delta_ndcg": 0.012434784979311914,
+            "delta_recall": 0.00724745237077117,
+            "left_only_hits": 30,
+            "paired_user_ci95": {
+              "ndcg": [
+                0.009019258989070739,
+                0.015932196685532935
+              ],
+              "recall": [
+                0.004566350111062887,
+                0.009984117763505622
+              ]
+            },
+            "right_only_hits": 101,
+            "users": 878
+          }
+        },
+        "relative-lr": {
+          "hits": 234,
+          "item_cohorts": {
+            "established": {
+              "cards": 5568,
+              "hits": 69,
+              "micro_recall": 0.007664111962679107,
+              "positives": 9003
+            },
+            "new_history": {
+              "cards": 3212,
+              "hits": 165,
+              "micro_recall": 0.049758745476477684,
+              "positives": 3316
+            },
+            "no_history": {
+              "cards": 0,
+              "hits": 0,
+              "micro_recall": null,
+              "positives": 0
+            }
+          },
+          "lists_sha256": "899045bb8444837351ad072c7aa6d22ccac72e8dcec53977d1b7b71d50be0b20",
+          "metrics": {
+            "coverage": 0.05270828273014331,
+            "diversity": 0.6175145532776514,
+            "hit_rate": 0.22209567198177677,
+            "mrr": 0.08016144194959691,
+            "ndcg": 0.033799421553130524,
+            "precision": 0.026651480637813252,
+            "recall": 0.026602172817683505
+          },
+          "ranker": {
+            "device": "cpu",
+            "family": "lr",
+            "feature_cutoff_time": 1651454543,
+            "feature_sha256": "996284e75b22f11e026a2f0f274627a0c962ccf85c716d08e1c2b398a6720251",
+            "minimum_auc": 0.7,
+            "model_sha256": "58ecaa2f5a92672d9dac5074bfe19908b691ad5a5404be73f85bff01c29fea29",
+            "validation_auc": 0.7122030951880252
+          },
+          "vs_absolute": {
+            "common_hits": 227,
+            "delta_ndcg": 0.0005037997336666679,
+            "delta_recall": 0.00020830917657561283,
+            "left_only_hits": 4,
+            "paired_user_ci95": {
+              "ndcg": [
+                -0.00011007821986635555,
+                0.0011386455526411195
+              ],
+              "recall": [
+                -0.00043753572174818137,
+                0.0008768852630466477
+              ]
+            },
+            "right_only_hits": 7,
+            "users": 878
+          }
+        }
+      },
+      "serving_inputs_sha256": "e0d7d1816196468a130c2317086e934dae9fc053351f329d852f1a93a5ea5b1a",
+      "split": {
+        "cases": 878,
+        "cases_sha256": "41b1144a42eae94536916137648953691b33c44066169908490228ba401d8661",
+        "cutoff": 1651680000,
+        "events": {
+          "discarded": 0,
+          "holdout": 35999,
+          "train": 421376
+        },
+        "items": 4117,
+        "projection": {
+          "dataset": "kuairand",
+          "files": {
+            "data/log_standard_4_22_to_5_08_1k.csv": "548daf771e54e2b73086cc8e7c6f56787d44421f5026c2100421810e47ae9dd4",
+            "data/video_features_basic_1k.csv": "18cb8b9133635a5e53d4e33b1644137b8673b615cc1aaa500b6d3d09695efae3"
+          },
+          "projection": "public-impressions-v1"
+        },
+        "protocol": "item-click-v1",
+        "source": {
+          "event.csv": "b8afef816d72996e2202474052c9c7dbd0770b4abac42b3de9f4ec6b623bbf27",
+          "item.csv": "7174f6966768212637521d135b5ef2ee550b4b1f85d5e175d8736e9fa4b56526",
+          "user.csv": "96479df48cbd40bacb65a5dfa9fa814238887f4020dd04318a8875e8f44e7765"
+        },
+        "train": {
+          "event.csv": "ff4d1f1d6f1128940544916e144589e965b9222fb33eba7774e5de240a119800",
+          "item.csv": "7174f6966768212637521d135b5ef2ee550b4b1f85d5e175d8736e9fa4b56526",
+          "user.csv": "96479df48cbd40bacb65a5dfa9fa814238887f4020dd04318a8875e8f44e7765"
+        },
+        "users": 990
+      },
+      "successful_graphs": 6146,
+      "timeout": 5,
+      "training": {
+        "epochs": 8,
+        "factor_dim": 8,
+        "min_auc": 0.7,
+        "replay_epoch_seconds": 1651680000,
+        "seed": 42
+      }
+    }
+  }
+}

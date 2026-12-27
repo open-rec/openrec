@@ -104,6 +104,31 @@ class PublicTest(unittest.TestCase):
         self.assertEqual(split["items"], 2)
         self.check_projection("kuairand")
 
+    @unittest.skipUnless(find_spec("pandas"), "install evaluation/requirements.txt")
+    def test_earlier_window_uses_both_shards_and_excludes_next_window(self):
+        root = self.root / "data"
+        root.mkdir()
+        (root / "video_features_basic_1k.csv").write_text(
+            "video_id,upload_dt,tag\n10,2022-04-14,1\n20,2022-04-14,2\n"
+        )
+        start = epoch("2022-04-26T16:00:00")
+        history = (start - 13 * 86400) * 1000
+        for file, rows in [
+            ("4_08_to_4_21", [[1, 10, history + i, 1, 1, 0] for i in range(40)]),
+            ("4_22_to_5_08", [[2, 20, start * 1000 - i, 0, 1, 0] for i in range(1, 41)]
+             + [[1, 20, start * 1000, 1, 1, 0], [2, 10, start * 1000, 1, 1, 0],
+                [2, 10, (start + 4 * 86400) * 1000, 1, 1, 0]]),
+        ]:
+            with (root / f"log_standard_{file}_1k.csv").open("w", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["user_id", "video_id", "time_ms", "is_click", "tab", "is_rand"])
+                writer.writerows(rows)
+        split, counts = prepare_public("kuairand", self.root, self.output, "2022-04-27")
+        self.assertEqual(split["cutoff"], start)
+        self.assertEqual(split["events"]["holdout"], 4)
+        self.assertEqual(counts["in_catalog"], 2)
+        self.assertEqual(len(load(self.output / "split")[0]["projection"]["files"]), 3)
+
     def test_positive_counts_remove_duplicates_and_holdout_only_users(self):
         counts = target_counts(
             [(5, 1, 3, False), (10, 1, 4, True), (11, 1, 4, True)], 10, [(1, 4), (1, 4), (2, 5)]

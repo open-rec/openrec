@@ -1,7 +1,9 @@
 # Evaluate OpenRec's three item recommendation tabs
 
 Compare **the same dataset, tab and deployment mode** across versions.
-See the [v0.2.2 public benchmarks](results/v0.2.2/public/README.md).
+See the [v0.2.3-dev fixed-time replay](results/v0.2.3-dev/public/README.md),
+[rolling event-time backtests](results/v0.2.3-dev/rolling/README.md) and
+[v0.2.2 public benchmarks](results/v0.2.2/public/README.md).
 Score everything the user receives, in display order. A new recall method, model or allocation rule earns its place by improving
 the complete strategy. Keep the three sets of metrics separate. Each tab serves
 a different goal and the fixture has no tab-specific click attribution.
@@ -286,3 +288,93 @@ Use [benchmark](../benchmark) for latency and throughput and
 [experiments](https://github.com/open-rec/experiments) for dataset-specific
 algorithm research. Run the offline tests with
 `python3 -m unittest discover -s evaluation -t .`.
+
+## Rolling event-time evaluation
+
+The [KuaiRand backtest](results/v0.2.3-dev/rolling/README.md) compares three
+four-day target periods. Each uses exactly 13 days of earlier history.
+The earlier windows also require `data/log_standard_4_08_to_4_21_1k.csv`.
+Omit `--window` to reproduce the original May 5 split.
+
+```bash
+root="$PWD/evaluation/.runtime/rolling"
+for day in 2022-04-27 2022-05-01 2022-05-05; do
+    ./evaluation/run.sh public kuairand --raw ../experiments/data/raw/KuaiRand-1K \
+        --window "$day" --output "$root/$day"
+done
+```
+
+Use the [isolated deployment procedure](#evaluate-an-isolated-deployment) for
+each day and setting. Point `split` at `$root/$day/split` and derive the replay
+epoch and training directory from this split. Set the following variables before
+Cluster startup. Use a fresh store per window. Keep the same CPU, graph,
+validation gate and data throughout. Run LR, FM and LightGBM with both `absolute`
+and `relative`, plus LightGBM alone with `drop-item-first`.
+
+```bash
+day=2022-04-27
+policy=relative
+family=lightgbm
+split="$root/$day/split"
+export OPENREC_REPLAY_EPOCH_SECONDS="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["cutoff"])' "$split/split.json")"
+export OPENREC_DATA_DIR="$split/train"
+export OPENREC_DEFAULT_EVENT_TIME="$policy"
+export OPENREC_MODEL_ROOT="$root/$day/models/$policy"
+export OPENREC_REPLAY_RANK_MODEL="$family"
+export DEMO_EXPOSURE_MODE=viewport
+export REC_SERVER_JAVA_TOOL_OPTIONS="-XX:MaxGCPauseMillis=40 -Dcollector.fake-expose.enabled=false"
+./cluster/start.sh
+```
+
+Run the read-only parity check in a Python environment with the same rank-engine
+and rec-algorithm dependencies and access to the isolated Redis instance.
+It compares the Java-imported feature data with vectors rebuilt from historical
+CSVs. It never activates a model. Use the mapped Redis port of that deployment.
+
+```bash
+REDIS_HOST=127.0.0.1 REDIS_PORT=6380 python3 ../rank-engine/verify_replay.py \
+    --data "$split/train" --model-root "$OPENREC_MODEL_ROOT"
+```
+
+After warmup, save each private run with its trace summary. Keep other requests
+off this deployment during scoring. Use the isolated service origins.
+
+```bash
+out="$root/$day/scores/$policy-$family"
+start=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
+./evaluation/run.sh cluster --split "$split" --server http://127.0.0.1:13579 \
+    --web http://127.0.0.1:12345 --rank-server http://127.0.0.1:8123 \
+    --rank-model "$family" --board guess --save-lists --output "$out"
+docker logs --since "$start" rec-server > "$out/server.log" 2>&1
+./evaluation/run.sh traces "$out/summary.json" --log "$out/server.log" --output "$out/nodes.json"
+```
+
+For a single controlled pair, pass `--time-control` to `paired`. This permits
+different trained checkpoints only when the encoding changes and the serving input
+hashes, graph, family, feature cutoff and other training settings match.
+Ordinary `paired` retains the identical-bundle check. After collecting all 21
+runs, aggregate them with the following commands.
+
+```bash
+./evaluation/run.sh paired "$root/$day/scores/absolute-lightgbm" \
+    "$root/$day/scores/relative-lightgbm" --time-control --split "$split" \
+    --output "$root/$day/relative-pair.json"
+./evaluation/run.sh rolling --root "$root" --output "$root/summary.json"
+```
+
+The rolling command checks split and list hashes, recalculates scores, requires
+complete ranked lists and rejects failed or missing trace summaries. It writes
+only aggregate metrics and paired intervals. Retain private outputs separately.
+
+The Cluster For you report includes drift and item cohorts when the rank manifest
+provides the training feature cutoff. Compare all catalog entities at the inner
+training snapshot and outer serving snapshot. Age and recency distributions
+have a missing-history bucket followed by lower bounds of 0, 1, 3, 7, 14 and 30
+days. Total variation is half the sum of absolute differences between bucket
+shares. It ranges from 0 to 1. This measures snapshot change across entities,
+independent of the exposure frequency of each item.
+
+Item cohorts separate history already present, first observed between snapshots
+and still missing. They refer to observed events, independent of publication time.
+Micro recall divides cohort hits by cohort targets. A cohort with no targets has
+no defined recall. Main Recall@K continues to average over evaluation cases.

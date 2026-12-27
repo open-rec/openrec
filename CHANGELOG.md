@@ -2,6 +2,10 @@
 
 ## 0.2.3 — Unreleased
 
+- Add three KuaiRand time windows, paired event-time controls, feature drift and
+  item history metrics. Bootstrap build 20 supports relative time and explicit
+  missing history. Keep the absolute-time LR baseline for the default graph.
+
 - [Evaluate](evaluation) For you, Popular and New arrivals through the Web Demo
   on held-out clicks. Compare complete strategies by tab and deployment mode with
   [v0.2.2 baselines](evaluation/results/v0.2.2/tabs/README.md).

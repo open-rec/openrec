@@ -21,14 +21,14 @@
     },
     "rank-engine": {
       "repository": "https://github.com/open-rec/rank-engine.git",
-      "ref": "6f2498e7ab4025b7b63c4954cca703b968ac0ce6",
+      "ref": "eca6f7b4ba91d4e7d572a62d726eede714c88168",
       "required_for": [
         "cluster"
       ]
     },
     "rec-algorithm": {
       "repository": "https://github.com/open-rec/rec-algorithm.git",
-      "ref": "1435733db6bc577bb75bf77dd72109ad8ccf1e72",
+      "ref": "23447b6b4c73f6a57e048b166bdbb71e762edd25",
       "required_for": [
         "standalone",
         "cluster"
@@ -65,6 +65,6 @@
     "release_manifest": 1,
     "recommendation_readiness": 1,
     "recommendation_recall_diagnostics": 1,
-    "bootstrap_artifacts": 19
+    "bootstrap_artifacts": 20
   }
 }
