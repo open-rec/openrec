@@ -2,6 +2,11 @@
 services:
   rank-engine:
     environment:
+      MODEL_TYPE: ${OPENREC_BOOTSTRAP_FAMILY:-lr}
+      MODEL_PATH: /bootstrap-models/rank/item/${OPENREC_BOOTSTRAP_FAMILY:-lr}/${OPENREC_BOOTSTRAP_FAMILY:-lr}.${OPENREC_BOOTSTRAP_EXTENSION:-pth}
+      MODEL_FEATURE_PATH: /bootstrap-models/rank/item/${OPENREC_BOOTSTRAP_FAMILY:-lr}/${OPENREC_BOOTSTRAP_FAMILY:-lr}.features.json
+      USER_MODEL_PATH: /bootstrap-models/rank/user/${OPENREC_BOOTSTRAP_FAMILY:-lr}/${OPENREC_BOOTSTRAP_FAMILY:-lr}.${OPENREC_BOOTSTRAP_EXTENSION:-pth}
+      USER_MODEL_FEATURE_PATH: /bootstrap-models/rank/user/${OPENREC_BOOTSTRAP_FAMILY:-lr}/${OPENREC_BOOTSTRAP_FAMILY:-lr}.features.json
       MODEL_STATE_DIR: ${OPENREC_MODEL_STATE_DIR:-/models/active}
     volumes:
       - type: bind

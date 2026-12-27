@@ -136,11 +136,12 @@ Use disposable data for full regression.
 
 ## Evaluation
 
-[KuaiRand-1K and EB-NeRD measurements](evaluation/results/v0.2.2/public/README.md)
-cover all three Web Demo tabs on held-out behavior logs. Compare the same dataset,
-tab and deployment mode across releases. The report also tracks what changes
-when the Cluster ranking stage is disabled, the candidate limit changes or the
-model weight is set to zero.
+[KuaiRand-1K and EB-NeRD replay](evaluation/results/v0.2.3-dev/public/README.md)
+covers all three Web Demo tabs on held-out behavior logs. The v0.2.3-dev report
+compares LR, FM and LightGBM inside the full Cluster DAG and measures how channel
+scaling and category diversification change the final lists. The earlier
+[v0.2.2 controls](evaluation/results/v0.2.2/public/README.md) used live clocks.
+Compare runs with the same clock, dataset, tab and deployment mode.
 
 | Tab | What reaches the user | Additional checks |
 |---|---|---|

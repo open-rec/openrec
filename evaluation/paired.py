@@ -106,6 +106,8 @@ def diagnose(split_dir, baseline, candidate):
         pair[1] |= row["type"] == "click"
     a, left = read_run(baseline, split, cases, categories)
     b, right = read_run(candidate, split, cases, categories)
+    if a.get("replay_epoch_seconds") != b.get("replay_epoch_seconds"):
+        raise ValueError("different replay clocks")
     fields = ("k", "timeout", "distribution", "component_refs", "model_sha256")
     for key in fields:
         if a[key] != b[key]:

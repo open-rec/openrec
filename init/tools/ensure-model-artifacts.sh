@@ -6,6 +6,9 @@ WORKSPACE="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 DATA_DIR="${OPENREC_DATA_DIR:-${WORKSPACE}/openrec/data/test}"
 MODEL_ROOT="${OPENREC_MODEL_ROOT:-${WORKSPACE}/openrec/model}"
 BUILD_OUTPUT=""
+training=(--epochs "${OPENREC_DEFAULT_MODEL_EPOCHS:-8}"
+          --factor-dim "${OPENREC_DEFAULT_FM_FACTORS:-8}"
+          --min-auc "${OPENREC_DEFAULT_MIN_AUC:-0.70}")
 
 # Reject invalid raw inputs before building images or publishing any artifacts.
 python3 "${SCRIPT_DIR}/init-input.py" --data "${DATA_DIR}" >/dev/null
@@ -21,7 +24,7 @@ trap cleanup EXIT
 
 if PYTHONPATH="${WORKSPACE}/rec-algorithm" python3 \
     "${WORKSPACE}/rec-algorithm/tool/check_default_artifacts.py" \
-    --data "${DATA_DIR}" --model-root "${MODEL_ROOT}"; then
+    --data "${DATA_DIR}" --model-root "${MODEL_ROOT}" --check-training "${training[@]}"; then
   echo "model artifacts match the current raw data; reusing ${MODEL_ROOT}"
   exit 0
 fi
@@ -52,20 +55,18 @@ fi
 # initialization, so give Inductor a writable cache without its getpass.getuser() fallback.
 # Keep the cache inside the disposable container, outside the published artifact bundle.
 docker run --rm --user "$(id -u):$(id -g)" --entrypoint python \
-  -e PYTHONPATH=/openrec-algorithm \
-  -e TORCHINDUCTOR_CACHE_DIR=/tmp/openrec-torchinductor \
+  -e PYTHONPATH=/openrec-algorithm -e PYTHONHASHSEED=42 -e OMP_NUM_THREADS=2 -e OPENBLAS_NUM_THREADS=1 \
+  -e OPENREC_REPLAY_EPOCH_SECONDS -e TORCHINDUCTOR_CACHE_DIR=/tmp/openrec-torchinductor \
   -v "${WORKSPACE}/rec-algorithm:/openrec-algorithm:ro" \
   -v "${DATA_DIR}:/openrec-input:ro" \
   -v "${BUILD_OUTPUT}:/openrec-output" \
   openrec/rank-engine:latest -m tool.build_default_artifacts \
   --data /openrec-input --model-root /openrec-output \
-  --epochs "${OPENREC_DEFAULT_MODEL_EPOCHS:-8}" \
-  --factor-dim "${OPENREC_DEFAULT_FM_FACTORS:-8}" \
-  --min-auc "${OPENREC_DEFAULT_MIN_AUC:-0.70}"
+  "${training[@]}"
 
 PYTHONPATH="${WORKSPACE}/rec-algorithm" python3 \
   "${WORKSPACE}/rec-algorithm/tool/check_default_artifacts.py" \
-  --data "${DATA_DIR}" --model-root "${BUILD_OUTPUT}"
+  --data "${DATA_DIR}" --model-root "${BUILD_OUTPUT}" --check-training "${training[@]}"
 
 mkdir -p "${MODEL_ROOT}/rank" "${MODEL_ROOT}/recall"
 rsync -a "${BUILD_OUTPUT}/rank/" "${MODEL_ROOT}/rank/"

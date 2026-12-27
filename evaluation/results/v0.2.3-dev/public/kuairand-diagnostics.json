@@ -1,0 +1,1151 @@
+{
+  "matching_outputs": 33,
+  "outputs_sha256": "4bfd9700c1c177e7e75df121505a3559d52bfea2c070a2e3abbb587b1ffe6947",
+  "rebuilds": 2,
+  "traces": {
+    "both": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 15,
+          "p99_ms": 11,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 29,
+          "p99_ms": 21,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 2,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 6,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 11,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "297753ed3087d6ffde1009449aaa2e09876be3541c2c103a2ce8d4efc5cbfe3c"
+    },
+    "diversity": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 1,
+          "p99_ms": 1,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 7,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 18,
+          "p99_ms": 11,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 25,
+          "p99_ms": 21,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 4,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 6,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 12,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "93e066b1f6d30e2fa17c9cc7362ddcbb7a3f8c1310ce77ae992acd6a970a23ad"
+    },
+    "fm": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 7,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 6,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 17,
+          "p99_ms": 14,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 27,
+          "p99_ms": 24,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 16,
+          "p99_ms": 10,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 13,
+          "p99_ms": 11,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "354a28b88e3d3714b289ef72420aa8303eb64f67e93da640e80f9bef24c1cd21"
+    },
+    "fusion": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 16,
+          "p99_ms": 12,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 24,
+          "p99_ms": 21,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 2,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 6,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 12,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "a10152dcd3ac6d5054262ec9fbe02742953bf62796009f3c6300d8b38bf1e149"
+    },
+    "lightgbm": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 8,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 10,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 17,
+          "p99_ms": 14,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 9,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 30,
+          "p99_ms": 25,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 5,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 21,
+          "p99_ms": 12,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 13,
+          "p99_ms": 12,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "24eb466207c919a2101b3b491371fe54c39a9ee18f90861cef5c6f89ac75b524"
+    },
+    "lr": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 4,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 20,
+          "p99_ms": 8,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 9,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 4,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 17,
+          "p99_ms": 14,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 13,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 3,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 3,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 48,
+          "p99_ms": 25,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 7,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 3,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 11,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 12,
+          "p99_ms": 12,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 3,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 4,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "026f986d38c22f9ff595f6b1540efa13ead57b74acf6c6d3fba629cc131be1c0"
+    },
+    "repeat": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 10,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 13,
+          "p99_ms": 11,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 25,
+          "p99_ms": 21,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 2,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 12,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "c018ff9654e3db045f007ea3d56aa441fa18336e8e6211a61993e94695b676f4"
+    },
+    "standalone": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 9,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 6,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 17,
+          "p99_ms": 14,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 25,
+          "p99_ms": 23,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 5,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 13,
+          "p99_ms": 11,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "d2785db7af3c8c7c431b86cae725ab71e79fc329a78dd498ee8ea1b7d84ec45b"
+    },
+    "weighted": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "combine": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "content_i2i": {
+          "max_ms": 80,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "hot": {
+          "max_ms": 12,
+          "p99_ms": 11,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 81,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 97,
+          "p99_ms": 20,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "new": {
+          "max_ms": 2,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "rank": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 82,
+          "p99_ms": 10,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        },
+        "user_trigger": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 878
+          }
+        }
+      },
+      "requests": 878,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "bb8d72eb6ddb23a4670fbb24dfe1d4bc86ddac7fe7f2f1d9c1d68ff47c928ee0"
+    }
+  },
+  "unchanged_exposure_sha256": "025f68ff2e688ca6a090c3bfc2d5b15e786248f356047802fe48d9cd65788ec0"
+}

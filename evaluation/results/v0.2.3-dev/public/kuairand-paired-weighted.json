@@ -1,0 +1,47 @@
+{
+  "both_valid": 878,
+  "cases_sha256": "41b1144a42eae94536916137648953691b33c44066169908490228ba401d8661",
+  "cohorts": {
+    "with_click": {
+      "cases": 878,
+      "left_hits": 231,
+      "left_recall": 0.026393863641107893,
+      "right_hits": 89,
+      "right_recall": 0.006693328528243954
+    }
+  },
+  "common_cards": 5278,
+  "common_hits": 66,
+  "delta_ndcg": -0.02268157390666776,
+  "delta_recall": -0.019700535112863925,
+  "identical_order": 0,
+  "left_cards": 8780,
+  "left_errors": 0,
+  "left_mode": "cluster",
+  "left_only_hits": 165,
+  "left_seen_cards": 1290,
+  "left_summary_sha256": "026f986d38c22f9ff595f6b1540efa13ead57b74acf6c6d3fba629cc131be1c0",
+  "left_top10_cards": 4088,
+  "ndcg_left_wins": 172,
+  "ndcg_right_wins": 29,
+  "paired_user_ci95": {
+    "ndcg": [
+      -0.02752577625018739,
+      -0.018090555240967313
+    ],
+    "recall": [
+      -0.02535671680729007,
+      -0.014686411051953294
+    ]
+  },
+  "recall_left_wins": 136,
+  "recall_right_wins": 18,
+  "right_cards": 8780,
+  "right_errors": 0,
+  "right_mode": "cluster",
+  "right_only_hits": 23,
+  "right_seen_cards": 1863,
+  "right_summary_sha256": "bb8d72eb6ddb23a4670fbb24dfe1d4bc86ddac7fe7f2f1d9c1d68ff47c928ee0",
+  "right_top10_cards": 6139,
+  "users": 878
+}

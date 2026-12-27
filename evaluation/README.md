@@ -26,13 +26,16 @@ scene and catalog. We check tab, experiment, user and response size. An empty li
 invalid response or request error scores zero and stays in the denominator.
 The report also records how often the tab returned all K cards. Card-level
 diagnostics count every valid appearance, including repeats across users.
-Age uses the original catalog publication time at the cutoff. The serving graph
-uses its own clock for live windows. Record snapshot age and keep serving conditions
-comparable across runs.
+Age uses original publication time at the cutoff. Historical replay in v0.2.3-dev uses
+the same cutoff for exposure and dislike windows, expiration checks when enabled, new
+item retrieval, request timestamps and ranking features. The collector suppresses
+simulated exposures. Service timeouts still measure elapsed time. Popular and New
+arrivals use the Web Demo’s existing all-history exposure filter. The default For you
+DAG uses a 24-hour exposure window.
 
 ## Replay public behavior logs
 
-Use [the public results and diagnosis](results/v0.2.2/public/README.md) for
+Use [the fixed-time results](results/v0.2.3-dev/public/README.md) for
 recommendation quality. Use the [synthetic fixture](results/v0.2.2/tabs/README.md)
 for repeatable integration and regression checks. Normal demo startup is unchanged.
 
@@ -104,6 +107,7 @@ The EB-NeRD diagnostic in the report did not pass that threshold.
 
 ```bash
 split="$PWD/evaluation/.runtime/kuairand/split"
+export OPENREC_REPLAY_EPOCH_SECONDS="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["cutoff"])' "$split/split.json")"
 export OPENREC_DATA_DIR="$split/train"
 export OPENREC_MODEL_ROOT="$split/models"
 export OPENREC_EVALUATION_SERVER=http://127.0.0.1:13579
@@ -118,11 +122,23 @@ export REC_SERVER_JAVA_TOOL_OPTIONS="-XX:MaxGCPauseMillis=40 -Dcollector.fake-ex
 For Cluster, use the same environment variables and prepared split on the other host.
 
 ```bash
+export OPENREC_REPLAY_RANK_MODEL=lr
 ./cluster/start.sh
-./evaluation/run.sh cluster --split "$split" --output evaluation/.runtime/cluster
+rank=(--rank-server http://127.0.0.1:8123 --rank-model "$OPENREC_REPLAY_RANK_MODEL")
+./evaluation/run.sh cluster "${rank[@]}" --split "$split" --output evaluation/.runtime/cluster
 ```
 
-Startup builds the model bundle from training data. Both exposure settings matter.
+Repeat the Cluster commands on fresh isolated deployments with `fm` and `lightgbm`.
+Use a new output directory per run and copy the same validated model bundle for paired
+analysis. The launcher selects the checkpoint and feature sidecar together and uses
+a distinct model state directory per family. Historical Cluster startup omits the
+live feature parity probe because it writes current-time events. Keep scheduled
+writers stopped. Leave both replay variables unset for normal startup.
+
+Bootstrap training uses seed 42 and the earlier internal feature split. The serving
+snapshots use every training event strictly before the outer cutoff. Cache reuse
+requires matching raw files, catalog, artifact checksums, seed, epochs, factor
+dimension, AUC threshold and replay cutoff. Both exposure settings matter.
 Viewport mode prevents automatic reporting when Popular or New arrivals render.
 The JVM property disables synthetic impressions from the DAG. The evaluator never
 sends browser feedback. Keep other clients away from these stores.
@@ -131,6 +147,11 @@ Use `--server` or `OPENREC_EVALUATION_SERVER` for the rec-server origin and
 `--web` or `OPENREC_EVALUATION_WEB` for the Web Demo. The latter defaults to
 `http://127.0.0.1:12345`. The runner checks the model manifest against the training
 CSVs, verifies readiness, checks the Web Demo's backend and requires viewport mode.
+For replay it checks the bundle and server clocks and verifies the graph version and
+checksum before and after scoring For you. Set `SERVING_GRAPH_TOKEN` for a custom token.
+Cluster also checks the rank-engine clock, active item family, checkpoint and feature
+SHA-256 digests. Use an isolated rank origin connected to the evaluated rec-server.
+The two checks cannot detect a change that is reversed between them.
 It stops if the Web Demo reports a write. Discard a snapshot if feedback was written.
 
 To score a previous release, run this evaluator with `--distribution-root` pointing
@@ -147,9 +168,9 @@ client timeout is five seconds. Use `--board guess`, `--board hot` or `--board n
 to request one tab. Use the first complete baseline in the corresponding mode.
 
 ```bash
-base=evaluation/results/v0.2.2/public
-./evaluation/run.sh compare "$base/kuairand-standalone.json" evaluation/.runtime/standalone/summary.json
-./evaluation/run.sh compare "$base/kuairand-cluster-repeat.json" evaluation/.runtime/cluster/summary.json
+base=evaluation/results/v0.2.3-dev/public
+./evaluation/run.sh compare --board guess "$base/kuairand-lr.json" "$base/kuairand-fm.json"
+./evaluation/run.sh compare --board guess "$base/kuairand-lr.json" "$base/kuairand-diversity.json"
 ```
 
 For a DAG experiment, first enable and warm the candidate route on the isolated
@@ -157,7 +178,7 @@ deployment. Ensure the Web Demo's `ab` parameter selects that experiment. Substi
 its name for `trial`. Keep the remaining serving conditions fixed.
 
 ```bash
-./evaluation/run.sh cluster --split "$split" --board guess --experiment trial --output evaluation/.runtime/trial
+./evaluation/run.sh cluster "${rank[@]}" --split "$split" --board guess --experiment trial --output evaluation/.runtime/trial
 ./evaluation/run.sh compare --board guess evaluation/.runtime/cluster/summary.json \
   evaluation/.runtime/trial/summary.json
 ```
@@ -167,7 +188,30 @@ protocol, split including the case hash, K, timeout and tabs. Selecting one
 tab for comparison requires its presence in both reports. Failures on the
 selected tab block comparison. Preserve failed runs to assess reliability.
 The scoring command exits with 0 on success, 1 for scored failures and 2 for
-setup or input errors.
+setup or input errors. A replay with a missing Cluster score or unexpected Standalone
+score preserves the measured list and exits with 1. Comparisons reject mismatched
+clocks and incomplete Cluster ranking. The legacy v0.2.2 service has no replay clock.
+Its [diagnostics](results/v0.2.2/public/README.md) remain a separate protocol cohort.
+
+### Check for silent node failures
+
+After warmup capture only the scored window of the isolated rec-server. Use a unique
+output directory and keep raw logs private.
+
+```bash
+start=$(date -u +%Y-%m-%dT%H:%M:%S.%NZ)
+out=evaluation/.runtime/trace-run
+./evaluation/run.sh cluster "${rank[@]}" --split "$split" --board guess --output "$out"
+docker logs --since "$start" rec-server > "$out/server.log" 2>&1
+./evaluation/run.sh traces "$out/summary.json" --log "$out/server.log" --output "$out/nodes.json"
+```
+
+The trace command checks the route, graph version, unique request IDs and case count.
+It reports counts per node status, nearest-rank p99 and maximum queue plus execution
+time, request deadline overruns and the number of affected lists. A non-success
+node or exceeded deadline returns 1 even when fallback produced a valid HTTP response.
+If the scoring command returns 1, still collect and inspect traces. No other traffic
+may share this log window.
 
 ## Diagnose a difference between modes
 
@@ -181,7 +225,7 @@ origins for each command.
 ```bash
 work=evaluation/.runtime/kuairand
 ./evaluation/run.sh standalone --split "$work/split" --save-lists --output "$work/standalone"
-./evaluation/run.sh cluster --split "$work/split" --save-lists --output "$work/cluster"
+./evaluation/run.sh cluster "${rank[@]}" --split "$work/split" --save-lists --output "$work/cluster"
 ./evaluation/run.sh paired "$work/standalone" "$work/cluster" --split "$work/split" \
   --output "$work/paired.json"
 ```
@@ -197,7 +241,7 @@ with identical order. Failed lists retain zero scores in the paired metrics.
 Use these diagnostics to investigate causes. The separate release comparison
 still requires complete results in the same mode.
 
-To reproduce the ranking controls on an isolated Cluster, set `rank.open=false`
+To reproduce the **legacy v0.2.2** controls on an isolated Cluster, set `rank.open=false`
 for the bypass profile. For the other controls leave ranking enabled. Starting
 from the release item graph each time, change the rank node's `content.size`
 between 1,000 and 3,000 and its `content.scoreStrategy.rankWeight` between

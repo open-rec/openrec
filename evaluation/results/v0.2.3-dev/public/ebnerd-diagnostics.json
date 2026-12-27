@@ -1,0 +1,1151 @@
+{
+  "matching_outputs": 33,
+  "outputs_sha256": "22abf88b908b2bac5aac62a5bcb2a208e42e1051af5998ae0a728386606e6577",
+  "rebuilds": 2,
+  "traces": {
+    "both": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 3,
+          "p99_ms": 1,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 5,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 5,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 8,
+          "p99_ms": 8,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 3,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 5,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "0d7b53efacd7baafed912463d2172efeef1d34dd742d943e0cf944b9e210fb35"
+    },
+    "diversity": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 4,
+          "p99_ms": 1,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 5,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 9,
+          "p99_ms": 8,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 4,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 6,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 4,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "1f0b288dd4cd5ddd2a93b45cd5f2fc5317d07799338129ce80a3eb423940ae36"
+    },
+    "fm": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 7,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 12,
+          "p99_ms": 11,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 10,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "a138c4d1c516dcee9a7e5368f343b83caaaafb505ebff293ac84e5db3f8c11cb"
+    },
+    "fusion": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 5,
+          "p99_ms": 1,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 7,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 9,
+          "p99_ms": 9,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 6,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 8,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "8d90f0bc05681bf72bd7aa7a563c56511e8bdee713370dfbaef0d66ef6cd4852"
+    },
+    "lightgbm": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 7,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 7,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 13,
+          "p99_ms": 12,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 5,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 12,
+          "p99_ms": 9,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 6,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "aa0846ba740e469d56dd08a35e9b04b6861a3f293e5a9a8525e073068eca3298"
+    },
+    "lr": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 3,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 1,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 9,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 8,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 12,
+          "p99_ms": 12,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 8,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 5,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 7,
+          "p99_ms": 5,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "e133d32ff8da13a64d000047296ffa6f7334bb9dff8163affe2efe5929c85190"
+    },
+    "repeat": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 1,
+          "p99_ms": 1,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 5,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 6,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 5,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 9,
+          "p99_ms": 8,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 5,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 5,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 4,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "a414846a358e0e9c124d75779b998f660a81e3c844c774e92e14a14eca157967"
+    },
+    "standalone": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 4,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 16,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 7,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 16,
+          "p99_ms": 7,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 16,
+          "p99_ms": 12,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 6,
+          "p99_ms": 4,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 15,
+          "p99_ms": 6,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 2,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "c06e595314d754d97a906e41040203bbd629383be0691b43f8b527aa11692667"
+    },
+    "weighted": {
+      "deadline_exceeded": 0,
+      "nodes": {
+        "black": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "collector": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "combine": {
+          "max_ms": 2,
+          "p99_ms": 1,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "content_i2i": {
+          "max_ms": 4,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "filter": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "hot": {
+          "max_ms": 5,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_cf_i2i": {
+          "max_ms": 4,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_search": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "item_seq_emb": {
+          "max_ms": 9,
+          "p99_ms": 8,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "new": {
+          "max_ms": 3,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "operation": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "query_title_emb": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "rank": {
+          "max_ms": 4,
+          "p99_ms": 3,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_cf_u2i": {
+          "max_ms": 3,
+          "p99_ms": 2,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_feature": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        },
+        "user_trigger": {
+          "max_ms": 0,
+          "p99_ms": 0,
+          "statuses": {
+            "SUCCESS": 230
+          }
+        }
+      },
+      "requests": 230,
+      "requests_with_non_success_node": 0,
+      "summary_sha256": "c932327aa871e953d19cd6539c7343038a13b2c7244d81440af03d759c152826"
+    }
+  },
+  "unchanged_exposure_sha256": "8a59ef73af94928a40e41dc391b4e7c09ae0f5fd16e737fe0368ffa395d66516"
+}

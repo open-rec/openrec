@@ -201,7 +201,7 @@ class HoldoutTest(unittest.TestCase):
             thread.start()
             try:
                 with (
-                    patch("evaluation.run.verify_model", return_value="model"),
+                    patch("evaluation.run.verify_model", return_value=("model", {})),
                     patch("builtins.print"),
                 ):
                     self.assertEqual(evaluate(args), 1)
@@ -281,7 +281,7 @@ class HoldoutTest(unittest.TestCase):
             thread.start()
             try:
                 with (
-                    patch("evaluation.run.verify_model", return_value="model"),
+                    patch("evaluation.run.verify_model", return_value=("model", {})),
                     patch("builtins.print"),
                 ):
                     self.assertEqual(evaluate(args), 1)
@@ -350,7 +350,7 @@ class HoldoutTest(unittest.TestCase):
         ]:
             with (
                 self.subTest(message=message),
-                patch("evaluation.run.verify_model", return_value="model"),
+                patch("evaluation.run.verify_model", return_value=("model", {})),
                 patch(
                     "evaluation.run.get",
                     return_value=json.dumps({"ready": True, "warmedRoutes": ["item:" + warmed]}),

@@ -85,7 +85,7 @@ def training_context(train, cases):
 def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None):
     summary = Summary({i: row["category"] for i, row in catalog.items()}, args.k)
     experiment = args.experiment if board == "guess" else "default"
-    cards = ranked = age_seconds = fresh = historical_clicks = 0
+    cards = ranked = unranked_lists = age_seconds = fresh = historical_clicks = 0
     for case in cases:
         outcome, items = tab_request(client, board, case, args.k, experiment)
         ids = [item["id"] for item in items]
@@ -95,7 +95,9 @@ def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None):
             cards += len(items)
             if board == "guess":
                 # Fallback lists still reach the user. Keep their relevance, record ranking separately.
-                ranked += sum(item.get("rankScore") is not None for item in items)
+                scored = sum(item.get("rankScore") is not None for item in items)
+                ranked += scored
+                unranked_lists += int(scored < len(items))
             elif board == "hot":
                 historical_clicks += sum(clicks[i] for i in ids)
             else:
@@ -113,6 +115,7 @@ def score_board(client, board, args, cases, catalog, cutoff, clicks, log=None):
     if board == "guess":
         stats["experiment"] = experiment
         stats["ranked_cards"] = ranked
+        stats["lists_missing_rank_scores"] = unranked_lists
     if board == "new":
         stats["mean_age_hours"] = age_seconds / (3600 * cards) if cards else None
         stats["published_24h_share"] = fresh / cards if cards else None
@@ -186,7 +189,18 @@ def board_markdown(report):
     lines += ["", "## Serving diagnostics", ""]
     if report["split"].get("projection"):
         lines.append(f"- Dataset · {report['split']['projection']['dataset']}")
-    if report.get("bootstrap_lr") and report["mode"] == "cluster" and "guess" in report["boards"]:
+    if report.get("replay_epoch_seconds"):
+        lines.append(f"- Replay cutoff · {report['replay_epoch_seconds']} UTC Unix seconds")
+    if report.get("ranker"):
+        ranker = report["ranker"]
+        missing = report["boards"]["guess"]["lists_missing_rank_scores"]
+        lines.append(
+            f"- {ranker['family']} validation AUC {ranker['validation_auc']:.6f}, "
+            f"configured minimum {ranker['minimum_auc']:.2f}, lists missing rank scores {missing}"
+        )
+        if ranker["minimum_auc"] < 0.70:
+            lines.append("- Diagnostic only. The configured gate is below the release default.")
+    elif report.get("bootstrap_lr") and report["mode"] == "cluster" and "guess" in report["boards"]:
         lr = report["bootstrap_lr"]
         lines.append(
             f"- Bootstrap LR validation AUC {lr['validation_auc']:.6f}, configured minimum {lr['minimum_auc']:.2f}"

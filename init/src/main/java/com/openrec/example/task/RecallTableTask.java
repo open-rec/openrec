@@ -50,6 +50,23 @@ public final class RecallTableTask implements InitTask {
         return List.of(context.model(relativePath));
     }
 
+    static Map<String, Long> replayPublicationTimes(Path items, long epoch) throws IOException {
+        if (epoch <= 0 || epoch >= 10_000_000_000L) {
+            throw new IllegalArgumentException("Replay requires positive Unix seconds");
+        }
+        Map<String, Long> times = new HashMap<>();
+        try (Reader reader = Files.newBufferedReader(items)) {
+            for (CSVRecord row : CSVFormat.DEFAULT.withFirstRecordAsHeader().withTrim().parse(reader)) {
+                long time = Long.parseLong(row.get("pub_time"));
+                if (time < 0 || time >= epoch) {
+                    throw new IllegalArgumentException("Invalid publication time for " + row.get("id"));
+                }
+                times.put(row.get("id"), time);
+            }
+        }
+        return times;
+    }
+
     @Override
     public void execute(InitContext context) {
         ElasticsearchClient esClient = context.elasticsearch();
@@ -59,6 +76,9 @@ public final class RecallTableTask implements InitTask {
         String aliasName = String.format("openrec-recall-%s-active", kind);
         try (StagedIndexes staged = new StagedIndexes(esClient);
              Reader reader = Files.newBufferedReader(Paths.get(csvPath))) {
+            String replay = System.getenv("OPENREC_REPLAY_EPOCH_SECONDS");
+            Map<String, Long> published = "new".equals(kind) && replay != null && !replay.isBlank()
+                    ? replayPublicationTimes(context.data("item.csv"), Long.parseLong(replay.trim())) : null;
             staged.create(indexName, RECALL_INDEX);
             long total = 0;
             long now = System.currentTimeMillis() / 1000;
@@ -82,8 +102,9 @@ public final class RecallTableTask implements InitTask {
                 } else {
                     document.put("item", record.get("item"));
                     if ("new".equals(kind)) {
-                        document.put("publish_time",
-                                (long)(Double.valueOf(record.get("score")) * now));
+                        document.put("publish_time", published == null
+                                ? (long) (Double.parseDouble(record.get("score")) * now)
+                                : Objects.requireNonNull(published.get(record.get("item")), "Missing replay item"));
                     }
                 }
                 String id = kind.endsWith("i2i")

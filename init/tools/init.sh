@@ -16,13 +16,37 @@ openrec_init_paths() {
     fi
 }
 
+openrec_replay_settings() {
+    OPENREC_BOOTSTRAP_FAMILY=lr
+    OPENREC_BOOTSTRAP_EXTENSION=pth
+    if [[ -n "${OPENREC_REPLAY_EPOCH_SECONDS:-}" ]]; then
+        [[ "${OPENREC_REPLAY_EPOCH_SECONDS}" =~ ^[1-9][0-9]{0,9}$ ]] \
+            || { die "use positive Unix seconds for the replay cutoff"; return 1; }
+        OPENREC_BOOTSTRAP_FAMILY="${OPENREC_REPLAY_RANK_MODEL:-lr}"
+        case "${OPENREC_BOOTSTRAP_FAMILY}" in
+            lr|fm) ;;
+            lightgbm) OPENREC_BOOTSTRAP_EXTENSION=txt ;;
+            *) die "replay model must be lr, fm or lightgbm"; return 1 ;;
+        esac
+        export DEMO_EXPOSURE_MODE=viewport
+    elif [[ -n "${OPENREC_REPLAY_RANK_MODEL:-}" ]]; then
+        die "set OPENREC_REPLAY_EPOCH_SECONDS to select a replay model"
+        return 1
+    fi
+    export OPENREC_BOOTSTRAP_FAMILY OPENREC_BOOTSTRAP_EXTENSION
+}
+
 openrec_prepare_init() {
+    openrec_replay_settings
     openrec_init_paths
     note "Preparing model artifacts from ${OPENREC_DATA_DIR}"
     "${WORKSPACE}/openrec/init/tools/ensure-model-artifacts.sh"
     # Namespace restored rank releases by the validated bundle, so another dataset's
     # persisted model cannot silently override the bootstrap model.
     OPENREC_MODEL_STATE_DIR="/models/active/$(sha256sum "${OPENREC_MODEL_ROOT}/default.manifest.json" | cut -d ' ' -f 1)"
+    if [[ -n "${OPENREC_REPLAY_EPOCH_SECONDS:-}" ]]; then
+        OPENREC_MODEL_STATE_DIR+="/replay-${OPENREC_BOOTSTRAP_FAMILY}"
+    fi
     export OPENREC_MODEL_STATE_DIR
 }
 
@@ -31,7 +55,9 @@ openrec_import_data() {
     # Recheck after builds, immediately before modifying serving stores.
     PYTHONPATH="${WORKSPACE}/rec-algorithm" python3 \
         "${WORKSPACE}/rec-algorithm/tool/check_default_artifacts.py" \
-        --data "${OPENREC_DATA_DIR}" --model-root "${OPENREC_MODEL_ROOT}" \
+        --data "${OPENREC_DATA_DIR}" --model-root "${OPENREC_MODEL_ROOT}" --check-training \
+        --epochs "${OPENREC_DEFAULT_MODEL_EPOCHS:-8}" --factor-dim "${OPENREC_DEFAULT_FM_FACTORS:-8}" \
+        --min-auc "${OPENREC_DEFAULT_MIN_AUC:-0.70}" \
         || { die "input/model artifacts changed since preparation; restart initialization"; return 1; }
     note "Importing ${OPENREC_DATA_DIR} with artifacts from ${OPENREC_MODEL_ROOT}"
     "${JAVA}" -cp "${BUILD_DIR}/openrec/init/target/rec-example-init-0.2.2-jar-with-dependencies.jar" \

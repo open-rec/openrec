@@ -324,7 +324,11 @@ if [[ -n "${OPENREC_GRAPH_NODE_TIMEOUT_MS:-}" ]]; then
     --node-timeout-ms "${OPENREC_GRAPH_NODE_TIMEOUT_MS}"
 fi
 
-"${SCRIPT_DIR}/verify_feature_parity_e2e.sh"
+if [[ -z "${OPENREC_REPLAY_EPOCH_SECONDS:-}" ]]; then
+  "${SCRIPT_DIR}/verify_feature_parity_e2e.sh"
+else
+  note "Historical replay omits the live parity probe because it writes current-time events"
+fi
 
 if [[ "${OPENREC_FIXTURE_INPUT}" == true ]]; then
   run_airflow_dag "openrec_cluster_bootstrap" "openrec-start-$(date -u +%Y%m%dT%H%M%SZ)"

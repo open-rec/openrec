@@ -1,0 +1,143 @@
+{
+  "boards": {
+    "guess": {
+      "cards": 2300,
+      "cases": 230,
+      "catalog_size": 850,
+      "errors": 0,
+      "experiment": "default",
+      "full_lists": 230,
+      "hits": 9,
+      "lists_missing_rank_scores": 230,
+      "lists_sha256": "6f5e51cb8fb357948673243571429d52094cd2017be4c389d3a769eb7a10027b",
+      "metrics": {
+        "coverage": 0.34,
+        "diversity": 0.677101449275362,
+        "hit_rate": 0.0391304347826087,
+        "mrr": 0.007983091787439613,
+        "ndcg": 0.009237378976271549,
+        "precision": 0.003913043478260869,
+        "recall": 0.021159420289855076
+      },
+      "outcomes": {
+        "ok": 230
+      },
+      "positives": 425,
+      "ranked_cards": 0,
+      "unique_recommended": 289
+    },
+    "hot": {
+      "cards": 2300,
+      "cases": 230,
+      "catalog_size": 850,
+      "errors": 0,
+      "full_lists": 230,
+      "hits": 14,
+      "mean_training_clicks": 96.40826086956521,
+      "metrics": {
+        "coverage": 0.06352941176470588,
+        "diversity": 0.7930434782608684,
+        "hit_rate": 0.05652173913043478,
+        "mrr": 0.012034161490683232,
+        "ndcg": 0.014309627469451853,
+        "precision": 0.00608695652173913,
+        "recall": 0.03333333333333333
+      },
+      "outcomes": {
+        "ok": 230
+      },
+      "positives": 425,
+      "unique_recommended": 54
+    },
+    "new": {
+      "cards": 2300,
+      "cases": 230,
+      "catalog_size": 850,
+      "errors": 0,
+      "full_lists": 230,
+      "hits": 236,
+      "mean_age_hours": 0.8651623188405797,
+      "metrics": {
+        "coverage": 0.04,
+        "diversity": 0.8831884057970989,
+        "hit_rate": 0.7434782608695653,
+        "mrr": 0.17558143547273997,
+        "ndcg": 0.2682311950273021,
+        "precision": 0.10260869565217398,
+        "recall": 0.5981884057971015
+      },
+      "outcomes": {
+        "ok": 230
+      },
+      "positives": 425,
+      "published_24h_share": 1.0,
+      "unique_recommended": 34
+    }
+  },
+  "bootstrap_lr": {
+    "minimum_auc": 0.0,
+    "validation_auc": 0.5960515372820127
+  },
+  "cases_with_prior_click": 230,
+  "component_refs": {
+    "bigdata-platform": "a29a7d090824f0fb886c556a0a9a87e6263f0a7a",
+    "data-processor": "76a587247ba2a5f537a25b67a6f30cdcb632171a",
+    "rank-engine": "6f2498e7ab4025b7b63c4954cca703b968ac0ce6",
+    "rec-algorithm": "1435733db6bc577bb75bf77dd72109ad8ccf1e72",
+    "rec-console": "659ac04be6d90f24f3ca2fdcabd2835967e13310",
+    "rec-server": "c20cd9378481e0f2a5ea0f572206111e1a2e651e",
+    "sdk": "c36c47aeb9f1dbc3d01db538bb1a6a89d3da4bb0"
+  },
+  "distribution": "0.2.3-dev",
+  "driver": "0.2.3-dev",
+  "graph": {
+    "checksum": "sha256:9dcc480bfd85a384d96069d447abca81661890d2044fe0d877866ac39c1902f2",
+    "experiment": "default",
+    "version": "classpath-default"
+  },
+  "k": 10,
+  "mode": "standalone",
+  "model_sha256": "fe824abb714cde6b48bda95bc70582e0177b7025d227ee003427ae208f559f94",
+  "protocol": "openrec-tabs-v1",
+  "replay_epoch_seconds": 1684929600,
+  "split": {
+    "cases": 230,
+    "cases_sha256": "41712d73df29284c801c79ccde344cafe1f0d4a45e7e1a82f1e69599e7bd7885",
+    "cutoff": 1684929600,
+    "events": {
+      "discarded": 0,
+      "holdout": 5267,
+      "train": 109612
+    },
+    "items": 850,
+    "projection": {
+      "dataset": "ebnerd",
+      "files": {
+        "articles.parquet": "b1cea52ee4c152086ff6b70962fe543a43de50c684c1ec0735a4f061bded43d2",
+        "train/behaviors.parquet": "eeedd1b5cb42e952b7688f3199c5eb97da5596e6245a52714083eea3cb8e3736"
+      },
+      "projection": "public-impressions-v1"
+    },
+    "protocol": "item-click-v1",
+    "source": {
+      "event.csv": "c364d95416754f79434aa84064450a8dd27b3501719bda4c1853618a938dcedb",
+      "item.csv": "80b0a7b910570f85a60c7e7f3caddee05135e4ec749bc0ca6c4ca4d9108145ee",
+      "user.csv": "77be154762d90eb0d657790d486a9e3fbb78f813815a6468239d218db6f1ac5b"
+    },
+    "train": {
+      "event.csv": "fd70a41375e89aef6b2f0bcde04dbb1e374cf9d5f486376adc0c92a9b0a451ab",
+      "item.csv": "80b0a7b910570f85a60c7e7f3caddee05135e4ec749bc0ca6c4ca4d9108145ee",
+      "user.csv": "77be154762d90eb0d657790d486a9e3fbb78f813815a6468239d218db6f1ac5b"
+    },
+    "users": 1024
+  },
+  "started_utc": "2026-12-27T08:19:32.599875+00:00",
+  "timeout": 5,
+  "training": {
+    "epochs": 8,
+    "factor_dim": 8,
+    "min_auc": 0.0,
+    "replay_epoch_seconds": 1684929600,
+    "seed": 42
+  }
+}

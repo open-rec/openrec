@@ -18,6 +18,8 @@ from .dataset import FIXTURE, ROOT, digest, load, prepare, read_rows, write_json
 from .metrics import Summary
 from .paired import diagnose
 from .public import NEWS, VIDEO, prepare_public
+from .runtime import FAMILIES, verify_runtime
+from .traces import node_diagnostics
 
 RUNTIME = ROOT / "evaluation/.runtime"
 
@@ -50,7 +52,7 @@ def verify_model(train, model_root, distribution):
 
     if not valid(train, model_root):
         raise ValueError("model bundle must be built from this split's training CSVs")
-    return digest(path)
+    return digest(path), json.loads(path.read_text())
 
 
 def recommend(client, index, case, args):
@@ -120,7 +122,7 @@ def evaluate(args):
         root = args.distribution_root
         manifest = json.loads((root / "release/openrec.json").read_text())
         model_root = args.model_root or args.split / "models"
-        model_hash = verify_model(train, model_root, root)
+        model_hash, bundle = verify_model(train, model_root, root)
         lr_manifest = model_root / "rank/item/lr/lr.manifest.json"
         if lr_manifest.is_file():
             lr = json.loads(lr_manifest.read_text())
@@ -142,6 +144,8 @@ def evaluate(args):
             or route not in (ready.get("warmedRoutes") or [])
         ):
             raise ValueError(f"{route} is not ready")
+        runtime = verify_runtime(args, ready, split["cutoff"], model_root, bundle)
+        report.update(runtime)
     product = args.mode != "popularity" and args.query is None
     if product:
         verify_web(args)
@@ -149,6 +153,16 @@ def evaluate(args):
     if product:
         replay(args, report, cases, catalog, output)
         failed = any(row["errors"] for row in report["boards"].values())
+        if runtime:
+            final = json.loads(get(args.server, "/ready", args.timeout))
+            if (
+                not final.get("ready")
+                or verify_runtime(args, final, split["cutoff"], model_root, bundle) != runtime
+            ):
+                raise ValueError("serving configuration changed during replay")
+            guess = report["boards"].get("guess")
+            if guess:
+                failed |= guess["ranked_cards"] != (guess["cards"] if args.mode == "cluster" else 0)
     else:
         # Retain the historical query and click-count controls for reproducibility.
         summary = Summary({i: row["category"] for i, row in catalog.items()}, args.k)
@@ -177,7 +191,15 @@ def evaluate(args):
 
 
 def compare(a, b, board=None):
-    for field in ("mode", "protocol", "k", "split", "query", "timeout"):
+    for field in (
+        "mode",
+        "protocol",
+        "k",
+        "split",
+        "query",
+        "timeout",
+        "replay_epoch_seconds",
+    ):
         if a.get(field) != b.get(field):
             raise ValueError(f"different {field} values")
     if "boards" in a or "boards" in b or a.get("protocol") == PROTOCOL:
@@ -201,12 +223,22 @@ def compare(a, b, board=None):
     lines = [f"## {a['mode']} · K = {a['k']} · {before_version} → {after_version}"]
     for name, left, right in pairs:
         if name == "guess" and a["mode"] == "cluster":
-            gates = [report.get("bootstrap_lr", {}).get("minimum_auc", 0.7) for report in (a, b)]
+            if a.get("replay_epoch_seconds") and any(
+                row["ranked_cards"] != row["cards"] for row in (left, right)
+            ):
+                raise ValueError("incomplete ranking in cluster replay")
+            gates = [
+                report.get("ranker", report.get("bootstrap_lr", {})).get("minimum_auc", 0.7)
+                for report in (a, b)
+            ]
             if gates[0] != gates[1]:
-                raise ValueError("different bootstrap LR validation gates")
+                raise ValueError("different ranker validation gates")
             if gates[0] < 0.70:
                 lines.extend(
-                    ["", "Diagnostic only. The configured LR gate is below the release default."]
+                    [
+                        "",
+                        "Diagnostic only. The configured ranker gate is below the release default.",
+                    ]
                 )
         for row in (left, right):
             if (
@@ -221,7 +253,13 @@ def compare(a, b, board=None):
         if name in BOARDS:
             label = BOARDS[name]
             if name == "guess":
-                label += f" · {left['experiment']} → {right['experiment']}"
+                def variant(report, row):
+                    details = [row["experiment"]]
+                    if report.get("ranker"):
+                        details.extend([report["ranker"]["family"], report["graph"]["version"]])
+                    return " / ".join(details)
+
+                label += f" · {variant(a, left)} → {variant(b, right)}"
             lines.extend(["", f"### {label}"])
         lines.extend(
             ["", "| Metric | Baseline | Candidate | Absolute change |", "|---|---:|---:|---:|"]
@@ -249,6 +287,10 @@ def main():
     public.add_argument("dataset", choices=(NEWS, VIDEO))
     public.add_argument("--raw", required=True, type=Path)
     public.add_argument("--output", required=True, type=Path)
+    traces = commands.add_parser("traces", help="summarize one isolated replay's rec-server log")
+    traces.add_argument("summary", type=Path)
+    traces.add_argument("--log", type=Path, required=True)
+    traces.add_argument("--output", type=Path, required=True)
     paired = commands.add_parser("paired", help="diagnose two For you runs with --save-lists")
     paired.add_argument("baseline", type=Path)
     paired.add_argument("candidate", type=Path)
@@ -268,6 +310,9 @@ def main():
                 default=os.getenv("OPENREC_EVALUATION_SERVER"),
                 help="isolated rec-server origin",
             )
+            if mode == "cluster":
+                command.add_argument("--rank-server", help="isolated rank-engine origin")
+                command.add_argument("--rank-model", choices=FAMILIES, help="expected item model")
             command.add_argument("--model-root", type=Path, default=os.getenv("OPENREC_MODEL_ROOT"))
             command.add_argument("--distribution-root", type=Path, default=ROOT)
             command.add_argument(
@@ -306,6 +351,13 @@ def main():
                 f"Future positive user/item pairs in catalog: {counts['in_catalog']} of {counts['raw_user_item_pairs']}"
             )
             return 0
+        if args.mode == "traces":
+            if args.output.exists():
+                raise ValueError("choose a new output file")
+            result = node_diagnostics(args.log, args.summary)
+            write_json(args.output, result)
+            print(f"Wrote diagnostics for {result['requests']} graphs to {args.output}")
+            return int(bool(result["requests_with_non_success_node"] or result["deadline_exceeded"]))
         if args.mode == "paired":
             if args.output.exists():
                 raise ValueError("choose a new output file")

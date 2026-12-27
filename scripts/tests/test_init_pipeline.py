@@ -56,6 +56,23 @@ class InitPipelineTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no data rows"):
                 inputs.inspect(root)
 
+    def test_replay_settings_select_only_supported_families(self):
+        for family, extension in (("lr", "pth"), ("fm", "pth"), ("lightgbm", "txt"),
+                                  ("other", None)):
+            env = dict(os.environ, WORKSPACE=str(WORKSPACE), OPENREC_REPLAY_EPOCH_SECONDS="1651680000",
+                       OPENREC_REPLAY_RANK_MODEL=family)
+            result = subprocess.run(["bash", "-eu", "-c", """
+source "$WORKSPACE/openrec/init/tools/init.sh"
+die() { echo "$*" >&2; return 1; }
+openrec_replay_settings
+echo "$OPENREC_BOOTSTRAP_FAMILY $OPENREC_BOOTSTRAP_EXTENSION $DEMO_EXPOSURE_MODE"
+"""], env=env, capture_output=True, text=True)
+            if extension:
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), f"{family} {extension} viewport")
+            else:
+                self.assertNotEqual(result.returncode, 0)
+
     def test_import_rechecks_bundle_before_invoking_java(self):
         with tempfile.TemporaryDirectory() as directory:
             env = dict(os.environ, WORKSPACE=str(WORKSPACE), OPENREC_DATA_DIR=directory,
