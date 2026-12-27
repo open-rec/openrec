@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "distribution": "openrec",
-  "version": "0.2.2",
-  "status": "released",
+  "version": "0.2.3-dev",
+  "status": "development",
   "components": {
     "bigdata-platform": {
       "repository": "https://github.com/open-rec/bigdata-platform.git",
