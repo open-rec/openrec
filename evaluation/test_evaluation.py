@@ -10,8 +10,10 @@ import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from urllib.parse import parse_qsl, urlsplit
 
+from evaluation.boards import BOARDS, PROTOCOL, tab_request
 from evaluation.dataset import FIXTURE, ROOT, load, prepare
 from evaluation.metrics import Summary, at_k
 from evaluation.run import compare, evaluate, popularity
@@ -211,6 +213,177 @@ class HoldoutTest(unittest.TestCase):
         self.assertEqual(row["outcomes"], {"ok": 1, "rank_missing": 1})
         self.assertEqual(row["metrics"]["recall"], 0.5)
 
+    def test_web_tabs_use_display_order_and_isolate_failures(self):
+        calls = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                url = urlsplit(self.path)
+                if url.path == "/ready":
+                    result = {"ready": True, "warmedRoutes": ["item:default", "item:trial"]}
+                elif url.path == "/api/config":
+                    result = {"exposureMode": "viewport", "recServer": origin}
+                else:
+                    params = dict(parse_qsl(url.query))
+                    calls.append((url.path, params))
+                    board = url.path.rsplit("/", 1)[-1]
+                    user = params["userId"]
+                    # The DAG put the already seen, lower-scoring card first.
+                    # Reranking or local filtering would incorrectly improve MRR.
+                    items = [
+                        {
+                            "id": item,
+                            "scene": "s",
+                            "score": score,
+                            "resolved": True,
+                            "recallFrom": "item_cf" if board == "guess" else board,
+                            "rankScore": score if board == "guess" and user == "alice" else None,
+                        }
+                        for item, score in (("a", 0), ("b", 1))
+                    ]
+                    if board == "hot" and user == "alice":
+                        items = []
+                    result = {
+                        "tab": board,
+                        "userId": user,
+                        "scene": "s",
+                        "personalized": board == "guess",
+                        "items": items,
+                        "count": len(items),
+                        "experiment": params["ab"],
+                    }
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(result).encode())
+
+        with HTTPServer(("127.0.0.1", 0), Handler) as server:
+            origin = f"http://127.0.0.1:{server.server_port}"
+            args = SimpleNamespace(
+                mode="cluster",
+                k=2,
+                split=self.split,
+                timeout=2,
+                query=None,
+                output=self.root / "product",
+                server=origin,
+                web=origin,
+                distribution_root=ROOT,
+                model_root=None,
+                board="all",
+                experiment="trial",
+            )
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with (
+                    patch("evaluation.run.verify_model", return_value="model"),
+                    patch("builtins.print"),
+                ):
+                    self.assertEqual(evaluate(args), 1)
+            finally:
+                server.shutdown()
+                thread.join()
+        self.assertEqual(
+            calls,
+            [
+                (
+                    f"/api/tab/{board}",
+                    {
+                        "scene": "s",
+                        "userId": uid,
+                        "size": "2",
+                        "ab": "trial" if board == "guess" else "default",
+                    },
+                )
+                for board in ("guess", "hot", "new")
+                for uid in ("alice", "bob")
+            ],
+        )
+        report = json.loads((args.output / "summary.json").read_text())
+        self.assertEqual(report["protocol"], PROTOCOL)
+        rows = report["boards"]
+        self.assertEqual(rows["guess"]["ranked_cards"], 2)
+        self.assertEqual(rows["guess"]["metrics"]["mrr"], 0.5)
+        self.assertEqual(rows["guess"]["metrics"]["recall"], 1)
+        self.assertEqual(rows["hot"]["outcomes"], {"empty": 1, "ok": 1})
+        self.assertEqual(rows["hot"]["metrics"]["recall"], 0.5)
+        self.assertEqual(rows["hot"]["mean_training_clicks"], 1.5)
+        self.assertEqual(rows["new"]["published_24h_share"], 1)
+        self.assertEqual(rows["new"]["mean_age_hours"], 99 / 3600)
+        self.assertIn("rank_score_share = 0.500000", (args.output / "report.md").read_text())
+        with self.assertRaisesRegex(ValueError, "hot"):
+            compare(report, report)
+        self.assertIn("trial → trial", compare(report, report, "guess"))
+
+    def test_tab_preflight_requires_read_only_web_and_matching_route(self):
+        args = SimpleNamespace(
+            mode="cluster",
+            k=2,
+            split=self.split,
+            timeout=2,
+            query=None,
+            output=self.root / "product",
+            server="http://localhost:1",
+            web="http://localhost:2",
+            distribution_root=ROOT,
+            model_root=None,
+            board="guess",
+            experiment="trial",
+        )
+        for warmed, mode, backend, message in [
+            ("default", "viewport", args.server, "item:trial"),
+            ("trial", "server", args.server, "viewport"),
+            ("trial", "viewport", args.web, "recServer"),
+        ]:
+            with (
+                self.subTest(message=message),
+                patch("evaluation.run.verify_model", return_value="model"),
+                patch(
+                    "evaluation.run.get",
+                    return_value=json.dumps({"ready": True, "warmedRoutes": ["item:" + warmed]}),
+                ),
+                patch(
+                    "evaluation.boards.get",
+                    return_value=json.dumps({"exposureMode": mode, "recServer": backend}),
+                ),
+                self.assertRaisesRegex(ValueError, message),
+            ):
+                evaluate(args)
+            self.assertFalse(args.output.exists())
+
+    def test_tab_responses_reject_invalid_lists_and_exposure_writes(self):
+        case = {"user": "alice", "scene": "s"}
+        item = {"id": "a", "score": 1.0, "scene": "s", "resolved": True, "recallFrom": "hot"}
+        data = {
+            "tab": "hot",
+            "scene": "s",
+            "personalized": False,
+            "experiment": "default",
+            "userId": "alice",
+            "count": 1,
+            "items": [item],
+        }
+        client = Mock()
+        response = client.getresponse.return_value
+        response.status = 200
+        for change, outcome in [
+            ({"experiment": "trial"}, "wrong_route"),
+            ({"items": [{**item, "recallFrom": "new"}]}, "wrong_route"),
+            ({"items": [{**item, "scene": "other"}]}, "unresolved_card"),
+            ({"items": [{**item, "resolved": False}]}, "unresolved_card"),
+            ({"count": 2, "items": [item, item]}, "duplicate_items"),
+            ({"items": [{**item, "score": float("nan")}]}, "malformed"),
+            ({"count": 0}, "malformed"),
+        ]:
+            response.read.return_value = json.dumps({**data, **change})
+            self.assertEqual(tab_request(client, "hot", case, 2, "default"), (outcome, []))
+        response.read.return_value = json.dumps({**data, "exposeReported": 1})
+        with self.assertRaisesRegex(ValueError, "exposures"):
+            tab_request(client, "hot", case, 2, "default")
+
 
 class RecordedResultsTest(unittest.TestCase):
     def test_recorded_baselines_use_the_same_cohort_and_keep_failed_windows(self):
@@ -233,3 +406,76 @@ class RecordedResultsTest(unittest.TestCase):
             if row["errors"]:
                 with self.assertRaises(ValueError):
                     compare(row, row)
+
+    def test_tab_reports_compare_only_the_same_final_list(self):
+        folder = ROOT / "evaluation/results/v0.2.2"
+        base = json.loads((folder / "tabs/cluster-1.json").read_text())
+        guess = {**base["boards"]["guess"], "experiment": "candidate"}
+        candidate = {**base, "distribution": "0.2.3-dev", "boards": {"guess": guess}}
+        text = compare(base, candidate, board="guess")
+        self.assertIn("0.2.2 → 0.2.3-dev", text)
+        self.assertIn("default → candidate", text)
+        self.assertNotIn("Popular", text)
+        with self.assertRaises(ValueError):
+            compare(base, candidate)
+        with self.assertRaises(ValueError):
+            compare(base, candidate, "hot")
+        with self.assertRaises(ValueError):
+            compare(base, json.loads((folder / "cluster-1.json").read_text()))
+        for change in (
+            {"mode": "standalone"},
+            {"k": 5},
+            {"timeout": 10},
+            {"split": {}},
+            {"protocol": "v2"},
+        ):
+            with self.assertRaises(ValueError):
+                compare(base, {**candidate, **change}, board="guess")
+
+    def test_recorded_product_baselines(self):
+        folder = ROOT / "evaluation/results/v0.2.2/tabs"
+        rendered = (folder / "README.md").read_text()
+        reference = json.loads((folder / "cluster-1.json").read_text())
+        for mode in ("standalone", "cluster"):
+            for run in range(1, 4):
+                name = f"{mode}-{run}"
+                report = json.loads((folder / f"{name}.json").read_text())
+                self.assertEqual(report["mode"], mode)
+                self.assertEqual(report["protocol"], PROTOCOL)
+                self.assertEqual(report["distribution"], "0.2.2")
+                self.assertEqual(report["cases_with_prior_click"], 167)
+                self.assertEqual(report["split"], reference["split"])
+                self.assertEqual(report["model_sha256"], reference["model_sha256"])
+                self.assertEqual(report["boards"].keys(), BOARDS.keys())
+                for tab, row in report["boards"].items():
+                    self.assertEqual(row["cases"], report["split"]["cases"])
+                    self.assertEqual(row["positives"], 908)
+                    self.assertEqual(sum(row["outcomes"].values()), row["cases"])
+                    self.assertEqual(row["errors"], row["cases"] - row["outcomes"]["ok"])
+                    self.assertEqual(row["cards"], report["k"] * row["full_lists"])
+                    if tab == "guess":
+                        self.assertEqual(row["experiment"], "default")
+                        self.assertEqual(row["ranked_cards"], row["cards"] if mode == "cluster" else 0)
+                    else:
+                        self.assertEqual(row, reference["boards"][tab])
+                    if row["errors"]:
+                        with self.assertRaises(ValueError):
+                            compare(report, report, tab)
+                    else:
+                        self.assertIn(BOARDS[tab], compare(report, report, tab))
+                    label = f"[{name}]({name}.json)" if tab == "guess" else BOARDS[tab]
+                    values = " | ".join(
+                        f"{row['metrics'][m]:.6f}"
+                        for m in (
+                            "precision",
+                            "recall",
+                            "hit_rate",
+                            "mrr",
+                            "ndcg",
+                            "coverage",
+                            "diversity",
+                        )
+                    )
+                    self.assertIn(
+                        f"| {label} | {row['outcomes']['ok']} | {row['hits']} | {values} |", rendered
+                    )

@@ -1,0 +1,117 @@
+{
+  "boards": {
+    "guess": {
+      "cards": 8840,
+      "cases": 886,
+      "catalog_size": 4745,
+      "errors": 2,
+      "experiment": "default",
+      "full_lists": 884,
+      "hits": 31,
+      "metrics": {
+        "coverage": 0.21285563751317177,
+        "diversity": 0.9745171808377147,
+        "hit_rate": 0.034988713318284424,
+        "mrr": 0.011743075710344332,
+        "ndcg": 0.016794330376417223,
+        "precision": 0.0034988713318284442,
+        "recall": 0.034424379232505645
+      },
+      "outcomes": {
+        "empty": 2,
+        "ok": 884
+      },
+      "positives": 908,
+      "ranked_cards": 0,
+      "unique_recommended": 1010
+    },
+    "hot": {
+      "cards": 8860,
+      "cases": 886,
+      "catalog_size": 4745,
+      "errors": 0,
+      "full_lists": 886,
+      "hits": 29,
+      "mean_training_clicks": 8.535553047404063,
+      "metrics": {
+        "coverage": 0.006954689146469968,
+        "diversity": 0.9843742162026526,
+        "hit_rate": 0.0327313769751693,
+        "mrr": 0.010930165896305851,
+        "ndcg": 0.015513671802608852,
+        "precision": 0.0032731376975169315,
+        "recall": 0.03160270880361174
+      },
+      "outcomes": {
+        "ok": 886
+      },
+      "positives": 908,
+      "unique_recommended": 33
+    },
+    "new": {
+      "cards": 8860,
+      "cases": 886,
+      "catalog_size": 4745,
+      "errors": 0,
+      "full_lists": 886,
+      "hits": 12,
+      "mean_age_hours": 21.73503809255079,
+      "metrics": {
+        "coverage": 0.006954689146469968,
+        "diversity": 0.9710057687484313,
+        "hit_rate": 0.013544018058690745,
+        "mrr": 0.003119513418610484,
+        "ndcg": 0.0053272785692031355,
+        "precision": 0.0013544018058690745,
+        "recall": 0.012979683972911963
+      },
+      "outcomes": {
+        "ok": 886
+      },
+      "positives": 908,
+      "published_24h_share": 0.6009029345372461,
+      "unique_recommended": 33
+    }
+  },
+  "cases_with_prior_click": 167,
+  "component_refs": {
+    "bigdata-platform": "a29a7d090824f0fb886c556a0a9a87e6263f0a7a",
+    "data-processor": "76a587247ba2a5f537a25b67a6f30cdcb632171a",
+    "rank-engine": "aafdbf08d6659b09ccc5e6b7fc1406dbf64561db",
+    "rec-algorithm": "c2a15f91dbff60a97553e1498ae1a982eff1bb31",
+    "rec-console": "659ac04be6d90f24f3ca2fdcabd2835967e13310",
+    "rec-server": "26c9b4608e783c29c0b13686c384241d5a87b8b1",
+    "sdk": "c36c47aeb9f1dbc3d01db538bb1a6a89d3da4bb0"
+  },
+  "distribution": "0.2.2",
+  "driver": "0.2.3-dev",
+  "k": 10,
+  "mode": "standalone",
+  "model_sha256": "8f54881b603d8f4fdfea6618e7e4127f7409b584d015c3133266dd50f7195817",
+  "protocol": "openrec-tabs-v1",
+  "split": {
+    "cases": 886,
+    "cases_sha256": "534397be8fe9ddc89c8fb57d2a8368b1339fdea9b534e2d32a2b07cdc7abdbed",
+    "cutoff": 1787097600,
+    "events": {
+      "discarded": 75743,
+      "holdout": 13636,
+      "train": 54109
+    },
+    "items": 4745,
+    "protocol": "item-click-v1",
+    "source": {
+      "event.csv": "1a87235df272c18bae51f49d1522141403954df354724a25acffc97d0d4c8eff",
+      "item.csv": "2a990149c7715221ba57e4408574ce38b416b86bbdce9c0c27a64cefcef8643b",
+      "user.csv": "ce41c960ec3e9e9bf2f7d12e9f1b3805ed33da4cb041dc7ecb5fd173b638026e"
+    },
+    "train": {
+      "event.csv": "aecf8ae7daee663c3bbd4610f80963cc32723d26350e9ac0fb587eb7eb10f874",
+      "item.csv": "aa78e72cbef77224198306c802050e285e3bfafd21b7d2a2f760c277a83e56cd",
+      "user.csv": "0aa291428ee16b19bcb6c2ea039fee740c051532f8a10fcab3985d3d99a4f6e3"
+    },
+    "users": 10000
+  },
+  "started_utc": "2026-12-27T07:21:08.480554+00:00",
+  "timeout": 5
+}

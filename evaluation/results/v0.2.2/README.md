@@ -1,4 +1,10 @@
-# OpenRec v0.2.2 · final-list quality baseline
+# OpenRec v0.2.2 · historical API query and offline controls
+
+For version comparisons use the [three Web Demo baselines](tabs/README.md).
+The measurements below used a fixed `query=item` on the direct API. For you sends
+no query. The offline popularity control uses training click counts and excludes
+all prior interactions. The Popular tab uses the active table and exposure filter.
+Keep these request protocols separate.
 
 Measured on 2026-12-27 with the v0.2.3-dev [item-click-v1 evaluator](../../README.md)
 and the [v0.2.2 distribution](https://github.com/open-rec/openrec/tree/v0.2.2).
@@ -29,8 +35,8 @@ hashes, model identity, component revisions, outcomes and unrounded metrics.
 
 Standalone returned 1,064 distinct items and recovered 23 targets. The popularity reference
 returned only 33 distinct items and recovered 33 targets. Cluster recovered 40 targets
-with 220 distinct items. The modes have different scoring paths. Future comparisons
-should track each mode against its own previous version. These repeated runs share
+with 220 distinct items. The modes have different scoring paths. Compare these runs only with the
+same fixed query in the same mode. These repeated runs share
 the same users and labels, so they cannot establish statistical significance.
 
 Standalone run 1 and Cluster run 3 each returned three HTTP 500 responses. The graph logs

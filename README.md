@@ -136,19 +136,25 @@ Use disposable data for full regression.
 
 ## Evaluation
 
-The v0.2.3 development branch measures final-list quality on future clicks held
-out of training. See the [v0.2.2 serving baseline](evaluation/results/v0.2.2/README.md)
-for hits, ranking quality, diversity, catalog coverage and failed requests.
+Track each product tab against **the same tab and deployment mode** in the
+[OpenRec v0.2.2 baseline](evaluation/results/v0.2.2/tabs/README.md).
+The v0.2.3 development evaluator replays Web Demo requests against a training
+snapshot and scores the final cards against future clicks.
 
-Run the offline popularity reference from the development checkout.
+| Tab | What reaches the user | Additional checks |
+|---|---|---|
+| For you | Complete recommendation DAG in its final order | Full lists and cards carrying model scores |
+| Popular | Active popularity table after exposure filtering | Training clicks per returned card |
+| New arrivals | Active new-item table after exposure filtering | Age and share published within 24 hours of the cutoff |
+
+To try the comparison locally, use two recorded runs of the same Cluster release.
 
 ```bash
-./evaluation/run.sh prepare
-./evaluation/run.sh popularity
+./evaluation/run.sh compare evaluation/results/v0.2.2/tabs/cluster-{1,2}.json
 ```
 
-For API scoring, follow the [isolated deployment guide](evaluation). The regular
-demo contains all labels and cannot serve as a held-out evaluation environment.
+Follow the [evaluation guide](evaluation) to compare a candidate release or DAG.
+Use a disposable deployment. The regular demo has already loaded the held-out clicks.
 
 ## Benchmark
 
@@ -204,7 +210,7 @@ repeat a run around the throughput limit.
 | [`model`](model) | Feature catalog, validated bootstrap artifacts and bundle tools |
 | [`platform`](platform) | OpenRec monitoring, Kafka and Airflow overrides for the independent data platform |
 | [`autotest`](autotest) | Functional regression suites for APIs, Web Demo, console and cluster workflows |
-| [`evaluation`](evaluation) | Held-out click recovery, ranking quality, diversity and catalog coverage |
+| [`evaluation`](evaluation) | Final-list quality for For you, Popular and New arrivals by deployment mode |
 | [`benchmark`](benchmark) | Item API throughput, tail latency and ranking degradation by deployment mode |
 | [`data`](data) | Small committed dataset for deterministic CI and evaluation |
 | [`init`](init) | Redis and Elasticsearch data/recall loader |
