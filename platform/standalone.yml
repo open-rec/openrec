@@ -1,0 +1,3 @@
+services:
+  elasticsearch:
+    cpuset: "${OPENREC_STANDALONE_CPUSET:-}"

@@ -17,6 +17,10 @@
   Override with `SERVER_BLOCKING_THREADS` for other workloads.
 - Reduce ranking payloads for compatible models and serialize typed score batches.
   Rec-server sends full candidate contexts for older engines and models that need them.
+- Cancel graph timeout tasks when nodes finish, releasing candidate lists promptly.
+  Standalone startup now keeps both JVMs on one NUMA node on large local Linux
+  hosts when possible. Set `OPENREC_STANDALONE_CPUSET` to override the selection
+  or pass an empty value to leave placement to Docker.
 
 ## 0.2.1 — 2026-12-26
 

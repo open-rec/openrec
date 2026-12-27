@@ -19,6 +19,7 @@ shutdown. Treat resolved Compose output as sensitive.
 
 | Setting | Standalone | Cluster |
 |---|---|---|
+| CPU affinity | Elasticsearch shares `OPENREC_STANDALONE_CPUSET` with rec-server when set | Unchanged |
 | Grafana | OpenRec dashboard, console embedding and anonymous Viewer access on the development network | Same dashboard and permissions |
 | Prometheus | rec-server plus infrastructure | Adds rank-engine |
 | Kafka | Inactive | The initializer creates item, user and event topics. Cluster smoke checks replication factor 3 for all three. |
@@ -32,6 +33,10 @@ process. The application containers are assembled separately.
 Direct calls to `bigdata-platform/platform.sh` select its generic defaults. Switching mode
 or configuration can recreate containers. The shared Docker network and existing named
 volume identities stay the same. Use separate environments for simultaneous deployments.
+
+The [Standalone startup script](../standalone/README.md#cpu-placement-on-large-linux-hosts)
+chooses CPUs on large NUMA hosts. The platform wrapper alone only applies an
+explicitly provided CPU list. An empty value leaves placement to Docker.
 
 ## Cluster ingestion
 

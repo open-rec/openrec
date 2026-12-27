@@ -44,7 +44,7 @@
     },
     "rec-server": {
       "repository": "https://github.com/open-rec/rec-server.git",
-      "ref": "59df7904227a03b8386080a51532e74c6c20a8a5",
+      "ref": "b6211e7ebb75f1fc91cb16e25f28c930cc2494e8",
       "required_for": [
         "standalone",
         "cluster"

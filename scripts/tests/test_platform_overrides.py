@@ -13,7 +13,8 @@ CHECK_TOPICS = runpy.run_path(str(ROOT / "platform/check_topics.py"))["check"]
 
 def configuration(mode=None, **overrides):
     env = dict(os.environ)
-    for key in ("KAFKA_TOPICS", "COMPOSE_FILE", "OPENREC_MODEL_ROOT", "AIRFLOW_DAGS_PATH"):
+    for key in ("KAFKA_TOPICS", "COMPOSE_FILE", "OPENREC_MODEL_ROOT", "AIRFLOW_DAGS_PATH",
+                "OPENREC_STANDALONE_CPUSET"):
         env.pop(key, None)
     env.update(SERVING_GRAPH_TOKEN="test-injection", **overrides)
     cmd = ([ROOT / "platform/platform.sh", mode] if mode else [PLATFORM / "platform.sh"])
@@ -27,6 +28,21 @@ def mounts(services, name):
 
 
 class PlatformOverridesTest(unittest.TestCase):
+    def test_cpu_affinity_applies_only_to_the_two_standalone_jvms(self):
+        key = "OPENREC_STANDALONE_CPUSET"
+        for mode, cpus in (("standalone", "1,3,8-12"), ("standalone", ""), ("cluster", "2-9")):
+            with self.subTest(mode=mode, cpus=cpus):
+                platform = configuration(mode, **{key: cpus})
+                apps = json.loads(subprocess.check_output(
+                    ["docker", "compose", "-f", ROOT / mode / "docker-compose.yml",
+                     "config", "--format", "json"], env={**os.environ, key: cpus},
+                ))["services"]
+                expected = cpus if mode == "standalone" else ""
+                self.assertEqual(platform["elasticsearch"].get("cpuset", ""), expected)
+                self.assertEqual(apps["rec-server"].get("cpuset", ""), expected)
+                self.assertFalse(platform["redis"].get("cpuset"))
+                self.assertFalse(apps["rec-console"].get("cpuset"))
+
     def test_generic_platform_is_usable_without_an_application(self):
         base = configuration()
         self.assertFalse(base["kafka-init"]["environment"]["KAFKA_TOPICS"])

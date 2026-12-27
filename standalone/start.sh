@@ -122,6 +122,16 @@ assert_port_free 12345 "Web Demo"
 source "${SCRIPT_DIR}/init.sh"
 openrec_prepare_init
 
+# Pass the same CPU list to the infrastructure and application Compose projects.
+# An explicitly empty list keeps Docker's normal scheduling even on a large host.
+if [[ -z "${OPENREC_STANDALONE_CPUSET+x}" ]]; then
+  OPENREC_STANDALONE_CPUSET="$(python3 "${WORKSPACE}/openrec/scripts/runtime/standalone-cpus.py")"
+fi
+export OPENREC_STANDALONE_CPUSET
+if [[ -n "$OPENREC_STANDALONE_CPUSET" ]]; then
+  note "Standalone rec-server and Elasticsearch CPUs: $OPENREC_STANDALONE_CPUSET"
+fi
+
 note "Starting standalone Redis and Elasticsearch"
 "${SCRIPT_DIR}/../platform/platform.sh" standalone up
 "${SCRIPT_DIR}/../platform/platform.sh" standalone smoke

@@ -66,6 +66,24 @@ defined in `bigdata-platform/.env`:
 The `rec-server` standalone properties already match these defaults. If `.env` is changed, override the
 corresponding Spring properties when starting the server and pass the same values to the loader.
 
+### CPU placement on large Linux hosts
+
+On a local Linux Docker host with at least 48 available physical cores across
+multiple NUMA nodes, `start.sh` tries to give rec-server and Elasticsearch the
+same 24 physical cores on one node. It picks one logical CPU per core from
+the caller's allowed set. The services share these CPUs with other processes.
+There is no CPU reservation. The choice targets the sample deployment on
+multi-socket hosts where JVM pauses can dominate tail latency.
+
+Startup prints the selected list. Smaller hosts, a single NUMA node, an
+unverified Docker host, missing cpuset support or incomplete topology data
+keep Docker's normal scheduling. To keep it on a large host too, use
+`OPENREC_STANDALONE_CPUSET='' ./standalone/start.sh` from the distribution root.
+To choose CPUs yourself, set `OPENREC_STANDALONE_CPUSET` to a Docker CPU list
+valid on your host. The choice applies only to the two Standalone JVMs.
+If you start individual services separately, pass the same list to the
+[platform wrapper](../platform/README.md) and the application Compose project.
+
 ## One-command experience
 
 Run the complete chain from infrastructure through the visual demo:

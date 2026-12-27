@@ -16,6 +16,8 @@ export COMPOSE_FILE="$base/docker-compose.yml:$here/monitoring.yml"
 if [[ "$mode" == cluster ]]; then
   COMPOSE_FILE+=":$here/cluster.yml"
   export AIRFLOW_DAGS_PATH="$here/../cluster/airflow/dags"
+else
+  COMPOSE_FILE+=":$here/standalone.yml"
 fi
 
 command="${1:-help}"
