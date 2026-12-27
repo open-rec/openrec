@@ -18,14 +18,14 @@ JDK 21, Maven 3.9+, Python 3, curl and rsync. The demo runs on CPU. If you have 
 point `OPENREC_JAVA21_HOME` or `JAVA_HOME` at JDK 21.
 
 ```bash
-git clone --branch v0.2.1 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.2 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
 ```
 
 The checkout script places seven components next to the distribution at the exact revisions in
-[the v0.2.1 manifest](https://github.com/open-rec/openrec/blob/v0.2.1/release/openrec.json).
+[the v0.2.2 manifest](https://github.com/open-rec/openrec/blob/v0.2.2/release/openrec.json).
 The first start builds the services, imports 10,000 users, 10,000 items and 143,488 events,
 then verifies a recommendation before opening the demo port. Run the remaining commands
 from `openrec-workspace/openrec`.
@@ -110,7 +110,11 @@ Standalone startup does not need this flag.
 Sample recall imports reserve the `r000` prefix. Scheduled daily publications start at `r001`.
 This keeps same-day fixture indexes separate from immutable offline releases.
 
-## Release
+## OpenRec v0.2.2
+
+This release includes [Autotest](autotest), the [benchmark](benchmark), and the [feature catalog and model tools](model).
+After component checkout, use `python3 model/bundle.py download` before first startup to install the optional
+CPU model bundle. Otherwise startup builds it locally. Use the [platform wrapper](platform) for OpenRec-specific settings.
 
 [Release notes](RELEASE_NOTES.md) · [Component revisions](release/COMPONENTS.md) · [Validation](release/VALIDATION.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/open-rec/openrec/releases)
 
@@ -132,7 +136,7 @@ Use disposable data for full regression.
 
 ## Benchmark
 
-Compare **v0.2.1 → v0.2.2-dev** within each deployment mode. Standalone retrieves
+The v0.2.2 benchmark compares **v0.2.1 with v0.2.2 development builds** within each mode. Standalone retrieves
 and filters candidates, applies list rules and records synthetic exposures. Cluster
 also calls a CPU ranking service and combines model and recall scores. It supports
 client feedback, streaming updates and scheduled model releases. Lower throughput
@@ -217,7 +221,7 @@ bundle. rec-algorithm and data-processor carry validated copies of the feature d
 Both modes generate missing artifacts locally. Stable releases starting with v0.2.2 also offer
 an optional CPU bundle via `python3 model/bundle.py download` after component checkout.
 Runtime training versions stay in the shared model artifact volume.
-rec-console selects supported LR/FM/LightGBM feature subsets and triggers Airflow; rec-algorithm prepares
+rec-console selects supported LR/FM/LightGBM feature subsets and triggers Airflow. rec-algorithm prepares
 samples with Spark and trains/evaluates in an isolated offline process. rank-engine only loads
 published versions and performs online inference. Training never automatically publishes.
 
@@ -241,7 +245,7 @@ flowchart LR
 | `quality.yml` | Pull request or push to master or release branches | GitHub-hosted | Manifest, links, generated files, shell, Python DAGs, Compose, Java build/tests, Python/Flink/Spark feature parity |
 | `standalone-e2e.yml` | Selected paths on master or release branches, schedule, manual | GitHub-hosted | Complete standalone startup and recommendation acceptance |
 | `cluster-e2e.yml` | Schedule and manual | GitHub-hosted | Cluster startup, platform smoke, feature parity, warmup, recall diagnostics, ranked recommendations, Kafka ingestion |
-| `release.yml` | `v*` tag | GitHub-hosted | Version consistency, distribution archive, SHA-256 checksums, GitHub Release |
+| `release.yml` | `v*` tag | GitHub-hosted | Version consistency, source and model archives, SHA-256 checksums, GitHub Release |
 
 Cluster CI runs on a GitHub-hosted runner with constrained JVM heaps, reduced parallelism, and an
 explicit disk-space cleanup step. It runs on a schedule or by manual dispatch. It starts Kafka, HDFS, Hive, HBase, Spark, Flink, Airflow,

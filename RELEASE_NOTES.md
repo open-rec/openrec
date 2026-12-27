@@ -1,71 +1,73 @@
-# OpenRec v0.2.1
+# OpenRec v0.2.2
 
-Released on 2026-12-26. This patch protects user data on invalid writes, restores user
-ranking and makes index and model updates recoverable.
+OpenRec now ships the benchmark, regression runner and model tools in the
+distribution. This source release pins seven components and includes an
+optional sample CPU model ZIP. Both archives have SHA-256 checksums.
 
-Download the OpenRec source archive and use `scripts/release/checkout-components.sh` to
-fetch the seven [pinned components](https://github.com/open-rec/openrec/blob/v0.2.1/release/COMPONENTS.md). The optional [model bundle](https://github.com/open-rec/model/releases/tag/v0.2.1)
-uses bootstrap build 19. See the [validation record](https://github.com/open-rec/openrec/blob/v0.2.1/release/VALIDATION.md) for test coverage.
+## First run
 
-## Changes since v0.2.0
+Use a fresh workspace with JDK 21, Maven 3.9+, Docker Compose v2, Python 3,
+Bash, Git, curl and rsync. Clone the tag or unpack the source archive and
+run the following commands from the distribution directory.
 
-- Push endpoints reject null commands, enum ordinals and invalid batches before storage writes.
-  Omitting `cmd` still means INSERT. Use a named DELETE to remove an entity.
-- User recommendations use descending fused scores before operation rules and truncation.
-  Graph activation validates operation names. Older user graphs using `UserOperationRule`
-  still resolve to the default pass-through rule.
-- Rank failures and incomplete score batches preserve recall results and leave `rankScore`
-  unset. A successful score of zero remains visible.
-- Cumulative and training readers respect envelope milliseconds. DELETE wins exact ties.
-  Second-based labels include all mutations in the cutoff second. Online features defer
-  future events until a snapshot reaches their event time. Invalid event values count as zero.
-- Bootstrap recall and sequence imports validate draft indexes before switching. Daily sequence
-  publication seals and counts all scenes, then updates their aliases together. Identical active
-  retries skip writes. A changed input or a legacy index without a checksum requires a new revision.
-- Model rollback selects the previous distinct successful activation. The console confirms
-  the target scene and version. Pending loads are reconciled with the runtime after an
-  interrupted response or local write.
-- The console updates FastAPI, Starlette, Vite and source-map-js. Rebuild the console image.
-- The Web Demo's hot and new tabs fetch active Elasticsearch recall data through a
-  token-protected rec-server endpoint. Set the same `SERVING_GRAPH_TOKEN` on both services.
-- Daily sequence checks verify every scene in the published batch. Unchanged scenes can
-  retain their prior versions.
-- Daily probes use dataset samples or a supplied run configuration. Alias checks run even
-  when the online probe is skipped. Bootstrap and daily checks no longer delete exposures.
+```bash
+./scripts/release/checkout-components.sh
+python3 model/bundle.py download   # optional before the first startup
+./standalone/start.sh
+```
 
-## Upgrade
+Startup builds missing sample artifacts locally. Open the [Web Demo](http://127.0.0.1:12345)
+or follow the [first request guide](https://github.com/open-rec/openrec/blob/v0.2.2/README.md#send-a-recommendation-request).
+For distributed deployment use `./cluster/start.sh` on a separate integration host.
 
-1. Pause publishers and daily DAGs. Back up graphs, DAG configs, console data, rank-engine
-   state, retained models, Elasticsearch indexes and streaming checkpoints.
-2. Use the complete [manifest](https://github.com/open-rec/openrec/blob/v0.2.1/release/openrec.json) and JDK 21. Rebuild the Java services,
-   SDK, plugins, algorithm wheel, runner and control plane. Install rank-engine before the
-   console so `GET /model/current/{target}` is available. Restart the console before
-   enabling daily DAGs. Avoid mixed versions during publication.
-3. Preserve bootstrap build 19 and catalog 18. No wire schema change or weight conversion
-   is required. Rebuild affected feature state from retained history if bad values have
-   already been checkpointed. Use a fresh revision for affected offline output.
-4. Check [daily probes and activation](https://github.com/open-rec/openrec/blob/v0.2.1/cluster/README.md). A sample override can be supplied
-   as `{"probe":{"userId":"qa","scene":"home","query":"books"}}`. Confirm the sample
-   has data for the enabled channels. A null probe explicitly skips the online portion.
-5. Refresh the model view to resolve any pending load. If the runtime never received it,
-   restore connectivity and retry that same deployment. Verify runtime and history before
-   allowing further switches. Existing user and item models have independent histories.
+## Changes since v0.2.1
 
-## Deployment notes
+- Run `./benchmark/run.sh standalone` or `./benchmark/run.sh cluster` against a disposable
+  deployment. The driver increases concurrency until throughput levels off, overload occurs
+  or it reaches a limit. The [report](https://github.com/open-rec/openrec/blob/v0.2.2/benchmark/results/v0.2.2/README.md)
+  compares matching loads within each mode. Cluster performs additional online model scoring.
+- Run `./autotest/run.sh standalone` or `./autotest/run.sh cluster` after startup.
+  The [autotest guide](https://github.com/open-rec/openrec/tree/v0.2.2/autotest) describes
+  full API, browser and lifecycle tests. Full runs can modify or delete sample data.
+- Vector recall reads keyword IDs from Elasticsearch doc values. Redis item decoding
+  and ranking payloads use less work. Rank-engine verifies model compatibility before
+  accepting compact requests. Completed graph nodes release their timers immediately.
+- Compose uses 20 blocking API threads. On large local multi-node Linux hosts,
+  Standalone can place both serving JVMs on 24 physical cores in one NUMA node.
+  Set `OPENREC_STANDALONE_CPUSET=''` before startup to keep Docker placement.
+- The distribution supplies the monitoring dashboard, scrape jobs, Kafka topics and
+  Airflow settings through [platform overlays](https://github.com/open-rec/openrec/tree/v0.2.2/platform).
 
-Run the example stack on an isolated network. Replace sample credentials before sharing an
-environment. Only load trusted model files and plugins. Review third-party dependencies
-and base images for your deployment. The source release does not include prebuilt OCI images.
+## Performance and limitations
 
-## Monitoring limitation
+On the shared benchmark host, valid throughput increased from 265.52 to 419.12 QPS
+at 24 Standalone clients and from 129.30 to 265.91 QPS at 16 Cluster clients.
+These measurements used development builds and the online path. The Cluster
+measurements predate the graph timer fix. They do not predict production capacity.
 
-The console proxies HTTP dashboard queries. Grafana Live WebSocket upgrades through
-`/grafana/api/live/ws` returned HTTP 400 in both deployment modes during local acceptance.
+At 256 Standalone clients one sweep returned 1,071 HTTP 500 responses in 8,000
+attempts. Three subsequent runs passed 99% validity. The cause of the burst is
+unresolved. The report also records warmup failures and recommendations for sizing.
+Use a trusted network for the sample credentials and development ports. Review
+access controls, backups and availability before production use.
 
-## Rollback
+## Upgrade and rollback
 
-Pause jobs and resolve any ambiguous activations first. Inspect actual model paths and serving
-aliases after timeouts. Restore the matching v0.2.0 component set, saved state and prior indexes
-as a unit. Keep prior checkpoints and artifacts until the new deployment passes acceptance.
-A legacy concrete Elasticsearch index is removed during conversion to an alias. Retain its
-backup for reversal. The [changelog](https://github.com/open-rec/openrec/blob/v0.2.1/CHANGELOG.md) records earlier releases.
+1. Back up configuration, model versions and persistent data. Stop the old deployment
+   with its own scripts before changing versions. Preserve named volumes.
+2. Use a separate checkout with the [complete manifest](https://github.com/open-rec/openrec/blob/v0.2.2/release/openrec.json).
+   Rebuild services and the matching rec-contrib plugin. Custom vector indexes need
+   a keyword ID field with doc values. Deploy the matching rank-engine with rec-server.
+3. Replace the separate `auto-test` and `model` checkouts with the distribution modules.
+   For existing bootstrap build 19, copy only `rank/`, `recall/` and `default.manifest.json`
+   to a fresh model root or point `OPENREC_MODEL_ROOT` at a compatible directory.
+   Keep the canonical catalog under `openrec/model/feature/catalog`.
+4. Use the OpenRec launchers for application-specific infrastructure. Review any custom
+   topics, dashboards and scheduler configuration. The HTTP API, Kafka envelope and
+   feature catalog 18 remain compatible with v0.2.1.
+5. For rollback, stop v0.2.2, restore the [v0.2.1 component set](https://github.com/open-rec/openrec/blob/v0.2.1/release/COMPONENTS.md),
+   previous model root and configuration, and rebuild the previous images. Restore the
+   backup if data changed. Verify recommendation readiness and active model versions.
+
+[Validation](https://github.com/open-rec/openrec/blob/v0.2.2/release/VALIDATION.md) ·
+[Changelog](https://github.com/open-rec/openrec/blob/v0.2.2/CHANGELOG.md)

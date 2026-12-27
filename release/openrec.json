@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "distribution": "openrec",
-  "version": "0.2.2-dev",
-  "status": "development",
+  "version": "0.2.2",
+  "status": "released",
   "components": {
     "bigdata-platform": {
       "repository": "https://github.com/open-rec/bigdata-platform.git",
-      "ref": "3165b5f0ef16bb3018b4f14c8ac10f2c72465dbc",
+      "ref": "a29a7d090824f0fb886c556a0a9a87e6263f0a7a",
       "required_for": [
         "standalone",
         "cluster"
@@ -14,21 +14,21 @@
     },
     "data-processor": {
       "repository": "https://github.com/open-rec/data-processor.git",
-      "ref": "8b04d061269cb16a1f6a0177a1ffb68cf207c5ec",
+      "ref": "76a587247ba2a5f537a25b67a6f30cdcb632171a",
       "required_for": [
         "cluster"
       ]
     },
     "rank-engine": {
       "repository": "https://github.com/open-rec/rank-engine.git",
-      "ref": "7e26e6fb777e26d17b03b7eac8cfe49df48f1544",
+      "ref": "aafdbf08d6659b09ccc5e6b7fc1406dbf64561db",
       "required_for": [
         "cluster"
       ]
     },
     "rec-algorithm": {
       "repository": "https://github.com/open-rec/rec-algorithm.git",
-      "ref": "55e95e35b3f8ee01e8f0c506b01f3c1194a8098b",
+      "ref": "c2a15f91dbff60a97553e1498ae1a982eff1bb31",
       "required_for": [
         "standalone",
         "cluster"
@@ -36,7 +36,7 @@
     },
     "rec-console": {
       "repository": "https://github.com/open-rec/rec-console.git",
-      "ref": "3ed8c429fd7e1323b8cd68d1074eacceceb351a0",
+      "ref": "659ac04be6d90f24f3ca2fdcabd2835967e13310",
       "required_for": [
         "standalone",
         "cluster"
@@ -44,7 +44,7 @@
     },
     "rec-server": {
       "repository": "https://github.com/open-rec/rec-server.git",
-      "ref": "b6211e7ebb75f1fc91cb16e25f28c930cc2494e8",
+      "ref": "26c9b4608e783c29c0b13686c384241d5a87b8b1",
       "required_for": [
         "standalone",
         "cluster"
@@ -52,7 +52,7 @@
     },
     "sdk": {
       "repository": "https://github.com/open-rec/sdk.git",
-      "ref": "fe0414865c73fcedc7a83585cb8ea4550eee1bff",
+      "ref": "c36c47aeb9f1dbc3d01db538bb1a6a89d3da4bb0",
       "required_for": [
         "standalone",
         "cluster"

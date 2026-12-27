@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 — 2026-12-27
 
 - Move the canonical feature catalog and bootstrap bundle management under `model/`.
   Both modes default to this directory. Precomputed rank and recall files travel in a
