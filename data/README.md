@@ -23,12 +23,10 @@ items at that end timestamp, so the `new` recall channel has stable candidates d
 12 clicks, 4 collects and 2 buys for this user, including a multi-item click sequence suitable for
 I2I triggers and rank comparisons.
 
-Two things to expect from this data:
-
-- These are raw inputs only. Default recall, rank and feature artifacts live in the sibling
-  `model` repository and are rebuilt when the raw input hashes change. Versions created by
-  cluster training live separately in the shared model artifact volume; training does not
-  overwrite the default bundle.
+These files contain the raw inputs. Startup checks the [model bundle](../model) in
+`openrec/model/` by default and rebuilds the recall, ranking and feature files when
+the input hashes change. Cluster training stores new versions in the shared model
+volume and leaves the default bundle intact.
 
 Regenerate the raw inputs:
 

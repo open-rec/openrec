@@ -6,7 +6,7 @@
   "components": {
     "bigdata-platform": {
       "repository": "https://github.com/open-rec/bigdata-platform.git",
-      "ref": "2c9532fd736762cffae292967f3f442545b1237f",
+      "ref": "3165b5f0ef16bb3018b4f14c8ac10f2c72465dbc",
       "required_for": [
         "standalone",
         "cluster"
@@ -14,7 +14,7 @@
     },
     "data-processor": {
       "repository": "https://github.com/open-rec/data-processor.git",
-      "ref": "9375807ee022152aa44c1335bb26a23269984414",
+      "ref": "8b04d061269cb16a1f6a0177a1ffb68cf207c5ec",
       "required_for": [
         "cluster"
       ]
@@ -28,7 +28,7 @@
     },
     "rec-algorithm": {
       "repository": "https://github.com/open-rec/rec-algorithm.git",
-      "ref": "4e717560c6ed3ca1ca70b2891f11624b3af9687f",
+      "ref": "55e95e35b3f8ee01e8f0c506b01f3c1194a8098b",
       "required_for": [
         "standalone",
         "cluster"

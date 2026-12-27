@@ -69,8 +69,9 @@ serving/training image and pip overrides take precedence. The workflow environme
 ES 1 GiB, Spark workers 1 GiB, two submitted executor cores, and reduced daemon heaps. Setting only
 the two recommendation timeout variables reproduces the budgets, not the entire runner setup.
 
-A fresh CI runner has no preexisting model directory or data volumes. The manifest omits the model
-repository, so `ensure-model-artifacts.sh` builds the bundle. Local startup reuses a bundle that
+A fresh CI runner checks out the [feature catalog and bundle tools](../model) with OpenRec.
+`init/tools/ensure-model-artifacts.sh` builds the sample artifacts under `model/` from the
+committed fixture. Local startup reuses a bundle that
 passes input/catalog/output hash validation, and stopping services preserves volumes. LR/FM
 training does not fix all random state, so fresh valid models can choose different final items.
 Record the model manifest/output hashes, image versions and graph configuration when comparing
