@@ -55,6 +55,8 @@ cleanup_on_error() {
   mkdir -p "${failure_dir}" || true
   docker compose -f "${SCRIPT_DIR}/docker-compose.yml" logs --no-color \
     >"${failure_dir}/business.log" 2>&1 || true
+  docker logs --tail 200 hiveserver2 \
+    >"${failure_dir}/hiveserver2.log" 2>&1 || true
   docker logs --tail 2000 airflow-scheduler \
     >"${failure_dir}/airflow.log" 2>&1 || true
   docker exec spark-master tail -n 500 "${SPARK_LOG_FILE}" \
@@ -224,6 +226,8 @@ for attempt in {1..60}; do
   sleep 2
 done
 [[ "${airflow_scheduler_ready}" == true ]] || die "Airflow scheduler did not become ready"
+note "Waiting for the HiveServer2 Thrift listener"
+wait_for_hiveserver2
 "${SCRIPT_DIR}/../platform/platform.sh" cluster smoke
 
 note "Preparing isolated build workspaces"

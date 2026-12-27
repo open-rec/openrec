@@ -7,6 +7,7 @@
   separate model ZIP with a SHA-256 checksum. Existing custom roots remain supported.
 - Inject the OpenRec dashboard, application scrape jobs, replicated topics and scheduler
   configuration from `platform/`. Use the distribution wrappers for OpenRec deployments.
+- Wait for the HiveServer2 Thrift listener before Cluster runs its SQL and Tez checks.
 - Integrate the standalone and cluster regression suites under `autotest/`. Run
   `./autotest/run.sh <mode>` from the distribution without a separate test checkout.
 - Add an item recommendation benchmark with adaptive concurrency and

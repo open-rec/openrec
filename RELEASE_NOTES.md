@@ -35,6 +35,8 @@ For distributed deployment use `./cluster/start.sh` on a separate integration ho
 - Compose uses 20 blocking API threads. On large local multi-node Linux hosts,
   Standalone can place both serving JVMs on 24 physical cores in one NUMA node.
   Set `OPENREC_STANDALONE_CPUSET=''` before startup to keep Docker placement.
+- Cluster startup waits for HiveServer2 to accept connections before running SQL and
+  Tez checks. Startup failures now preserve HiveServer2 logs for diagnosis.
 - The distribution supplies the monitoring dashboard, scrape jobs, Kafka topics and
   Airflow settings through [platform overlays](https://github.com/open-rec/openrec/tree/v0.2.2/platform).
 
