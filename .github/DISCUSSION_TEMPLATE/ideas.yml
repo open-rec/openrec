@@ -1,0 +1,19 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this space to explore changes to OpenRec. 欢迎讨论算法、接口、部署和开发体验。
+  - type: textarea
+    attributes:
+      label: Who would benefit, and what is difficult today? / 使用场景与当前困难
+      description: A concrete example helps others understand the problem.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What would you change? / 你的建议
+      description: Mention the affected API, model, workflow or deployment mode if known.
+  - type: textarea
+    attributes:
+      label: How could we evaluate it? / 如何验证效果？
+      description: A test case, success metric or trade-off is useful.

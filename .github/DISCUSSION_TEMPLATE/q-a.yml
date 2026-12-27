@@ -1,0 +1,28 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions in English or Chinese are welcome. 欢迎使用中文或英文提问。
+        Remove secrets and personal data. [Report vulnerabilities privately](https://github.com/open-rec/.github/blob/master/SECURITY.md).
+  - type: textarea
+    attributes:
+      label: What are you trying to do? / 你想实现什么？
+      description: Include what you expected and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Deployment / 运行模式
+      options:
+        - Standalone
+        - Cluster
+        - Individual component or SDK
+        - Still evaluating
+  - type: input
+    attributes:
+      label: Version and environment / 版本及环境
+      placeholder: "v0.2.1, Linux x86_64, Docker Compose, JDK 21"
+  - type: textarea
+    attributes:
+      label: What have you tried? / 复现步骤与排查记录
+      description: Include a minimal request, the first error or a sanitized readiness response if relevant.

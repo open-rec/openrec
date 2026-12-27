@@ -2,18 +2,19 @@
 
 ## Repository boundaries
 
-OpenRec uses a multi-repository architecture. Each component owns a bounded runtime or contract;
-this distribution owns their composition and compatibility.
+OpenRec uses a multi-repository architecture. Components own their runtime and API contracts.
+The distribution pins compatible versions and assembles them into
+[standalone and cluster deployments](https://github.com/open-rec/.github/blob/master/profile/architecture.md).
 
 ```mermaid
 flowchart TD
-    Example[example distribution] --> Platform[bigdata-platform]
-    Example --> Server[rec-server]
-    Example --> Console[rec-console]
-    Example --> Algorithm[rec-algorithm]
-    Example --> Processor[data-processor]
-    Example --> Rank[rank-engine]
-    Example --> SDK[sdk]
+    Distribution[openrec] --> Platform[bigdata-platform]
+    Distribution --> Server[rec-server]
+    Distribution --> Console[rec-console]
+    Distribution --> Algorithm[rec-algorithm]
+    Distribution --> Processor[data-processor]
+    Distribution --> Rank[rank-engine]
+    Distribution --> SDK[sdk]
     SDK --> Server
     Console --> Server
     Console --> Algorithm
@@ -25,7 +26,7 @@ flowchart TD
 
 | Owner | Stable responsibility | Key contracts |
 |---|---|---|
-| `example` | Distribution manifest, deployment composition, sample experience, cross-repo acceptance | Component refs, ports, health and release gates |
+| `openrec` | Distribution manifest, deployment composition, sample experience, cross-repo acceptance | Component refs, ports, health and release gates |
 | `rec-server` | Online recommendation and ingestion API | HTTP protocol, serving graph, recall store |
 | `rec-console` | Operator control plane | Recall/model/graph release APIs, Airflow integration |
 | `rec-algorithm` | Offline computation and artifact publication | Recall rows, features, model metadata |
