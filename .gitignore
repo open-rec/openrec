@@ -22,3 +22,4 @@ data/douban
 /model/recall/
 /model/default.manifest.json
 /model/.bundle-*/
+/evaluation/.runtime/

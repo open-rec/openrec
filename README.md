@@ -9,7 +9,7 @@ OpenRec is an open-source recommender system for **items and users**. Start with
 recommendation on one machine. Send feedback, inspect the candidates each retrieval method
 supplies, then use the same API with streaming features and trained ranking models in a cluster.
 
-[Quick start](#quick-start) · [First request](#send-a-recommendation-request) · [Deployment modes](#deployment-modes) · [Benchmark](#benchmark) · [Autotest](#autotest) · [Architecture](docs/architecture.md) · [Discussions](https://github.com/orgs/open-rec/discussions) · [简体中文](https://github.com/open-rec/.github/blob/master/profile/README.zh-CN.md)
+[Quick start](#quick-start) · [First request](#send-a-recommendation-request) · [Deployment modes](#deployment-modes) · [Benchmark](#benchmark) · [Evaluation](#evaluation) · [Autotest](#autotest) · [Architecture](docs/architecture.md) · [Discussions](https://github.com/orgs/open-rec/discussions) · [简体中文](https://github.com/open-rec/.github/blob/master/profile/README.zh-CN.md)
 
 ## Quick start
 
@@ -110,7 +110,7 @@ Standalone startup does not need this flag.
 Sample recall imports reserve the `r000` prefix. Scheduled daily publications start at `r001`.
 This keeps same-day fixture indexes separate from immutable offline releases.
 
-## OpenRec v0.2.2
+## Stable release · OpenRec v0.2.2
 
 This release includes [Autotest](autotest), the [benchmark](benchmark), and the [feature catalog and model tools](model).
 After component checkout, use `python3 model/bundle.py download` before first startup to install the optional
@@ -133,6 +133,22 @@ The [autotest guide](autotest) explains how to run API, Web Demo and Chromium te
 and inspect the HTML, JSON and JUnit reports. Cluster `--suite full` also exercises the
 five lifecycle checks in `cluster/`, including daily publication and model rollback.
 Use disposable data for full regression.
+
+## Evaluation
+
+The v0.2.3 development branch measures final-list quality on future clicks held
+out of training. See the [v0.2.2 serving baseline](evaluation/results/v0.2.2/README.md)
+for hits, ranking quality, diversity, catalog coverage and failed requests.
+
+Run the offline popularity reference from the development checkout.
+
+```bash
+./evaluation/run.sh prepare
+./evaluation/run.sh popularity
+```
+
+For API scoring, follow the [isolated deployment guide](evaluation). The regular
+demo contains all labels and cannot serve as a held-out evaluation environment.
 
 ## Benchmark
 
@@ -188,6 +204,7 @@ repeat a run around the throughput limit.
 | [`model`](model) | Feature catalog, validated bootstrap artifacts and bundle tools |
 | [`platform`](platform) | OpenRec monitoring, Kafka and Airflow overrides for the independent data platform |
 | [`autotest`](autotest) | Functional regression suites for APIs, Web Demo, console and cluster workflows |
+| [`evaluation`](evaluation) | Held-out click recovery, ranking quality, diversity and catalog coverage |
 | [`benchmark`](benchmark) | Item API throughput, tail latency and ranking degradation by deployment mode |
 | [`data`](data) | Small committed dataset for deterministic CI and evaluation |
 | [`init`](init) | Redis and Elasticsearch data/recall loader |
@@ -242,7 +259,7 @@ flowchart LR
 
 | Workflow | Trigger | Runner | Coverage |
 |---|---|---|---|
-| `quality.yml` | Pull request or push to master or release branches | GitHub-hosted | Manifest, links, generated files, shell, Python DAGs, Compose, Java build/tests, Python/Flink/Spark feature parity |
+| `quality.yml` | Pull request or push to master or release branches | GitHub-hosted | Manifest, links, generated files, shell, Python DAGs, benchmark, evaluation, Compose, Java build/tests, Python/Flink/Spark feature parity |
 | `standalone-e2e.yml` | Selected paths on master or release branches, schedule, manual | GitHub-hosted | Complete standalone startup and recommendation acceptance |
 | `cluster-e2e.yml` | Schedule and manual | GitHub-hosted | Cluster startup, platform smoke, feature parity, warmup, recall diagnostics, ranked recommendations, Kafka ingestion |
 | `release.yml` | `v*` tag | GitHub-hosted | Version consistency, source and model archives, SHA-256 checksums, GitHub Release |

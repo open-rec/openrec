@@ -1,8 +1,8 @@
-# OpenRec v0.2.2 components
+# OpenRec v0.2.3-dev components
 
 The [distribution manifest](openrec.json) fixes all seven source revisions.
 Use `./scripts/release/checkout-components.sh` from the distribution directory
-to reproduce this set. Each repository uses the `v0.2.2` release tag.
+to reproduce this set. This development cycle starts with the seven v0.2.2 component releases.
 The Go client also uses the nested module tag `go-client/v0.2.2`.
 
 | Repository | Commit |
@@ -19,10 +19,10 @@ The SDK and data-processor build against the rec-server protocol at the listed c
 Rank-engine tests use the listed rec-algorithm. The algorithm test fixture is pinned
 to the same CSV content as v0.2.2.
 
-The [model module](../model) and [autotest](../autotest) ship inside OpenRec.
+The [model module](../model), [autotest](../autotest) and [evaluation](../evaluation) ship inside OpenRec.
 The separate CPU model ZIP contains bootstrap build 19 using catalog 18.
 Custom model roots remain supported. OpenRec supplies the application-specific
 [platform configuration](../platform) to bigdata-platform.
 
-See [release notes](../RELEASE_NOTES.md), [validation](VALIDATION.md) and the
-[previous component set](https://github.com/open-rec/openrec/blob/v0.2.1/release/COMPONENTS.md).
+See the v0.2.2 [release notes](../RELEASE_NOTES.md), [validation](VALIDATION.md) and
+[component set](https://github.com/open-rec/openrec/blob/v0.2.2/release/COMPONENTS.md).

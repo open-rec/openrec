@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.3 — Unreleased
+
+- Add a time-based [evaluation protocol](evaluation), a popularity reference, API scoring
+  for both deployment modes and [v0.2.2 measurements](evaluation/results/v0.2.2/README.md).
+- Let [benchmark](benchmark) enforce an optional P99 budget alongside response validity.
+  Report JVM CPU time, heap usage, garbage collection pauses and per-node mean timings.
+
 ## 0.2.2 — 2026-12-27
 
 - Move the canonical feature catalog and bootstrap bundle management under `model/`.

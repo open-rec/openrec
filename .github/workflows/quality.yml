@@ -83,6 +83,13 @@ jobs:
         working-directory: openrec/openrec
         run: python -m unittest discover -s benchmark -v
 
+      - name: Test held-out recommendation quality protocol
+        working-directory: openrec/openrec
+        run: |
+          python -m unittest discover -s evaluation -t . -v
+          ./evaluation/run.sh prepare
+          ./evaluation/run.sh popularity
+
       - name: Verify rank model feature transport
         working-directory: openrec/openrec
         run: python scripts/ci/verify_rank_feature_contract.py
