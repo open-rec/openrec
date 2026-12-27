@@ -8,30 +8,30 @@
 <path d="M78,188 H698" stroke="#d6e1ea"/>
 <text x="66" y="192" text-anchor="end">0</text>
 <path d="M78,133 H698" stroke="#d6e1ea"/>
-<text x="66" y="137" text-anchor="end">200</text>
+<text x="66" y="137" text-anchor="end">225</text>
 <path d="M78,78 H698" stroke="#d6e1ea"/>
-<text x="66" y="82" text-anchor="end">400</text>
-<polyline points="78.00,99.28 202.00,86.98 326.00,91.95 450.00,88.84 574.00,83.23 698.00,94.14" fill="none" stroke="#00786e" stroke-width="3"/>
-<circle cx="78.00" cy="99.28" r="5" stroke-width="2" stroke="#00786e" fill="white"><title>16 clients, 322.62</title></circle>
-<circle cx="202.00" cy="86.98" r="5" stroke-width="2" stroke="#00786e" fill="white"><title>24 clients, 367.34</title></circle>
-<circle cx="326.00" cy="91.95" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>32 clients, 349.29</title></circle>
-<circle cx="450.00" cy="88.84" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>64 clients, 360.57</title></circle>
-<circle cx="574.00" cy="83.23" r="5" stroke-width="2" stroke="#00786e" fill="white"><title>128 clients, 380.97</title></circle>
-<circle cx="698.00" cy="94.14" r="5" stroke-width="2" stroke="#00786e" fill="white"><title>256 clients, 341.3</title></circle>
+<text x="66" y="82" text-anchor="end">450</text>
+<polyline points="78.00,94.29 202.00,83.71 326.00,81.89 450.00,82.91 574.00,82.15 698.00,98.50" fill="none" stroke="#00786e" stroke-width="3"/>
+<circle cx="78.00" cy="94.29" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>16 clients, 383.37</title></circle>
+<circle cx="202.00" cy="83.71" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>24 clients, 426.65</title></circle>
+<circle cx="326.00" cy="81.89" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>32 clients, 434.08</title></circle>
+<circle cx="450.00" cy="82.91" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>64 clients, 429.9</title></circle>
+<circle cx="574.00" cy="82.15" r="5" stroke-width="2" stroke="#00786e" fill="#00786e"><title>128 clients, 433.04</title></circle>
+<circle cx="698.00" cy="98.50" r="5" stroke-width="2" stroke="#00786e" fill="white"><title>256 clients, 366.12</title></circle>
 <text x="24" y="229" fill="#285bb2" font-weight="bold">P99 latency (ms)</text>
 <path d="M78,353 H698" stroke="#d6e1ea"/>
 <text x="66" y="357" text-anchor="end">0</text>
 <path d="M78,298 H698" stroke="#d6e1ea"/>
-<text x="66" y="302" text-anchor="end">1500</text>
+<text x="66" y="302" text-anchor="end">375</text>
 <path d="M78,243 H698" stroke="#d6e1ea"/>
-<text x="66" y="247" text-anchor="end">3000</text>
-<polyline points="78.00,346.63 202.00,341.68 326.00,343.40 450.00,342.43 574.00,305.07 698.00,260.81" fill="none" stroke="#285bb2" stroke-width="3"/>
-<circle cx="78.00" cy="346.63" r="5" stroke-width="2" stroke="#285bb2" fill="white"><title>16 clients, 173.847</title></circle>
-<circle cx="202.00" cy="341.68" r="5" stroke-width="2" stroke="#285bb2" fill="white"><title>24 clients, 308.701</title></circle>
-<circle cx="326.00" cy="343.40" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>32 clients, 261.881</title></circle>
-<circle cx="450.00" cy="342.43" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>64 clients, 288.144</title></circle>
-<circle cx="574.00" cy="305.07" r="5" stroke-width="2" stroke="#285bb2" fill="white"><title>128 clients, 1307.26</title></circle>
-<circle cx="698.00" cy="260.81" r="5" stroke-width="2" stroke="#285bb2" fill="white"><title>256 clients, 2514.28</title></circle>
+<text x="66" y="247" text-anchor="end">750</text>
+<polyline points="78.00,344.68 202.00,340.89 326.00,338.04 450.00,327.19 574.00,304.39 698.00,245.98" fill="none" stroke="#285bb2" stroke-width="3"/>
+<circle cx="78.00" cy="344.68" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>16 clients, 56.698</title></circle>
+<circle cx="202.00" cy="340.89" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>24 clients, 82.598</title></circle>
+<circle cx="326.00" cy="338.04" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>32 clients, 101.987</title></circle>
+<circle cx="450.00" cy="327.19" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>64 clients, 175.952</title></circle>
+<circle cx="574.00" cy="304.39" r="5" stroke-width="2" stroke="#285bb2" fill="#285bb2"><title>128 clients, 331.447</title></circle>
+<circle cx="698.00" cy="245.98" r="5" stroke-width="2" stroke="#285bb2" fill="white"><title>256 clients, 729.684</title></circle>
 <text x="78.00" y="375" text-anchor="middle">16</text>
 <text x="202.00" y="375" text-anchor="middle">24</text>
 <text x="326.00" y="375" text-anchor="middle">32</text>

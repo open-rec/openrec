@@ -1,9 +1,9 @@
 {
   "protocol": "item-v1",
   "mode": "standalone",
-  "started_utc": "2026-12-27T03:10:37.207231+00:00",
+  "started_utc": "2026-12-27T03:40:52.206769+00:00",
   "distribution": "0.2.2-dev",
-  "rec_server_ref": "59df7904227a03b8386080a51532e74c6c20a8a5",
+  "rec_server_ref": "b6211e7ebb75f1fc91cb16e25f28c930cc2494e8",
   "driver": {
     "python": "3.13.13",
     "os": "Linux",
@@ -47,86 +47,55 @@
     {
       "concurrency": 1,
       "attempts": 1000,
-      "driver_cpu_percent_of_core": 0.45,
+      "driver_cpu_percent_of_core": 0.59,
       "mean_in_flight": 1.0,
       "warmup_outcomes": {
-        "http_500": 4,
-        "ok": 96
+        "ok": 100
       },
       "outcomes": {
-        "http_500": 3,
-        "ok": 997
+        "ok": 1000
       },
-      "elapsed_seconds": 40.660437,
-      "qps": 24.59,
-      "valid_qps": 24.52,
-      "valid": 997,
-      "full_lists": 997,
-      "valid_items": 11964,
-      "p50_ms": 36.676,
-      "p95_ms": 45.791,
-      "p99_ms": 59.704,
+      "elapsed_seconds": 36.186785,
+      "qps": 27.63,
+      "valid_qps": 27.63,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 35.479,
+      "p95_ms": 40.199,
+      "p99_ms": 43.919,
       "graph_counter_deltas": {
-        "CANCELLED CollectorNode": 1,
-        "CANCELLED CombineNode": 1,
-        "CANCELLED OperationNode": 1,
-        "CANCELLED RankNode": 1,
-        "FAILED CollectorNode": 2,
-        "FAILED CombineNode": 2,
-        "FAILED EmbeddingNode": 1,
-        "FAILED I2iNode": 2,
-        "FAILED OperationNode": 2,
-        "FAILED RankNode": 2,
-        "TIMED_OUT BlackNode": 2,
-        "TIMED_OUT FilterNode": 1,
-        "TIMED_OUT NewNode": 1,
-        "TIMED_OUT SearchNode": 1,
-        "TIMED_OUT TriggerNode": 1,
         "executions": 1000
       }
     },
     {
       "concurrency": 2,
       "attempts": 1000,
-      "driver_cpu_percent_of_core": 1.12,
+      "driver_cpu_percent_of_core": 1.46,
       "mean_in_flight": 2.0,
       "warmup_outcomes": {
         "ok": 100
       },
       "outcomes": {
-        "http_500": 13,
-        "ok": 987
+        "ok": 1000
       },
-      "elapsed_seconds": 20.48307,
-      "qps": 48.82,
-      "valid_qps": 48.19,
-      "valid": 987,
-      "full_lists": 987,
-      "valid_items": 11844,
-      "p50_ms": 36.065,
-      "p95_ms": 44.424,
-      "p99_ms": 142.859,
+      "elapsed_seconds": 18.492694,
+      "qps": 54.08,
+      "valid_qps": 54.08,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 36.895,
+      "p95_ms": 39.832,
+      "p99_ms": 41.099,
       "graph_counter_deltas": {
-        "FAILED CollectorNode": 12,
-        "FAILED CombineNode": 10,
-        "FAILED OperationNode": 11,
-        "FAILED RankNode": 11,
-        "TIMED_OUT CollectorNode": 1,
-        "TIMED_OUT CombineNode": 1,
-        "TIMED_OUT EmbeddingNode": 7,
-        "TIMED_OUT HotNode": 5,
-        "TIMED_OUT I2iNode": 10,
-        "TIMED_OUT NewNode": 6,
-        "TIMED_OUT OperationNode": 1,
-        "TIMED_OUT SearchNode": 5,
-        "TIMED_OUT U2iNode": 5,
         "executions": 1000
       }
     },
     {
       "concurrency": 4,
       "attempts": 1000,
-      "driver_cpu_percent_of_core": 2.39,
+      "driver_cpu_percent_of_core": 2.57,
       "mean_in_flight": 3.99,
       "warmup_outcomes": {
         "ok": 100
@@ -134,15 +103,15 @@
       "outcomes": {
         "ok": 1000
       },
-      "elapsed_seconds": 9.324078,
-      "qps": 107.25,
-      "valid_qps": 107.25,
+      "elapsed_seconds": 9.09663,
+      "qps": 109.93,
+      "valid_qps": 109.93,
       "valid": 1000,
       "full_lists": 1000,
       "valid_items": 12000,
-      "p50_ms": 35.9,
-      "p95_ms": 43.993,
-      "p99_ms": 49.898,
+      "p50_ms": 35.829,
+      "p95_ms": 41.894,
+      "p99_ms": 44.038,
       "graph_counter_deltas": {
         "executions": 1000
       }
@@ -150,53 +119,47 @@
     {
       "concurrency": 8,
       "attempts": 1000,
-      "driver_cpu_percent_of_core": 4.21,
+      "driver_cpu_percent_of_core": 4.7,
       "mean_in_flight": 7.97,
-      "warmup_outcomes": {
-        "http_500": 56,
-        "ok": 44
-      },
-      "outcomes": {
-        "http_500": 1,
-        "ok": 999
-      },
-      "elapsed_seconds": 5.12925,
-      "qps": 194.96,
-      "valid_qps": 194.77,
-      "valid": 999,
-      "full_lists": 999,
-      "valid_items": 11988,
-      "p50_ms": 39.839,
-      "p95_ms": 51.48,
-      "p99_ms": 63.396,
-      "graph_counter_deltas": {
-        "FAILED CollectorNode": 1,
-        "FAILED OperationNode": 1,
-        "FAILED RankNode": 1,
-        "TIMED_OUT CombineNode": 1,
-        "executions": 1000
-      }
-    },
-    {
-      "concurrency": 16,
-      "attempts": 1000,
-      "driver_cpu_percent_of_core": 7.56,
-      "mean_in_flight": 15.91,
       "warmup_outcomes": {
         "ok": 100
       },
       "outcomes": {
         "ok": 1000
       },
-      "elapsed_seconds": 3.324472,
-      "qps": 300.8,
-      "valid_qps": 300.8,
+      "elapsed_seconds": 4.81033,
+      "qps": 207.89,
+      "valid_qps": 207.89,
       "valid": 1000,
       "full_lists": 1000,
       "valid_items": 12000,
-      "p50_ms": 50.499,
-      "p95_ms": 74.306,
-      "p99_ms": 100.327,
+      "p50_ms": 37.528,
+      "p95_ms": 45.907,
+      "p99_ms": 48.806,
+      "graph_counter_deltas": {
+        "executions": 1000
+      }
+    },
+    {
+      "concurrency": 16,
+      "attempts": 1000,
+      "driver_cpu_percent_of_core": 8.67,
+      "mean_in_flight": 15.89,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 1000
+      },
+      "elapsed_seconds": 2.834717,
+      "qps": 352.77,
+      "valid_qps": 352.77,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 43.99,
+      "p95_ms": 57.33,
+      "p99_ms": 77.451,
       "graph_counter_deltas": {
         "executions": 1000
       }
@@ -204,95 +167,80 @@
     {
       "concurrency": 32,
       "attempts": 1000,
-      "driver_cpu_percent_of_core": 8.65,
-      "mean_in_flight": 31.59,
+      "driver_cpu_percent_of_core": 9.99,
+      "mean_in_flight": 31.58,
       "warmup_outcomes": {
         "ok": 100
       },
       "outcomes": {
-        "http_500": 1,
-        "ok": 999
+        "ok": 1000
       },
-      "elapsed_seconds": 2.917722,
-      "qps": 342.73,
-      "valid_qps": 342.39,
-      "valid": 999,
-      "full_lists": 999,
-      "valid_items": 11988,
-      "p50_ms": 88.921,
-      "p95_ms": 122.13,
-      "p99_ms": 141.559,
+      "elapsed_seconds": 2.522023,
+      "qps": 396.51,
+      "valid_qps": 396.51,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 77.401,
+      "p95_ms": 103.661,
+      "p99_ms": 121.271,
       "graph_counter_deltas": {
-        "FAILED CollectorNode": 1,
-        "FAILED OperationNode": 1,
-        "FAILED RankNode": 1,
-        "TIMED_OUT CombineNode": 1,
         "executions": 1000
       }
     },
     {
       "concurrency": 64,
       "attempts": 1000,
-      "driver_cpu_percent_of_core": 8.79,
-      "mean_in_flight": 62.26,
+      "driver_cpu_percent_of_core": 9.1,
+      "mean_in_flight": 62.08,
       "warmup_outcomes": {
         "ok": 100
       },
       "outcomes": {
-        "http_500": 23,
-        "ok": 977
+        "ok": 1000
       },
-      "elapsed_seconds": 2.831768,
-      "qps": 353.14,
-      "valid_qps": 345.01,
-      "valid": 977,
-      "full_lists": 977,
-      "valid_items": 11724,
-      "p50_ms": 174.409,
-      "p95_ms": 212.013,
-      "p99_ms": 257.81,
+      "elapsed_seconds": 2.532962,
+      "qps": 394.79,
+      "valid_qps": 394.79,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 155.326,
+      "p95_ms": 189.469,
+      "p99_ms": 204.477,
       "graph_counter_deltas": {
-        "FAILED CollectorNode": 23,
-        "FAILED OperationNode": 23,
-        "FAILED RankNode": 23,
-        "TIMED_OUT CombineNode": 23,
         "executions": 1000
       }
     },
     {
       "concurrency": 128,
       "attempts": 1000,
-      "driver_cpu_percent_of_core": 6.32,
-      "mean_in_flight": 91.18,
+      "driver_cpu_percent_of_core": 10.94,
+      "mean_in_flight": 120.27,
       "warmup_outcomes": {
-        "ok": 100
+        "http_500": 49,
+        "ok": 51
       },
       "outcomes": {
-        "http_500": 2,
-        "ok": 998
+        "ok": 1000
       },
-      "elapsed_seconds": 3.985008,
-      "qps": 250.94,
-      "valid_qps": 250.44,
-      "valid": 998,
-      "full_lists": 998,
-      "valid_items": 11976,
-      "p50_ms": 371.674,
-      "p95_ms": 413.647,
-      "p99_ms": 440.197,
+      "elapsed_seconds": 2.522079,
+      "qps": 396.5,
+      "valid_qps": 396.5,
+      "valid": 1000,
+      "full_lists": 1000,
+      "valid_items": 12000,
+      "p50_ms": 314.299,
+      "p95_ms": 339.829,
+      "p99_ms": 354.751,
       "graph_counter_deltas": {
-        "FAILED CollectorNode": 1,
-        "FAILED OperationNode": 1,
-        "FAILED RankNode": 1,
-        "TIMED_OUT CollectorNode": 1,
-        "TIMED_OUT CombineNode": 1,
         "executions": 1000
       }
     }
   ],
   "assessment": {
     "stop": "plateau",
-    "peak_valid_qps_clients": 64,
+    "peak_valid_qps_clients": 32,
     "best_passing_clients": 32
   }
 }

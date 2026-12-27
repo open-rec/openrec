@@ -1,0 +1,84 @@
+{
+  "protocol": "item-v1",
+  "mode": "standalone",
+  "started_utc": "2026-12-27T03:49:13.451091+00:00",
+  "distribution": "0.2.2-dev",
+  "rec_server_ref": "b6211e7ebb75f1fc91cb16e25f28c930cc2494e8",
+  "driver": {
+    "python": "3.13.13",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "logical_cpus": 192
+  },
+  "fixture": {
+    "user.csv": {
+      "rows": 10000,
+      "sha256": "ce41c960ec3e9e9bf2f7d12e9f1b3805ed33da4cb041dc7ecb5fd173b638026e"
+    },
+    "item.csv": {
+      "rows": 10000,
+      "sha256": "2a990149c7715221ba57e4408574ce38b416b86bbdce9c0c27a64cefcef8643b"
+    },
+    "event.csv": {
+      "rows": 143488,
+      "sha256": "1a87235df272c18bae51f49d1522141403954df354724a25acffc97d0d4c8eff"
+    }
+  },
+  "scene": "scene_0",
+  "top_k": 12,
+  "user_pool": 3401,
+  "schedule": [
+    256
+  ],
+  "fixed": true,
+  "min_valid_rate": 0.99,
+  "requests_per_level": 48000,
+  "warmup_per_level": 1000,
+  "socket_timeout_seconds": 5,
+  "levels": [
+    {
+      "concurrency": 256,
+      "attempts": 48000,
+      "driver_cpu_percent_of_core": 10.22,
+      "mean_in_flight": 255.32,
+      "warmup_outcomes": {
+        "http_500": 47,
+        "ok": 953
+      },
+      "outcomes": {
+        "http_500": 37,
+        "ok": 47963
+      },
+      "elapsed_seconds": 113.943535,
+      "qps": 421.26,
+      "valid_qps": 420.94,
+      "valid": 47963,
+      "full_lists": 47963,
+      "valid_items": 575556,
+      "p50_ms": 598.723,
+      "p95_ms": 646.291,
+      "p99_ms": 746.633,
+      "graph_counter_deltas": {
+        "FAILED CollectorNode": 37,
+        "FAILED CombineNode": 33,
+        "FAILED OperationNode": 36,
+        "FAILED RankNode": 36,
+        "TIMED_OUT BlackNode": 20,
+        "TIMED_OUT CombineNode": 3,
+        "TIMED_OUT EmbeddingNode": 7,
+        "TIMED_OUT HotNode": 7,
+        "TIMED_OUT I2iNode": 4,
+        "TIMED_OUT NewNode": 4,
+        "TIMED_OUT OperationNode": 1,
+        "TIMED_OUT SearchNode": 2,
+        "TIMED_OUT U2iNode": 2,
+        "executions": 48000
+      }
+    }
+  ],
+  "assessment": {
+    "stop": "fixed_complete",
+    "peak_valid_qps_clients": 256,
+    "best_passing_clients": 256
+  }
+}

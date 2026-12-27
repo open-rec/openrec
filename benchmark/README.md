@@ -58,9 +58,14 @@ for mode in standalone cluster; do
     "benchmark/results/v0.2.2/$mode-confirm.json" \
     --svg "/tmp/$mode-comparison.svg"
 done
+
+# Compare the two Standalone builds from the same development version.
+python3 benchmark/compare.py benchmark/results/v0.2.2/initial/standalone-confirm.json \
+  benchmark/results/v0.2.2/standalone-confirm.json --svg /tmp/standalone-stability.svg
 ```
 
-The command compares matching client counts in order. Appending a higher load is fine.
+The command compares matching client counts in order. It labels different builds
+of the same version with their rec-server revisions. Appending a higher load is fine.
 Inserting a step changes the user cursor for subsequent levels. A dash withholds a percentage
 when either run misses the valid-rate threshold or the baseline throughput is zero.
 Inspect both latency percentiles and the raw failure counts even when throughput improves.

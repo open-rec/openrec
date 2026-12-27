@@ -1,0 +1,1605 @@
+{
+  "protocol": "item-v1",
+  "method": "Durations in milliseconds for JVM safepoints ending in the measured window. Invalid requests touching one or more pauses of at least 20 ms are counted once. Wall times from JVM logs were aligned with the monotonic client clock on the same host.",
+  "diagnostic_requests_per_level": 5000,
+  "diagnostic_warmups_per_level": 500,
+  "diagnostic_trials": [
+    {
+      "trial": "initial",
+      "levels": [
+        {
+          "valid_qps": 268.45,
+          "p99_ms": 225.111,
+          "outcomes": {
+            "http_500": 90,
+            "ok": 4910
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 216.583,
+            "reaching_ms": 216.467,
+            "reason": "Cleanup",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 154.701,
+            "reaching_ms": 0.185,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 2
+          },
+          "invalid_overlapping_safepoint_20ms": 65
+        },
+        {
+          "valid_qps": 312.58,
+          "p99_ms": 120.636,
+          "outcomes": {
+            "http_500": 43,
+            "ok": 4957
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 2056.295,
+            "reaching_ms": 1.453,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 60.862,
+            "reaching_ms": 0.685,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 27
+        },
+        {
+          "valid_qps": 362.45,
+          "p99_ms": 140.945,
+          "outcomes": {
+            "http_500": 13,
+            "ok": 4987
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 107.538,
+            "reaching_ms": 0.055,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 5.337,
+            "reaching_ms": 0.26,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 12
+        },
+        {
+          "valid_qps": 335.63,
+          "p99_ms": 1988.637,
+          "outcomes": {
+            "http_500": 55,
+            "ok": 4945
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 1348.576,
+            "reaching_ms": 1342.753,
+            "reason": "Cleanup",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 76.729,
+            "reaching_ms": 73.015,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 47
+        },
+        {
+          "valid_qps": 336.9,
+          "p99_ms": 2136.987,
+          "outcomes": {
+            "http_500": 88,
+            "ok": 4912
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 314.309,
+            "reaching_ms": 313.616,
+            "reason": "Cleanup",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 1110.641,
+            "reaching_ms": 1106.758,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 84
+        }
+      ],
+      "settings": {
+        "rec_server_revision": "59df790",
+        "jvm_cpuset": null,
+        "rec_server_options": "-XX:MaxGCPauseMillis=40 -Xlog:gc,safepoint:file=/tmp/openrec-gc.log:utctime,level,tags",
+        "es_options": "-Xms2g -Xmx2g",
+        "log_overrides": {}
+      }
+    },
+    {
+      "trial": "limit-gc-workers",
+      "levels": [
+        {
+          "valid_qps": 230.36,
+          "p99_ms": 128.842,
+          "outcomes": {
+            "http_500": 54,
+            "ok": 4946
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 1014.271,
+            "reaching_ms": 1013.717,
+            "reason": "Cleanup",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 613.538,
+            "reaching_ms": 613.466,
+            "reason": "Cleanup",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 36
+        },
+        {
+          "valid_qps": 268.97,
+          "p99_ms": 446.364,
+          "outcomes": {
+            "http_500": 145,
+            "ok": 4855
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 1211.455,
+            "reaching_ms": 1196.999,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 334.616,
+            "reaching_ms": 331.503,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 93
+        },
+        {
+          "valid_qps": 291.87,
+          "p99_ms": 526.169,
+          "outcomes": {
+            "http_500": 134,
+            "ok": 4866
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 33.686,
+            "reaching_ms": 0.069,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 772.479,
+            "reaching_ms": 769.534,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 3
+          },
+          "invalid_overlapping_safepoint_20ms": 113
+        },
+        {
+          "valid_qps": 311.14,
+          "p99_ms": 1051.422,
+          "outcomes": {
+            "http_500": 79,
+            "ok": 4921
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 43.913,
+            "reaching_ms": 0.078,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 921.634,
+            "reaching_ms": 921.546,
+            "reason": "Cleanup",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 78
+        },
+        {
+          "valid_qps": 373.56,
+          "p99_ms": 421.176,
+          "outcomes": {
+            "http_500": 24,
+            "ok": 4976
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 49.132,
+            "reaching_ms": 3.188,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 3.999,
+            "reaching_ms": 0.197,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 24
+        }
+      ],
+      "settings": {
+        "rec_server_revision": "59df790",
+        "jvm_cpuset": null,
+        "rec_server_options": "-XX:MaxGCPauseMillis=40 -XX:ParallelGCThreads=8 -XX:ConcGCThreads=2 -Xlog:gc,safepoint:file=/tmp/openrec-gc.log:utctime,level,tags",
+        "es_options": "-Xms2g -Xmx2g -XX:ParallelGCThreads=8 -XX:ConcGCThreads=2",
+        "log_overrides": {}
+      }
+    },
+    {
+      "trial": "low-pause-rec-server",
+      "levels": [
+        {
+          "valid_qps": 309.13,
+          "p99_ms": 141.658,
+          "outcomes": {
+            "http_500": 51,
+            "ok": 4949
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 18.913,
+            "reaching_ms": 18.785,
+            "reason": "ZMarkStartYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 1124.389,
+            "reaching_ms": 1120.102,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 48
+        },
+        {
+          "valid_qps": 355.79,
+          "p99_ms": 467.614,
+          "outcomes": {
+            "http_500": 78,
+            "ok": 4922
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 136.471,
+            "reaching_ms": 136.322,
+            "reason": "ZMarkStartYoungAndOld",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 985.361,
+            "reaching_ms": 982.753,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 3
+          },
+          "invalid_overlapping_safepoint_20ms": 78
+        },
+        {
+          "valid_qps": 345.82,
+          "p99_ms": 478.858,
+          "outcomes": {
+            "http_500": 92,
+            "ok": 4908
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 3.753,
+            "reaching_ms": 3.713,
+            "reason": "ZMarkEndYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 1082.983,
+            "reaching_ms": 1079.73,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 2
+          },
+          "invalid_overlapping_safepoint_20ms": 87
+        },
+        {
+          "valid_qps": 395.82,
+          "p99_ms": 199.182,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 8.466,
+            "reaching_ms": 8.428,
+            "reason": "ZMarkEndYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 3.871,
+            "reaching_ms": 0.305,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 400.91,
+          "p99_ms": 353.114,
+          "outcomes": {
+            "http_500": 3,
+            "ok": 4997
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 6.474,
+            "reaching_ms": 6.431,
+            "reason": "ZMarkEndYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 5.299,
+            "reaching_ms": 0.16,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ],
+      "settings": {
+        "rec_server_revision": "59df790",
+        "jvm_cpuset": null,
+        "rec_server_options": "-Xmx4g -XX:+UseZGC -XX:+ZGenerational -XX:ParallelGCThreads=8 -XX:ConcGCThreads=3 -Xlog:gc,safepoint:file=/tmp/openrec-gc.log:utctime,level,tags",
+        "es_options": "-Xms2g -Xmx2g -XX:ParallelGCThreads=8 -XX:ConcGCThreads=2",
+        "log_overrides": {}
+      }
+    },
+    {
+      "trial": "limit-processor-count",
+      "levels": [
+        {
+          "valid_qps": 263.21,
+          "p99_ms": 141.007,
+          "outcomes": {
+            "http_500": 64,
+            "ok": 4936
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 1099.072,
+            "reaching_ms": 1094.087,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 2
+          },
+          "es": {
+            "max_ms": 5.36,
+            "reaching_ms": 0.139,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 47
+        },
+        {
+          "valid_qps": 308.73,
+          "p99_ms": 565.824,
+          "outcomes": {
+            "http_500": 52,
+            "ok": 4948
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 1075.338,
+            "reaching_ms": 1061.057,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 2
+          },
+          "es": {
+            "max_ms": 8.073,
+            "reaching_ms": 0.141,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 42
+        },
+        {
+          "valid_qps": 375.17,
+          "p99_ms": 121.429,
+          "outcomes": {
+            "http_500": 4,
+            "ok": 4996
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 17.062,
+            "reaching_ms": 3.188,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.519,
+            "reaching_ms": 0.126,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 366.0,
+          "p99_ms": 611.59,
+          "outcomes": {
+            "http_500": 40,
+            "ok": 4960
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 13.115,
+            "reaching_ms": 0.265,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 694.513,
+            "reaching_ms": 692.375,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 40
+        },
+        {
+          "valid_qps": 391.56,
+          "p99_ms": 362.978,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 21.062,
+            "reaching_ms": 9.233,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 3.239,
+            "reaching_ms": 0.183,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ],
+      "settings": {
+        "rec_server_revision": "59df790",
+        "jvm_cpuset": null,
+        "rec_server_options": "-Xmx3g -XX:ActiveProcessorCount=16 -XX:MaxGCPauseMillis=20 -Xlog:gc,safepoint:file=/tmp/openrec-gc.log:utctime,level,tags",
+        "es_options": "-Xms2g -Xmx2g -XX:ActiveProcessorCount=16",
+        "log_overrides": {
+          "LOGGING_LEVEL_COM_OPENREC_GRAPH": "WARN",
+          "LOGGING_LEVEL_COM_OPENREC_AOP": "WARN"
+        }
+      }
+    },
+    {
+      "trial": "combined",
+      "levels": [
+        {
+          "valid_qps": 275.81,
+          "p99_ms": 145.831,
+          "outcomes": {
+            "http_500": 40,
+            "ok": 4960
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 1325.895,
+            "reaching_ms": 1325.533,
+            "reason": "ZMarkEndOld",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 592.615,
+            "reaching_ms": 589.964,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 37
+        },
+        {
+          "valid_qps": 312.41,
+          "p99_ms": 112.6,
+          "outcomes": {
+            "http_500": 24,
+            "ok": 4976
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 1485.614,
+            "reaching_ms": 1485.256,
+            "reason": "Cleanup",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 3.284,
+            "reaching_ms": 0.83,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 20
+        },
+        {
+          "valid_qps": 371.86,
+          "p99_ms": 120.288,
+          "outcomes": {
+            "http_500": 1,
+            "ok": 4999
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 14.893,
+            "reaching_ms": 14.854,
+            "reason": "ZMarkEndYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.561,
+            "reaching_ms": 0.122,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 331.3,
+          "p99_ms": 1509.75,
+          "outcomes": {
+            "http_500": 41,
+            "ok": 4959
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 1354.339,
+            "reaching_ms": 1353.213,
+            "reason": "ZMarkStartYoungAndOld",
+            "over_100ms": 1
+          },
+          "es": {
+            "max_ms": 2.939,
+            "reaching_ms": 0.198,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 37
+        },
+        {
+          "valid_qps": 377.59,
+          "p99_ms": 377.077,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 11.328,
+            "reaching_ms": 11.236,
+            "reason": "ZMarkStartYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.048,
+            "reaching_ms": 0.095,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ],
+      "settings": {
+        "rec_server_revision": "549d332",
+        "jvm_cpuset": null,
+        "rec_server_options": "-Xmx4g -XX:+UseZGC -XX:+ZGenerational -XX:ParallelGCThreads=8 -XX:ConcGCThreads=3 -Xlog:gc,safepoint:file=/tmp/openrec-gc.log:utctime,level,tags",
+        "es_options": "-Xms2g -Xmx2g -XX:ActiveProcessorCount=16",
+        "log_overrides": {
+          "LOGGING_LEVEL_COM_OPENREC_GRAPH": "WARN",
+          "LOGGING_LEVEL_COM_OPENREC_AOP": "WARN"
+        }
+      }
+    },
+    {
+      "trial": "combined-local-cpus",
+      "levels": [
+        {
+          "valid_qps": 337.91,
+          "p99_ms": 80.427,
+          "outcomes": {
+            "http_500": 2,
+            "ok": 4998
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 12.998,
+            "reaching_ms": 12.9,
+            "reason": "ZMarkStartYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.652,
+            "reaching_ms": 2.197,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 385.92,
+          "p99_ms": 91.793,
+          "outcomes": {
+            "http_500": 8,
+            "ok": 4992
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 11.755,
+            "reaching_ms": 11.618,
+            "reason": "ZMarkStartYoungAndOld",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 6.122,
+            "reaching_ms": 0.113,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 390.49,
+          "p99_ms": 117.203,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 4.419,
+            "reaching_ms": 4.27,
+            "reason": "ZMarkStartYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 8.568,
+            "reaching_ms": 6.389,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 394.76,
+          "p99_ms": 190.97,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 4.235,
+            "reaching_ms": 4.171,
+            "reason": "ZMarkEndOld",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 6.253,
+            "reaching_ms": 4.232,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 396.24,
+          "p99_ms": 354.33,
+          "outcomes": {
+            "http_500": 1,
+            "ok": 4999
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 4.607,
+            "reaching_ms": 4.473,
+            "reason": "ZMarkStartYoung",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 8.186,
+            "reaching_ms": 6.386,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ],
+      "settings": {
+        "rec_server_revision": "549d332",
+        "jvm_cpuset": "0-23",
+        "rec_server_options": "-Xmx4g -XX:+UseZGC -XX:+ZGenerational -Xlog:gc,safepoint:file=/tmp/openrec-gc.log:utctime,level,tags",
+        "es_options": "-Xms2g -Xmx2g",
+        "log_overrides": {
+          "LOGGING_LEVEL_COM_OPENREC_GRAPH": "WARN",
+          "LOGGING_LEVEL_COM_OPENREC_AOP": "WARN"
+        }
+      }
+    },
+    {
+      "trial": "initial-local-cpus",
+      "levels": [
+        {
+          "valid_qps": 366.96,
+          "p99_ms": 64.868,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 14.03,
+            "reaching_ms": 0.081,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 5.65,
+            "reaching_ms": 0.135,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 418.62,
+          "p99_ms": 86.754,
+          "outcomes": {
+            "http_500": 2,
+            "ok": 4998
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 18.053,
+            "reaching_ms": 0.014,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.707,
+            "reaching_ms": 0.132,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 430.48,
+          "p99_ms": 103.965,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 14.919,
+            "reaching_ms": 0.089,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 7.173,
+            "reaching_ms": 0.121,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 430.15,
+          "p99_ms": 181.105,
+          "outcomes": {
+            "http_500": 5,
+            "ok": 4995
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 17.041,
+            "reaching_ms": 0.086,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.664,
+            "reaching_ms": 0.084,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 433.85,
+          "p99_ms": 321.413,
+          "outcomes": {
+            "ok": 5000
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 16.785,
+            "reaching_ms": 0.015,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 8.572,
+            "reaching_ms": 0.113,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ],
+      "settings": {
+        "rec_server_revision": "59df790",
+        "jvm_cpuset": "0-23",
+        "rec_server_options": "-XX:MaxGCPauseMillis=40 -Xlog:gc,safepoint:file=/tmp/openrec-gc.log:utctime,level,tags",
+        "es_options": "-Xms2g -Xmx2g",
+        "log_overrides": {}
+      }
+    }
+  ],
+  "published_runs": [
+    {
+      "trial": "standalone.json",
+      "levels": [
+        {
+          "valid_qps": 27.63,
+          "p99_ms": 43.919,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 1,
+          "java": {
+            "max_ms": 6.68,
+            "reaching_ms": 0.012,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 8.135,
+            "reaching_ms": 0.072,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 54.08,
+          "p99_ms": 41.099,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 2,
+          "java": {
+            "max_ms": 2.09,
+            "reaching_ms": 0.045,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.121,
+            "reaching_ms": 0.14,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 109.93,
+          "p99_ms": 44.038,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 4,
+          "java": {
+            "max_ms": 2.054,
+            "reaching_ms": 0.033,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.539,
+            "reaching_ms": 0.136,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 207.89,
+          "p99_ms": 48.806,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 8,
+          "java": {
+            "max_ms": 4.209,
+            "reaching_ms": 0.08,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.521,
+            "reaching_ms": 0.127,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 352.77,
+          "p99_ms": 77.451,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 4.921,
+            "reaching_ms": 0.014,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.491,
+            "reaching_ms": 0.157,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 396.51,
+          "p99_ms": 121.271,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 6.173,
+            "reaching_ms": 0.082,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.497,
+            "reaching_ms": 0.187,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 394.79,
+          "p99_ms": 204.477,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 6.092,
+            "reaching_ms": 0.082,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 7.693,
+            "reaching_ms": 0.463,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 396.5,
+          "p99_ms": 354.751,
+          "outcomes": {
+            "ok": 1000
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 4.872,
+            "reaching_ms": 0.128,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 5.725,
+            "reaching_ms": 0.132,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ]
+    },
+    {
+      "trial": "standalone-confirm.json",
+      "levels": [
+        {
+          "valid_qps": 374.87,
+          "p99_ms": 60.156,
+          "outcomes": {
+            "http_500": 2,
+            "ok": 7998
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 4.816,
+            "reaching_ms": 0.084,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.321,
+            "reaching_ms": 0.13,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 419.12,
+          "p99_ms": 82.467,
+          "outcomes": {
+            "ok": 8000
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 9.643,
+            "reaching_ms": 0.084,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.776,
+            "reaching_ms": 0.123,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 416.02,
+          "p99_ms": 108.022,
+          "outcomes": {
+            "ok": 8000
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 5.253,
+            "reaching_ms": 0.085,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 7.042,
+            "reaching_ms": 5.269,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 415.46,
+          "p99_ms": 189.599,
+          "outcomes": {
+            "http_500": 9,
+            "ok": 7991
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 6.786,
+            "reaching_ms": 0.044,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.826,
+            "reaching_ms": 0.13,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 423.63,
+          "p99_ms": 344.507,
+          "outcomes": {
+            "http_500": 3,
+            "ok": 7997
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 9.614,
+            "reaching_ms": 0.085,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.496,
+            "reaching_ms": 0.129,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ]
+    },
+    {
+      "trial": "standalone-repeat.json",
+      "levels": [
+        {
+          "valid_qps": 383.37,
+          "p99_ms": 56.698,
+          "outcomes": {
+            "ok": 8000
+          },
+          "concurrency": 16,
+          "java": {
+            "max_ms": 4.81,
+            "reaching_ms": 0.72,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 5.182,
+            "reaching_ms": 0.127,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 426.65,
+          "p99_ms": 82.598,
+          "outcomes": {
+            "http_500": 6,
+            "ok": 7994
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 7.442,
+            "reaching_ms": 0.083,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 2.986,
+            "reaching_ms": 0.969,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 434.08,
+          "p99_ms": 101.987,
+          "outcomes": {
+            "ok": 8000
+          },
+          "concurrency": 32,
+          "java": {
+            "max_ms": 7.799,
+            "reaching_ms": 0.083,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.96,
+            "reaching_ms": 3.237,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 429.9,
+          "p99_ms": 175.952,
+          "outcomes": {
+            "ok": 8000
+          },
+          "concurrency": 64,
+          "java": {
+            "max_ms": 6.545,
+            "reaching_ms": 0.084,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 5.337,
+            "reaching_ms": 0.194,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 433.04,
+          "p99_ms": 331.447,
+          "outcomes": {
+            "ok": 8000
+          },
+          "concurrency": 128,
+          "java": {
+            "max_ms": 7.269,
+            "reaching_ms": 3.159,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.125,
+            "reaching_ms": 0.133,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        },
+        {
+          "valid_qps": 366.12,
+          "p99_ms": 729.684,
+          "outcomes": {
+            "http_500": 1071,
+            "ok": 6929
+          },
+          "concurrency": 256,
+          "java": {
+            "max_ms": 18.78,
+            "reaching_ms": 0.012,
+            "reason": "G1PauseRemark",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 5.129,
+            "reaching_ms": 3.221,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ]
+    },
+    {
+      "trial": "standalone-sustained.json",
+      "levels": [
+        {
+          "valid_qps": 435.18,
+          "p99_ms": 78.647,
+          "outcomes": {
+            "http_500": 13,
+            "ok": 47987
+          },
+          "concurrency": 24,
+          "java": {
+            "max_ms": 11.896,
+            "reaching_ms": 2.124,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 6.064,
+            "reaching_ms": 0.154,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ]
+    },
+    {
+      "trial": "standalone-256.json",
+      "levels": [
+        {
+          "valid_qps": 420.94,
+          "p99_ms": 746.633,
+          "outcomes": {
+            "http_500": 37,
+            "ok": 47963
+          },
+          "concurrency": 256,
+          "java": {
+            "max_ms": 8.664,
+            "reaching_ms": 0.084,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 741.957,
+            "reaching_ms": 0.132,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 1
+          },
+          "invalid_overlapping_safepoint_20ms": 14
+        }
+      ]
+    },
+    {
+      "trial": "standalone-256-redis-cpus.json",
+      "levels": [
+        {
+          "valid_qps": 428.02,
+          "p99_ms": 631.074,
+          "outcomes": {
+            "http_500": 10,
+            "ok": 47990
+          },
+          "concurrency": 256,
+          "java": {
+            "max_ms": 10.568,
+            "reaching_ms": 0.015,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 9.07,
+            "reaching_ms": 0.129,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ]
+    },
+    {
+      "trial": "standalone-256-repeat.json",
+      "levels": [
+        {
+          "valid_qps": 452.61,
+          "p99_ms": 592.559,
+          "outcomes": {
+            "http_500": 3,
+            "ok": 47997
+          },
+          "concurrency": 256,
+          "java": {
+            "max_ms": 7.951,
+            "reaching_ms": 0.084,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "es": {
+            "max_ms": 4.539,
+            "reaching_ms": 0.125,
+            "reason": "G1CollectForAllocation",
+            "over_100ms": 0
+          },
+          "invalid_overlapping_safepoint_20ms": 0
+        }
+      ]
+    }
+  ],
+  "rec_server_heap": {
+    "initial-local-cpus": [
+      {
+        "concurrency": 16,
+        "young_gc_count": 29,
+        "median_heap_used_after_young_gc_mib": 303
+      },
+      {
+        "concurrency": 24,
+        "young_gc_count": 19,
+        "median_heap_used_after_young_gc_mib": 316
+      },
+      {
+        "concurrency": 32,
+        "young_gc_count": 17,
+        "median_heap_used_after_young_gc_mib": 318
+      },
+      {
+        "concurrency": 64,
+        "young_gc_count": 18,
+        "median_heap_used_after_young_gc_mib": 319.5
+      },
+      {
+        "concurrency": 128,
+        "young_gc_count": 18,
+        "median_heap_used_after_young_gc_mib": 320.0
+      }
+    ],
+    "standalone.json": [
+      {
+        "concurrency": 1,
+        "young_gc_count": 22,
+        "median_heap_used_after_young_gc_mib": 38.0
+      },
+      {
+        "concurrency": 2,
+        "young_gc_count": 18,
+        "median_heap_used_after_young_gc_mib": 39.0
+      },
+      {
+        "concurrency": 4,
+        "young_gc_count": 19,
+        "median_heap_used_after_young_gc_mib": 41
+      },
+      {
+        "concurrency": 8,
+        "young_gc_count": 18,
+        "median_heap_used_after_young_gc_mib": 45.0
+      },
+      {
+        "concurrency": 16,
+        "young_gc_count": 15,
+        "median_heap_used_after_young_gc_mib": 50
+      },
+      {
+        "concurrency": 32,
+        "young_gc_count": 10,
+        "median_heap_used_after_young_gc_mib": 52.0
+      },
+      {
+        "concurrency": 64,
+        "young_gc_count": 9,
+        "median_heap_used_after_young_gc_mib": 52
+      },
+      {
+        "concurrency": 128,
+        "young_gc_count": 7,
+        "median_heap_used_after_young_gc_mib": 55
+      }
+    ],
+    "standalone-confirm.json": [
+      {
+        "concurrency": 16,
+        "young_gc_count": 58,
+        "median_heap_used_after_young_gc_mib": 52.0
+      },
+      {
+        "concurrency": 24,
+        "young_gc_count": 58,
+        "median_heap_used_after_young_gc_mib": 55.0
+      },
+      {
+        "concurrency": 32,
+        "young_gc_count": 58,
+        "median_heap_used_after_young_gc_mib": 56.0
+      },
+      {
+        "concurrency": 64,
+        "young_gc_count": 58,
+        "median_heap_used_after_young_gc_mib": 55.5
+      },
+      {
+        "concurrency": 128,
+        "young_gc_count": 58,
+        "median_heap_used_after_young_gc_mib": 58.0
+      }
+    ],
+    "standalone-repeat.json": [
+      {
+        "concurrency": 16,
+        "young_gc_count": 57,
+        "median_heap_used_after_young_gc_mib": 53
+      },
+      {
+        "concurrency": 24,
+        "young_gc_count": 58,
+        "median_heap_used_after_young_gc_mib": 56.0
+      },
+      {
+        "concurrency": 32,
+        "young_gc_count": 57,
+        "median_heap_used_after_young_gc_mib": 56
+      },
+      {
+        "concurrency": 64,
+        "young_gc_count": 57,
+        "median_heap_used_after_young_gc_mib": 57
+      },
+      {
+        "concurrency": 128,
+        "young_gc_count": 51,
+        "median_heap_used_after_young_gc_mib": 59
+      },
+      {
+        "concurrency": 256,
+        "young_gc_count": 61,
+        "median_heap_used_after_young_gc_mib": 58
+      }
+    ],
+    "standalone-sustained.json": [
+      {
+        "concurrency": 24,
+        "young_gc_count": 300,
+        "median_heap_used_after_young_gc_mib": 54.0
+      }
+    ]
+  },
+  "repeat_at_256": {
+    "concurrency": 256,
+    "http_500_completion_span_ms": 2954.58,
+    "ok_p99_ms": 688.129,
+    "http_500_p99_ms": 743.685
+  },
+  "redis_checks": [
+    {
+      "trial": "standalone-256.json",
+      "redis_cpuset": null,
+      "ping_count": 10607,
+      "max_ping_ms": 18.38,
+      "p99_ping_ms": 3.116,
+      "redis_main_thread_runqueue_wait_ms": 5.794
+    },
+    {
+      "trial": "standalone-256-redis-cpus.json",
+      "redis_cpuset": "0-23",
+      "ping_count": 10497,
+      "max_ping_ms": 9.502,
+      "p99_ping_ms": 3.274,
+      "redis_main_thread_runqueue_wait_ms": 3772.333
+    },
+    {
+      "trial": "standalone-256-repeat.json",
+      "redis_cpuset": "0-191",
+      "ping_count": 10008,
+      "max_ping_ms": 5.391,
+      "p99_ping_ms": 2.487,
+      "redis_main_thread_runqueue_wait_ms": 12.311
+    }
+  ],
+  "warmups_with_errors": [
+    {
+      "trial": "standalone.json",
+      "outcomes": {
+        "http_500": 49,
+        "ok": 51
+      },
+      "concurrency": 128,
+      "java": {
+        "max_ms": 1918.442,
+        "reaching_ms": 1918.073,
+        "reason": "ICBufferFull",
+        "over_100ms": 1
+      },
+      "es": {
+        "max_ms": 4.982,
+        "reaching_ms": 3.173,
+        "reason": "G1CollectForAllocation",
+        "over_100ms": 0
+      },
+      "invalid_overlapping_safepoint_20ms": 27
+    },
+    {
+      "trial": "standalone-256.json",
+      "outcomes": {
+        "http_500": 47,
+        "ok": 953
+      },
+      "concurrency": 256,
+      "java": {
+        "max_ms": 18.579,
+        "reaching_ms": 0.016,
+        "reason": "G1CollectForAllocation",
+        "over_100ms": 0
+      },
+      "es": {
+        "max_ms": 29.501,
+        "reaching_ms": 2.164,
+        "reason": "G1CollectForAllocation",
+        "over_100ms": 0
+      },
+      "invalid_overlapping_safepoint_20ms": 22
+    }
+  ]
+}

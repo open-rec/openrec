@@ -153,6 +153,30 @@ class VersionComparisonTest(unittest.TestCase):
                 chart = (current / f"{mode}-comparison.svg").read_text(encoding="utf-8")
                 self.assertEqual(comparison_svg(before, after), chart)
 
+    def test_stability_update_distinguishes_builds_and_preserves_repeat_data(self):
+        base = ROOT / "benchmark/results/v0.2.2"
+        before = json.loads((base / "initial/standalone-confirm.json").read_bytes())
+        after = json.loads((base / "standalone-confirm.json").read_bytes())
+        self.assertEqual(before["distribution"], after["distribution"])
+        self.assertNotEqual(before["rec_server_ref"], after["rec_server_ref"])
+        chart = comparison_svg(before, after)
+        for data in (before, after):
+            self.assertIn(data["rec_server_ref"][:7], chart)
+        self.assertEqual(chart, (base / "standalone-stability.svg").read_text(encoding="utf-8"))
+        diagnostics = json.loads((base / "standalone-stability.json").read_bytes())
+        runs = {run["trial"] for run in diagnostics["published_runs"]}
+        self.assertEqual(runs, {path.name for path in base.glob("standalone*.json")
+                                if path.name != "standalone-stability.json"})
+        for run in diagnostics["published_runs"]:
+            summary = json.loads((base / run["trial"]).read_bytes())
+            self.assertEqual(summary["rec_server_ref"], after["rec_server_ref"])
+            self.assertEqual(len(run["levels"]), len(summary["levels"]))
+            for level, row in zip(run["levels"], summary["levels"]):
+                for field in ("concurrency", "outcomes", "p99_ms", "valid_qps"):
+                    self.assertEqual(level[field], row[field])
+                self.assertEqual(row["attempts"], row["graph_counter_deltas"]["executions"])
+                self.assertEqual(row["valid"], row["full_lists"])
+
     def test_refuse_cross_mode_and_incompatible_runs(self):
         base = self.baseline()
         for key, value in (("mode", "cluster"), ("fixture", {}), ("top_k", 5),

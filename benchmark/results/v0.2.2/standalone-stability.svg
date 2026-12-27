@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 455" width="740" height="455">
+<title>Standalone · valid QPS and P99 by version at matched concurrency</title>
+<rect width="100%" height="100%" rx="12" fill="#f6f8fa"/>
+<g font-family="Arial, DejaVu Sans, sans-serif" font-size="13" fill="#1b3043">
+<text x="25" y="32" font-weight="bold" font-size="18">OpenRec · Standalone</text>
+<text x="700" y="32" text-anchor="end">Open circles indicate &lt; 99.00% valid</text>
+<circle cx="29" cy="57" r="5" fill="#5e6687"/>
+<text x="42" y="62" fill="#5e6687" font-weight="bold">Baseline · 59df790</text>
+<circle cx="229" cy="57" r="5" fill="#00745b"/>
+<text x="242" y="62" fill="#00745b" font-weight="bold">Candidate · b6211e7</text>
+<text x="25" y="90" font-weight="bold">Valid requests/s</text>
+<line x1="82" x2="700" y1="220" y2="220" stroke="#d6dfe6"/>
+<text x="70" y="224" text-anchor="end">0</text>
+<line x1="82" x2="700" y1="181" y2="181" stroke="#d6dfe6"/>
+<text x="70" y="185" text-anchor="end">150</text>
+<line x1="82" x2="700" y1="142" y2="142" stroke="#d6dfe6"/>
+<text x="70" y="146" text-anchor="end">300</text>
+<line x1="82" x2="700" y1="103" y2="103" stroke="#d6dfe6"/>
+<text x="70" y="107" text-anchor="end">450</text>
+<polyline points="138.8,136.3 262.4,130.2 386.0,125.8 509.6,129.8 633.2,129.6" fill="none" stroke="#5e6687" stroke-width="2.5"/>
+<circle cx="138.8" cy="136.3" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 16 clients, 322.00, 99.938% valid</title></circle>
+<circle cx="262.4" cy="130.2" r="4.5" fill="white" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 24 clients, 345.31, 98.938% valid</title></circle>
+<circle cx="386.0" cy="125.8" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 32 clients, 362.26, 99.550% valid</title></circle>
+<circle cx="509.6" cy="129.8" r="4.5" fill="white" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 64 clients, 346.94, 98.838% valid</title></circle>
+<circle cx="633.2" cy="129.6" r="4.5" fill="white" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 128 clients, 347.69, 98.963% valid</title></circle>
+<polyline points="148.8,122.5 272.4,111.0 396.0,111.8 519.6,112.0 643.2,109.9" fill="none" stroke="#00745b" stroke-width="2.5"/>
+<circle cx="148.8" cy="122.5" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 16 clients, 374.87, 99.975% valid</title></circle>
+<circle cx="272.4" cy="111.0" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 24 clients, 419.12, 100.000% valid</title></circle>
+<circle cx="396.0" cy="111.8" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 32 clients, 416.02, 100.000% valid</title></circle>
+<circle cx="519.6" cy="112.0" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 64 clients, 415.46, 99.888% valid</title></circle>
+<circle cx="643.2" cy="109.9" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 128 clients, 423.63, 99.963% valid</title></circle>
+<text x="25" y="256" font-weight="bold">P99 (ms)</text>
+<line x1="82" x2="700" y1="386" y2="386" stroke="#d6dfe6"/>
+<text x="70" y="390" text-anchor="end">0</text>
+<line x1="82" x2="700" y1="347" y2="347" stroke="#d6dfe6"/>
+<text x="70" y="351" text-anchor="end">720</text>
+<line x1="82" x2="700" y1="308" y2="308" stroke="#d6dfe6"/>
+<text x="70" y="312" text-anchor="end">1440</text>
+<line x1="82" x2="700" y1="269" y2="269" stroke="#d6dfe6"/>
+<text x="70" y="273" text-anchor="end">2160</text>
+<polyline points="138.8,381.5 262.4,379.3 386.0,378.6 509.6,339.1 633.2,270.0" fill="none" stroke="#5e6687" stroke-width="2.5"/>
+<circle cx="138.8" cy="381.5" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 16 clients, 82.32, 99.938% valid</title></circle>
+<circle cx="262.4" cy="379.3" r="4.5" fill="white" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 24 clients, 123.65, 98.938% valid</title></circle>
+<circle cx="386.0" cy="378.6" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 32 clients, 136.40, 99.550% valid</title></circle>
+<circle cx="509.6" cy="339.1" r="4.5" fill="white" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 64 clients, 865.32, 98.838% valid</title></circle>
+<circle cx="633.2" cy="270.0" r="4.5" fill="white" stroke="#5e6687" stroke-width="2"><title>Baseline · 59df790, 128 clients, 2142.04, 98.963% valid</title></circle>
+<polyline points="148.8,382.7 272.4,381.5 396.0,380.1 519.6,375.7 643.2,367.3" fill="none" stroke="#00745b" stroke-width="2.5"/>
+<circle cx="148.8" cy="382.7" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 16 clients, 60.16, 99.975% valid</title></circle>
+<circle cx="272.4" cy="381.5" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 24 clients, 82.47, 100.000% valid</title></circle>
+<circle cx="396.0" cy="380.1" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 32 clients, 108.02, 100.000% valid</title></circle>
+<circle cx="519.6" cy="375.7" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 64 clients, 189.60, 99.888% valid</title></circle>
+<circle cx="643.2" cy="367.3" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>Candidate · b6211e7, 128 clients, 344.51, 99.963% valid</title></circle>
+<text x="143.8" y="410" text-anchor="middle">16</text>
+<text x="267.4" y="410" text-anchor="middle">24</text>
+<text x="391.0" y="410" text-anchor="middle">32</text>
+<text x="514.6" y="410" text-anchor="middle">64</text>
+<text x="638.2" y="410" text-anchor="middle">128</text>
+<text x="370.0" y="437" text-anchor="middle">Concurrent clients</text>
+</g></svg>

@@ -193,18 +193,22 @@ at least 99% valid responses in both versions.
 
 | Mode | Clients | Valid QPS | Change | Valid responses / 8,000 | P99 (ms) |
 |---|---:|---:|---:|---:|---:|
-| Standalone | 16 | 254.96 → 322.00 | +26.3% | 7,964 → 7,995 | 95.75 → 82.32 |
-| Standalone | 24 | 265.52 → 345.31 | — | 7,998 → 7,915 | 112.14 → 123.65 |
-| Standalone | 32 | 260.94 → 362.26 | +38.8% | 7,954 → 7,964 | 169.87 → 136.40 |
+| Standalone | 16 | 254.96 → 374.87 | +47.0% | 7,964 → 7,998 | 95.75 → 60.16 |
+| Standalone | 24 | 265.52 → 419.12 | +57.8% | 7,998 → 8,000 | 112.14 → 82.47 |
+| Standalone | 32 | 260.94 → 416.02 | +59.4% | 7,954 → 8,000 | 169.87 → 108.02 |
 | Cluster | 16 | 129.30 → 265.91 | +105.7% | 7,982 → 7,941 | 231.99 → 177.07 |
 
-Standalone missed 99% at 24 clients in both sweeps and at 16 in the repeat.
-At 32 it passed twice, though repeat P99 rose to 261.88 ms. Cluster reached
-265.91 and 268.50 valid QPS at 16 clients across the two sweeps.
+At 24 Standalone clients, P99 was 82.47 ms in the first sweep and 82.60 ms
+in the repeat. Another 48,000 requests at that load were 99.973% valid.
+All five levels from 16 through 128 passed 99% twice. At 256, the extended
+sweep fell to 86.61% valid during a burst of timeouts in nodes that read Redis.
+Three follow-up runs at 256 clients passed 99%, so reliability at that
+load needs further investigation.
 
-The [full report](benchmark/results/v0.2.2/README.md) covers saturation, failures
-and deployment differences. The development measurements used isolated online
-services on a shared host without concurrent training or streaming.
+The [full report](benchmark/results/v0.2.2/README.md) includes the earlier build,
+diagnostic runs and deployment details. The measurements used isolated online
+services on a shared host without concurrent training or streaming. The Cluster
+numbers predate the Standalone stability update.
 
 Start a fresh sample deployment, then run the matching command. The driver increases load
 until it detects a plateau, overload or a configured limit. Standalone records exposures.

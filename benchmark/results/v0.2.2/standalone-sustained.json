@@ -1,0 +1,75 @@
+{
+  "protocol": "item-v1",
+  "mode": "standalone",
+  "started_utc": "2026-12-27T03:46:06.950233+00:00",
+  "distribution": "0.2.2-dev",
+  "rec_server_ref": "b6211e7ebb75f1fc91cb16e25f28c930cc2494e8",
+  "driver": {
+    "python": "3.13.13",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "logical_cpus": 192
+  },
+  "fixture": {
+    "user.csv": {
+      "rows": 10000,
+      "sha256": "ce41c960ec3e9e9bf2f7d12e9f1b3805ed33da4cb041dc7ecb5fd173b638026e"
+    },
+    "item.csv": {
+      "rows": 10000,
+      "sha256": "2a990149c7715221ba57e4408574ce38b416b86bbdce9c0c27a64cefcef8643b"
+    },
+    "event.csv": {
+      "rows": 143488,
+      "sha256": "1a87235df272c18bae51f49d1522141403954df354724a25acffc97d0d4c8eff"
+    }
+  },
+  "scene": "scene_0",
+  "top_k": 12,
+  "user_pool": 3401,
+  "schedule": [
+    24
+  ],
+  "fixed": true,
+  "min_valid_rate": 0.99,
+  "requests_per_level": 48000,
+  "warmup_per_level": 250,
+  "socket_timeout_seconds": 5,
+  "levels": [
+    {
+      "concurrency": 24,
+      "attempts": 48000,
+      "driver_cpu_percent_of_core": 10.63,
+      "mean_in_flight": 23.97,
+      "warmup_outcomes": {
+        "ok": 250
+      },
+      "outcomes": {
+        "http_500": 13,
+        "ok": 47987
+      },
+      "elapsed_seconds": 110.270555,
+      "qps": 435.29,
+      "valid_qps": 435.18,
+      "valid": 47987,
+      "full_lists": 47987,
+      "valid_items": 575844,
+      "p50_ms": 54.068,
+      "p95_ms": 69.406,
+      "p99_ms": 78.647,
+      "graph_counter_deltas": {
+        "FAILED CollectorNode": 13,
+        "FAILED CombineNode": 13,
+        "FAILED OperationNode": 13,
+        "FAILED RankNode": 13,
+        "TIMED_OUT BlackNode": 13,
+        "executions": 48000
+      }
+    }
+  ],
+  "assessment": {
+    "stop": "fixed_complete",
+    "peak_valid_qps_clients": 24,
+    "best_passing_clients": 24
+  }
+}

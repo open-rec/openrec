@@ -36,11 +36,24 @@ def matched_levels(baseline, candidate):
     return pairs
 
 
+def run_labels(baseline, candidate):
+    versions = baseline["distribution"], candidate["distribution"]
+    if versions[0] != versions[1]:
+        return versions
+    # Two builds can share a development version. Label the input order even
+    # when a repeat used identical revisions.
+    refs = [str(report.get("rec_server_ref") or "")[:7] for report in (baseline, candidate)]
+    if all(refs) and refs[0] != refs[1]:
+        return f"Baseline · {refs[0]}", f"Candidate · {refs[1]}"
+    return "Baseline", "Candidate"
+
+
 def comparison(baseline, candidate):
     pairs = matched_levels(baseline, candidate)
     threshold = baseline["min_valid_rate"]
+    first, second = run_labels(baseline, candidate)
     lines = [
-        f'## {baseline["mode"].capitalize()} · {baseline["distribution"]} → {candidate["distribution"]}',
+        f'## {baseline["mode"].capitalize()} · {first} → {second}',
         "",
         f"Matched {len(pairs)} levels at {baseline['requests_per_level']:,} requests each. "
         f"Δ QPS requires both valid rates to reach {threshold:.2%}.",
@@ -67,7 +80,7 @@ def comparison_svg(baseline, candidate):
     left, right = 82, width - 40
     xs = [left + (i + 0.5) * (right - left) / len(pairs) for i in range(len(pairs))]
     mode = escape(baseline["mode"].capitalize())
-    labels = [escape(r["distribution"]) for r in (baseline, candidate)]
+    labels = [escape(label) for label in run_labels(baseline, candidate)]
     colors = ("#5e6687", "#00745b")
     threshold = baseline["min_valid_rate"]
     elements = [
