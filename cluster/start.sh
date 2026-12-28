@@ -203,7 +203,7 @@ if docker exec spark-master test -f "${SPARK_PID_FILE}"; then
   docker exec spark-master kill -0 "${old_spark_pid}" 2>/dev/null \
     && die "Spark data-processor is already running (container pid ${old_spark_pid})"
 fi
-docker cp "${BUILD_DIR}/data-processor/spark/target/rec-spark-0.2.3.jar" \
+docker cp "${BUILD_DIR}/data-processor/spark/target/rec-spark-0.2.5.jar" \
   spark-master:/tmp/openrec-data-processor.jar
 # The driver passes the TLS configuration to the distributed item sinks.
 OPENREC_ES_PASSWORD="$(docker exec elasticsearch printenv ELASTIC_PASSWORD)"

@@ -302,3 +302,8 @@ body {
 }
 .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 .toast.err { background: #a3282d; }
+
+#decision { font-size: 13px; padding: 8px 4%; background: #eef4fd; color: #274266; overflow-wrap: anywhere; }
+#decision.preview { background: #fff3da; color: #794513; }
+#experiment { max-width: 220px; }
+#groupControl[hidden] { display: none; }

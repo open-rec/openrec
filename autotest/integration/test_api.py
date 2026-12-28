@@ -1,10 +1,11 @@
 from openrec_test.lifecycle import cleanup_guard
 import copy
+import re
 import time
 
 import pytest
 
-from openrec_test.client import business
+from openrec_test.client import business, eventually
 
 
 def test_health_and_contracts(clients, mode):
@@ -300,3 +301,85 @@ def test_prometheus_metrics(clients, mode):
     assert "openrec_" in clients["server"].request("/actuator/prometheus")
     if mode == "cluster":
         assert "openrec_rank_" in clients["rank"].request("/metrics")
+
+
+def test_experiment_identity_and_web_preview(clients, user, unique_id, push, mode):
+    """Opt-in audience prevents test clients from capturing normal traffic."""
+    console, web = clients["console"], clients["web"]
+    path = "/api/experiments"
+    catalog = console.request(path)
+    if any(e["state"] in ("running", "promoted") and e["plan"]["scene"] == "scene_0"
+           for e in catalog["experiments"]):
+        pytest.skip("scene_0 already has an active experiment")
+    body = {"key": unique_id, "definition": {
+        "name": unique_id, "owner": "autotest", "hypothesis": "verify A/A",
+        "scene": "scene_0", "attribute": "testCohort", "value": unique_id,
+        "trafficBps": 10000}}
+    created = console.request(path, body)
+    identity = created["ab_id"]
+    assert created == console.request(path, body)
+
+    def state():
+        return next(r for r in console.request(path)["experiments"] if r["plan"]["ab_id"] == identity)
+
+    def change(action):
+        current = state()
+        return console.request(f"{path}/{identity}/actions", {
+            "action": action, "key": unique_id + action, "actor": "autotest",
+            "reason": "verify experiment lifecycle", "sampleUser": user,
+            "expectedRevision": current["plan"]["revision"], "expectedVersion": current["version"]})
+
+    def listing():
+        return [r["ab_id"] for r in web.request(path)["activeExperiments"]]
+
+    try:
+        assert re.fullmatch(r"[0-9a-f]{8}", identity)
+        assert identity not in listing()
+        change("start")
+        assert listing().count(identity) == 1
+        request = {"userId": user, "scene": "scene_0", "type": "click", "size": 5,
+                   "params": {"placement": "guess", "testCohort": unique_id}}
+        preview = console.request(f"{path}/{identity}/preview", {
+            "userId": user, "scene": "scene_0", "params": request["params"]})
+        assert preview["matched"] and preview["context"]["group_id"] in ("A", "B")
+        before = web.request("/api/state", params={"userId": user})["counters"]
+        params = {"userId": user, "scene": "scene_0", "ab_id": identity, "revision": 1, "group_id": "B"}
+        manual = web.request("/api/tab/guess", params=params)
+        assert manual["context"]["source"] == "preview" and manual["context"]["group_id"] == "B"
+        assert manual["context"]["ab_id"] == identity and manual["count"] > 0
+        assert web.request("/api/state", params={"userId": user})["counters"] == before
+        result = business(clients["server"].request("/api/recommend/item", {
+            "requestId": unique_id, "body": request}))
+        assert result["context"]["group_id"] == preview["context"]["group_id"]
+        assert result["context"]["ab_id"] == identity and result["context"]["source"] == "experiment"
+        assert result["context"]["traceId"] != manual["context"]["traceId"]
+        context = result["context"]
+        assert context["requestId"] == unique_id
+        feedback = {"userId": user, "itemId": result["results"][0]["id"], "scene": request["scene"],
+                    "position": 1, "time": str(int(time.time())), "value": "1",
+                    "traceId": context["traceId"], "requestId": context["requestId"]}
+        for action in ("expose", "click", "click"):
+            # Retry the same logical click. Both ingestion paths must attribute it once.
+            push("event", "INSERT", [dict(feedback, type=action, eventId=unique_id + action)])
+
+        reports = f"{path}/{identity}/reports"
+        arm = context["group_id"]
+        # The decision and behavior streams commit independently in Cluster.
+        report = eventually(
+            lambda: console.request(reports, method="POST", params={"revision": 1}),
+            lambda data: data["groups"][arm]["clicked"] > 0,
+            timeout=180 if mode == "cluster" else 5, interval=5)
+        assert report["cluster"] == (mode == "cluster")
+        assert report["blockers"], "an incomplete A/A test must not qualify for promotion"
+        stats = report["groups"][arm]
+        assert all(stats[key] == 1 for key in ("requests", "users", "cards", "clicked", "converters", "items")), stats
+        assert stats["invalid"] == stats["missing"] == 0, stats
+        assert report["groups"]["B" if arm == "A" else "A"]["requests"] == 0
+        history = console.request(reports, params={"revision": 1, "report_id": report["id"]})
+        assert report["id"] in history["batches"] and history["report"] == report
+        change("pause")
+        assert identity not in listing()
+        web.request("/api/tab/guess", params=params, expected=409)
+    finally:
+        with cleanup_guard():
+            change("stop")

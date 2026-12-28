@@ -61,7 +61,7 @@ def test_model_training_deployment_rollback_copy(training_scene, clients, page, 
     original = api.request("/api/models/releases/global")["active"]
     assert original and original.get("version"), "requires an active version to restore; run rank-model first"
     (artifacts / "original-model.json").write_text(json.dumps(original, indent=2))
-    console(page, clients, "Rank Model")
+    console(page, clients, "排序模型")
     versions = []
     try:
         for model_type in ["lr", "fm", "lightgbm"]:

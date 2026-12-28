@@ -13,6 +13,11 @@ server-side warmup, waits for `/ready`, sends a ranked recommendation, and then 
 user mutation through Kafka -> data-processor -> Redis. Bootstrap itself does not install Hive
 tables or load the full fixture.
 
+The Spark runner admits one job at a time. When a report or recall job holds
+the slot, rank training retries a rejected submission every five seconds for
+up to 24 retries. Only HTTP 409 with `reason=runner_busy` is safe to retry.
+Inspect the job status before resubmitting after a timeout.
+
 ## Workflow inventory
 
 | DAG | Schedule | Responsibility |

@@ -71,7 +71,13 @@ public class RecommendController {
         @RequestParam(required = false) String userId,
         @RequestParam(required = false) Integer size,
         @RequestParam(required = false) String itemId,
-        @RequestParam(defaultValue = "default") String ab) {
+        @RequestParam(required = false) String ab,
+        @RequestParam(value = "ab_id", required = false) String id,
+        @RequestParam(required = false) Integer revision,
+        @RequestParam(value = "group_id", required = false) String group) {
+        if ((id != null && !"guess".equals(name)) || (id == null && (revision != null || group != null))) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
+        }
 
         String s = isBlank(scene) ? defaultScene : scene;
         String u = isBlank(userId) ? defaultUserId : userId;
@@ -82,12 +88,13 @@ public class RecommendController {
         body.put("scene", s);
         body.put("userId", u);
         body.put("personalized", false);
-        body.put("experiment", ab);
+        RecommendService.Page page = null;
 
         List<ScoredId> ids;
         switch (name) {
             case "guess":
-                ids = recommendService.guessYouLike(s, u, n, ab);
+                page = recommendService.fetch(s, u, n, null, ab, id, revision, group);
+                ids = page.ids();
                 body.put("source", VIA_SDK);
                 body.put("note", "triggers come from this user's click history — feedback shows up here");
                 body.put("personalized", true);
@@ -100,7 +107,8 @@ public class RecommendController {
                     body.put("items", Collections.emptyList());
                     return body;
                 }
-                ids = recommendService.related(s, u, itemId, n, ab);
+                page = recommendService.fetch(s, u, n, itemId, ab, null, null, null);
+                ids = page.ids();
                 body.put("triggerItemId", itemId);
                 body.put("source", VIA_SDK);
                 body.put("note", "the selected item is sent as an explicit trigger");
@@ -125,7 +133,17 @@ public class RecommendController {
                 return body;
         }
 
+        if (page != null && page.context() != null) {
+            body.put("experiment", page.context().getRuntime());
+            body.put("context", page.context());
+            if (id != null) body.put("source", "rec-server / 指定体验 · 只读");
+        }
         List<ItemView> items = itemService.resolve(ids);
+        Map<String, Integer> positions = new LinkedHashMap<>();
+        for (int i = 0; i < ids.size(); i++) {
+            positions.putIfAbsent(ids.get(i).getId(), i + 1);
+        }
+        items.forEach(item -> item.setPosition(positions.getOrDefault(item.getId(), 0)));
 
         // In standalone, rendering a card counts as exposing it. DAG-backed tabs get this from
         // Collector and direct-table tabs need the same fallback here. Cluster uses browser-visible

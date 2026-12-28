@@ -22,11 +22,11 @@ shutdown. Treat resolved Compose output as sensitive.
 | CPU affinity | Elasticsearch shares `OPENREC_STANDALONE_CPUSET` with rec-server when set | Unchanged |
 | Grafana | OpenRec dashboard, console embedding and anonymous Viewer access on the development network | Same dashboard and permissions |
 | Prometheus | rec-server plus infrastructure | Adds rank-engine |
-| Kafka | Inactive | The initializer creates item, user and event topics. Cluster smoke checks replication factor 3 for all three. |
+| Kafka | Inactive | The initializer creates item, user, event and experiment topics. Cluster smoke checks replication factor 3 for all four. |
 | Airflow | Inactive | Mounts the distribution DAGs and read-only DAG configuration. Only the LocalExecutor scheduler receives `SERVING_GRAPH_TOKEN`. |
 
 Set the same `SERVING_GRAPH_TOKEN` for the complete cluster startup to override the example
-value. Add extra topics through `KAFKA_TOPICS` by including all three OpenRec topics in the
+value. Add extra topics through `KAFKA_TOPICS` by including all four OpenRec topics in the
 comma-separated list. The wrapper scopes `COMPOSE_FILE` and the DAG path to the infrastructure
 process. The application containers are assembled separately.
 
@@ -38,10 +38,29 @@ The [Standalone startup script](../standalone/README.md#cpu-placement-on-large-l
 chooses CPUs on large NUMA hosts. The platform wrapper alone only applies an
 explicitly provided CPU list. An empty value leaves placement to Docker.
 
+## Reading the online dashboard
+
+The Grafana dashboard reports Prometheus scrape status for configured jobs.
+Standalone tracks rec-server, Redis and Elasticsearch. Cluster adds Kafka, HBase
+and rank-engine. After switching modes with retained volumes, old series can
+remain visible during the Prometheus lookback window.
+A component with both reachable and unreachable targets shows partial failure.
+The HBase panel separately reports endpoint probes. Cluster shows ranking model
+load state for item and user targets independently. Missing series are left empty.
+
+API Error Ratio groups failures by Runtime and divides by completed API calls
+in the same interval, using the API timer count. A window with completions and
+no errors shows 0%. A window with no completions has no ratio. The display is
+bounded to 0–100%. Elasticsearch shows node heap usage relative to the JVM heap
+limit and the share of active shards among active, initializing and unassigned
+shards. A single-node deployment may have all primaries available while replicas
+are unassigned.
+
 ## Cluster ingestion
 
 The default platform creates 12 partitions per topic with three replicas. The server
-keys items by item ID, users by user ID and events by source user ID. Topic auto-creation
+keys items by item ID, users by user ID, events by source user ID and experiment facts by
+recommendation trace ID. Experiment records have their own history-only stream. Topic auto-creation
 is disabled. A version 1 update carries the mutation time in milliseconds.
 
 ```json

@@ -1,0 +1,5 @@
+{
+  "version": "0.2.5",
+  "en": "Run an online A/B test with two versioned serving graphs. Preview either group in the Web Demo, then compare attributed exposures and clicks in the console.",
+  "zh-CN": "在「在线AB实验」中为两组流量绑定不同版本的推荐图，在 Web Demo 中独立预览，再回到控制台按实验修订对比真实曝光和点击。"
+}

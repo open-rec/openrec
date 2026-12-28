@@ -12,7 +12,7 @@ services:
       - ${OPENREC_PLATFORM_DIR:?}/monitoring/rank-engine.yml:/etc/prometheus/scrape.d/rank-engine.yml:ro
   kafka-init:
     environment:
-      KAFKA_TOPICS: ${KAFKA_TOPICS:-item,user,event}
+      KAFKA_TOPICS: ${KAFKA_TOPICS:-item,user,event,experiment}
   airflow-scheduler:
     # LocalExecutor runs authenticated warmup tasks in the scheduler.
     environment:

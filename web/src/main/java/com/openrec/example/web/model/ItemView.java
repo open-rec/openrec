@@ -7,6 +7,7 @@ import lombok.Data;
 /** One card on the page: the item as stored in Redis, plus how it was scored. */
 @Data
 public class ItemView {
+    private int position;
 
     private String id;
     private String title;

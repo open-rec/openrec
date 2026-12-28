@@ -39,12 +39,14 @@ public class FeedbackController {
         private String type;
         /** dwell seconds for stay, ignored otherwise */
         private String value;
+        private FeedbackService.Attribution attribution;
     }
 
     @Data
     public static class BatchFeedbackReq {
         private String userId;
         private List<String> itemIds;
+        private List<FeedbackService.Attribution> attributions;
         private String scene;
         private String type;
     }
@@ -62,7 +64,7 @@ public class FeedbackController {
         String userId = orDefault(req.getUserId(), defaultUserId);
         String scene = orDefault(req.getScene(), defaultScene);
 
-        boolean ok = feedbackService.report(userId, req.getItemId(), scene, req.getType(), req.getValue());
+        boolean ok = feedbackService.report(userId, req.getItemId(), scene, req.getType(), req.getValue(), req.getAttribution());
         body.put("ok", ok);
         body.put("type", req.getType());
         body.put("itemId", req.getItemId());
@@ -84,7 +86,7 @@ public class FeedbackController {
         }
         String userId = orDefault(req.getUserId(), defaultUserId);
         String scene = orDefault(req.getScene(), defaultScene);
-        boolean ok = feedbackService.reportBatch(userId, scene, req.getItemIds(), req.getType());
+        boolean ok = feedbackService.reportBatch(userId, scene, req.getItemIds(), req.getType(), req.getAttributions());
         body.put("ok", ok);
         body.put("type", req.getType());
         body.put("count", req.getItemIds().size());

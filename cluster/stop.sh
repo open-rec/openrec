@@ -43,7 +43,7 @@ stop_pid_file() {
 # Stop only processes owned by this example and verify the jar marker before signalling, so a
 # reused PID or unrelated service is never killed.
 stop_pid_file "cluster Web Demo" "${CLUSTER_STATE_DIR}/web.pid" \
-  -e "rec-example-web-0.2.4.jar" -e "rec-example-web-0.2.3.jar"
+  -e "rec-example-web-0.2.5.jar" -e "rec-example-web-0.2.4.jar" -e "rec-example-web-0.2.3.jar"
 # Compatibility cleanup for clusters started before rec-server moved to Compose.
 stop_pid_file "legacy cluster rec-server" "${CLUSTER_STATE_DIR}/rec-server.pid" "rec-server-0.2.3.jar"
 

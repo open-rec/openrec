@@ -1,56 +1,74 @@
-# OpenRec v0.2.4 validation
+# OpenRec v0.2.5 validation
 
 ## Scope
 
-The release changes the distribution and rec-console. The six other pinned
-repositories match v0.2.3. The [previous measurements](https://github.com/open-rec/openrec/blob/v0.2.3/release/VALIDATION.md)
-describe the serving stack tested for that release. They do not measure this
-candidate.
+This release verifies the recommendation and feedback path on the sample
+fixture. [Historical studies](../docs/validation.md) retain their original
+dataset, hardware and version. A functional A/A exercise cannot establish
+a statistically significant lift or validate long-running production traffic.
 
-## Local regression checks
+## Local regression
 
-- Console lint, 115 backend tests including the Elasticsearch lifecycle
-  cases, 10 frontend tests and the production frontend build passed.
-- Before versioning, 30 Cluster and 9 Standalone console browser and API
-  checks exercised the UI with isolated upstream services. Cluster checks
-  included the unified Airflow page, DAG configuration and confirmation dialogs.
-  These tests complement the full deployment workflows below.
-- 89 script tests, 47 benchmark tests, 46 evaluation tests and 27 autotest
-  runner tests passed. The benchmark test that needs PySpark ran in the Spark
-  4.0.4 container. The fixture split produced 886 cases for the popularity baseline.
-- Java 21 builds, rank and SDK contracts, and the Python, Flink and Spark feature
-  parity checks passed. The sample model bundle passed checksum verification
-  and installation into an empty directory.
-- The Airflow catalog is checked against the console snapshot. The startup
-  suite exercises port conflicts and launch locking without stopping a live
-  deployment.
+- Java 21 service, SDK, stream processor, initializer and Web Demo builds
+  and tests. The SDK checks also cover the Go and Python clients.
+- 126 console backend tests with Elasticsearch, 18 frontend tests and a
+  production build. Rank-engine ran 188 tests on an NVIDIA H20.
+- 218 algorithm tests including Spark. The evaluation and benchmark suites
+  ran 46 and 47 tests respectively. The popularity baseline used 886 cases.
+- 105 distribution checks, 27 autotest runner tests and 35 experiments tests.
+  The feature catalog, Airflow workflow catalog and feature parity checks across
+  Python, Spark and Flink passed. Java unit runs excluded four cases requiring
+  external services or a separate embedding fixture.
+- Rebuilt the sample models from raw inputs on CPU, packed 39 artifacts and
+  installed them in an empty directory. Standalone then started with that bundle.
 
-## Reproduce the checks
+## Live checks
 
-Use a fresh workspace with the [companion sources](COMPONENTS.md). Run the
-following from the distribution directory with dependencies installed. The
-full suites modify their fixtures and must use disposable deployments.
+The local runs used separate Docker networks, volumes and port namespaces
+to preserve an existing installation. The launchers reused local images with
+the current service sources. Chromium drove the Web Demo and console.
+
+- Standalone passed 15 API, 12 demo and 19 browser checks. The runner skips
+  Cluster-only capabilities in this mode.
+- Cluster passed 31 API, 12 demo, 29 browser and one model lifecycle test
+  across the full run and the suites repeated after fixes. The model test
+  trained and deployed LR, FM and LightGBM, checked online scores, rolled
+  back and restored the original model.
+- Cluster exercised Kafka, the Spark streaming processor, entity deletion,
+  online feature refresh, Hive analytics and the daily Airflow recall DAG.
+  It verified Elasticsearch alias switches and live recommendations, trained
+  LR and FM while inference was stopped, then published, rolled back and
+  restarted inference. Flink was covered by tests and a platform smoke check.
+- Grafana loaded 20 panels and Prometheus accepted all 25 queries in each
+  mode. Standalone excludes the absent Kafka and HBase exporters. Cluster
+  retains the exporters and both ranking model targets.
+- The feedback regression waits for a visible card to reach the serving store
+  before testing reset. In Cluster the browser and streaming processor report
+  exposures asynchronously.
+- In each mode, two users were assigned to opposite A/A groups. Each had
+  one attributed exposure. One user sent the same click twice. Only that
+  group recorded a single conversion. Opposite-group manual previews did
+  not affect the totals. Both reports blocked promotion as expected.
+- A live Spark report overlapped an Airflow training request. The runner
+  rejected three submissions before execution and then accepted the same
+  revision. The report and the training job both completed. Tests cover
+  bounded retries and immediate failure on ambiguous responses.
+
+## Reproduce
+
+Use a disposable host with the [pinned sources](COMPONENTS.md). Follow the
+[autotest guide](../autotest) for dependencies and test users. Run each mode
+separately and stop it before switching.
 
 ```bash
-python3 scripts/release/validate_distribution.py --require-immutable
-./scripts/ci/validate.sh
-python3 -m unittest discover -s scripts/tests
-python3 -m unittest discover -s benchmark/tests -t .
-python3 -m unittest discover -s evaluation/tests -t .
-python3 scripts/ci/verify_rank_feature_contract.py
-python3 scripts/ci/verify_sdk_feature_contract.py
-./scripts/ci/build-components.sh
-./scripts/ci/verify-feature-parity.sh
+./autotest/run.sh standalone --suite full --start
+./standalone/stop.sh --with-storage
+./autotest/run.sh cluster --suite full --start
 ```
 
-## GitHub Actions
+## Release checks
 
-Use the [release branch history](https://github.com/open-rec/openrec/actions?query=branch%3Arelease%2F0.2.4)
-to check [Quality](https://github.com/open-rec/openrec/actions/workflows/quality.yml),
-[Standalone E2E](https://github.com/open-rec/openrec/actions/workflows/standalone-e2e.yml)
-and [Cluster E2E](https://github.com/open-rec/openrec/actions/workflows/cluster-e2e.yml).
-All three must pass on the tagged commit before
-[publication](https://github.com/open-rec/openrec/actions/workflows/release.yml).
-The [CI guide](../docs/ci.md) explains the shared-runner overrides.
-See the [previous validation record](https://github.com/open-rec/openrec/blob/v0.2.3/release/VALIDATION.md)
-for v0.2.3.
+Check the exact revision in [GitHub Actions](https://github.com/open-rec/openrec/actions)
+for Quality, Standalone E2E and Cluster E2E. Before publishing, the release
+workflow checks public component ancestry, both organization profiles and
+the experiment compatibility lock, then verifies the source and CPU model bundles.

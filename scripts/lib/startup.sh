@@ -172,7 +172,7 @@ openrec_start_web() {
   if command -v setsid >/dev/null 2>&1; then launch+=(setsid); fi
   if [[ "$MODE" == cluster ]]; then attempts=90; fi
   port_in_use 12345 && die "Web Demo port 12345 is already occupied"
-  "${launch[@]}" "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.4.jar" \
+  "${launch[@]}" "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.5.jar" \
     --server.port=12345 "$@" 9>&- </dev/null >"${LOG_DIR}/web.log" 2>&1 &
   pid=$!
   echo "$pid" >"${STATE_DIR}/web.pid"

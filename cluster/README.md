@@ -315,7 +315,7 @@ and retry settings through the shared `openrec-dag-config` volume. Airflow mount
 configuration read-only; the Python DAG source remains read-only and arbitrary Python editing is
 not exposed in the browser.
 
-The rec-console Serving Graph module reads the active online graph from rec-server, renders its
+The **Runtime 方案** tab under [在线AB实验](../docs/online-experiments.md) reads the active online graph from rec-server, renders its
 node and edge topology, edits individual node settings, and publishes a complete graph snapshot.
 rec-server performs the final structural and Java-class validation before atomically applying it;
 accepted versions are retained by rec-console for rollback.
@@ -342,7 +342,7 @@ and a global scope over two fixture scenes. It stops rank-engine before catalog 
 verifies both models finish while inference remains stopped and the active release is unchanged,
 then restores inference and explicitly publishes versions and checks fitted sidecars, release metadata and checksums, FM scores returned through the
 rec-server online DAG, and rollback to the LR version. Model releases are also visible under the
-rec-console **Rank Model** page. The script also verifies the retired `/model/train` endpoint
+rec-console **排序模型** page. The script also verifies the retired `/model/train` endpoint
 returns 404 and that the rolled-back version survives a rank-engine restart.
 
 Deploy the updated rec-algorithm runner, rec-console and rank-engine together. Catalog endpoints

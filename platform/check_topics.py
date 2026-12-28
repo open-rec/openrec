@@ -9,7 +9,7 @@ def check(lines):
         topic = re.search(r"\bTopic:\s+(\S+)", line)
         if topic and re.search(r"\bReplicationFactor:\s+3\b", line):
             replicated.add(topic.group(1))
-    missing = {"item", "user", "event"} - replicated
+    missing = {"item", "user", "event", "experiment"} - replicated
     if missing:
         raise SystemExit("missing Kafka topics or unexpected replication factor: " + ", ".join(sorted(missing)))
 

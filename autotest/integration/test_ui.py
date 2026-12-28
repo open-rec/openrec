@@ -82,6 +82,10 @@ def test_demo_detail_related_back(user, clients, page):
 @pytest.mark.parametrize("scope", ["id", "category", "tags"])
 def test_demo_dislikes_and_reset(user, clients, page, poll, scope):
     demo(page, clients, user)
+    # Cluster records a visible card only after the browser dwell threshold
+    # and the streaming projection. Establish a key to delete before resetting.
+    poll(lambda: clients["web"].request("/api/state", params={"userId": user, "scene": "scene_0"}),
+         lambda value: value["counters"]["expose"] > 0)
     page.locator('#grid [data-act="feedback"]').first.click()
     response(page, "/api/feedback", lambda: page.locator(f'#grid [data-act="dislike-{scope}"]').first.click(), "POST", "dislike")
     poll(lambda: clients["web"].request("/api/state", params={"userId": user, "scene": "scene_0"}),
@@ -111,22 +115,61 @@ def test_console_entity_search(user, clients, page, kind):
     value = response(page, "/api/entities/", lambda: page.get_by_role("button", name="查询", exact=True).click())
     if kind != "EVENT":
         assert value["id"] == identity, value
+        expect(page.locator(".entity-details dl").first).to_contain_text(identity)
+        page.get_by_text("原始 JSON", exact=True).click()
+        expect(page.locator(".entity-json")).to_contain_text(identity)
+        if kind == "USER":
+            events = response(page, "/api/entities/events?", page.get_by_role("button", name="查看用户行为 →").click)
+            assert events["user_id"] == identity and events["event_type"] == "*"
+            expect(page.get_by_role("table", name="行为明细")).to_be_visible()
     else:
         assert value is not None
+        page.get_by_label("筛选物品 ID").fill("not-an-item-" + user)
+        expect(page.get_by_role("table", name="行为明细").locator(".empty")).to_be_visible()
+        page.get_by_label("物品 ID（精确）").fill("item_2")
+        page.get_by_label("开始时间（本地）").fill("2026-01-01T00:00")
+        page.get_by_label("结束时间（本地）").fill("2026-01-02T00:00")
+        filtered = response(page, "/api/entities/events?", page.get_by_role("button", name="查询", exact=True).click)
+        assert all(row["id"] == "item_2" for row in filtered["events"])
+
+
+@pytest.mark.parametrize("kind", ["USER", "ITEM"])
+def test_console_entity_discovery(page, clients, kind):
+    console(page, clients, "实体排查")
+    page.get_by_role("button", name=kind, exact=True).click()
+    page.get_by_role("button", name="条件检索").click()
+    page.get_by_label("场景", exact=True).fill("scene_0")
+    path = "/api/entities/" + kind.lower() + "s?"
+    listing = response(page, path, page.get_by_role("button", name="查询", exact=True).click)
+    assert 0 < listing["checked"] <= 10 and listing["rows"]
+    first = listing["rows"][0]
+    assert first["scene"] == "scene_0"
+    if listing["next"]:
+        second = response(page, path, page.get_by_role("button", name="下一页").click)
+        assert first["id"] not in {row["id"] for row in second["rows"]}
+        response(page, path, page.get_by_role("button", name="上一页").click)
+    page.locator("tbody tr").first.get_by_role("button", name=first["id"], exact=True).click()
+    dialog = page.get_by_role("dialog")
+    expect(dialog.locator(".entity-details")).to_contain_text(first["id"])
+    dialog.get_by_role("button", name="关闭").click()
+    if kind == "USER":
+        events = response(page, "/api/entities/events?", page.get_by_role("button", name="查看行为").first.click)
+        assert events["user_id"] == first["id"] and events["scene"] == first["scene"]
 
 
 def test_console_graph_editor_publish_rollback(page, clients, unique_id):
     # Exercise the longest supported experiment name in both the card and dialog.
     unique_id = unique_id.ljust(64, "x")
     api = clients["console"]
-    console(page, clients, "Serving Graph")
+    console(page, clients, "在线AB实验")
+    page.get_by_role("button", name="Runtime 方案", exact=True).click()
     expect(page.locator(".graph-node").first).to_be_visible()
     for label in ["适应窗口", "＋", "−", "1:1"]:
         page.get_by_role("button", name=label, exact=True).click()
     try:
-        page.get_by_placeholder("实验名，例如 test1 或 rank_v2").fill(unique_id)
-        response(page, "/api/serving-graph/experiments", lambda: page.get_by_role("button", name="新增实验", exact=True).click(), "POST")
-        button = page.get_by_role("button", name="发布实验 " + unique_id, exact=True)
+        page.get_by_placeholder("方案名，例如 test1 或 rank_v2").fill(unique_id)
+        response(page, "/api/serving-graph/experiments", lambda: page.get_by_role("button", name="新增方案", exact=True).click(), "POST")
+        button = page.get_by_role("button", name="发布方案 " + unique_id, exact=True)
         expect(button).to_be_enabled()
         card = page.locator(".experiment-select").filter(has_text=unique_id)
         expect(card).to_be_visible()
@@ -153,13 +196,13 @@ def test_console_graph_editor_publish_rollback(page, clients, unique_id):
             expect(dialog).to_have_count(0)
             expect(button).to_be_focused()
             assert not writes
-        first = confirmed_response(page, "/api/serving-graph/publish", button.click, "发布实验", unique_id)
+        first = confirmed_response(page, "/api/serving-graph/publish", button.click, "发布方案", unique_id)
         assert len(writes) == 1
         field.fill(str(int(field.input_value()) + 1))
-        confirmed_response(page, "/api/serving-graph/publish", button.click, "发布实验", unique_id)
+        confirmed_response(page, "/api/serving-graph/publish", button.click, "发布方案", unique_id)
         row = page.locator(".history-list > div").filter(has_text=first["version"])
         confirmed_response(page, "/api/serving-graph/rollback", row.get_by_role("button", name="回滚至此").click,
-                           "回滚实验", first["version"])
+                           "回滚方案", first["version"])
         assert api.request("/api/serving-graph", params={"experiment": unique_id})["version"] == first["version"]
     finally:
         with cleanup_guard():
@@ -168,6 +211,9 @@ def test_console_graph_editor_publish_rollback(page, clients, unique_id):
 
 def test_console_monitor_dashboard(page, clients):
     console(page, clients, "监控大盘")
+    expect(page.locator(".scrape-status")).to_contain_text("rec-server", timeout=60000)
+    page.get_by_label("大盘时间范围").select_option("6h")
+    assert "from=now-6h" in page.get_by_role("link", name="在 Grafana 中打开 ↗").get_attribute("href")
     expect(page.frame_locator("iframe").locator("body")).to_contain_text("API QPS by AB", timeout=60000)
 
 
@@ -263,6 +309,11 @@ def test_console_recall_preview(page, clients, channel, label):
     page.locator(".tab").filter(has_text=label).click()
     panel = page.locator(".recall-preview")
     expect(panel).to_contain_text(label)
+    listing = clients["console"].request("/api/recall/releases/" + channel)
+    expect(page.locator(".alias")).to_contain_text(listing["alias"])
+    if listing["rollback_target"]:
+        previous = page.locator(".release").filter(has_text=listing["rollback_target"])
+        expect(previous).to_contain_text("回滚目标")
     panel.get_by_label("场景").fill("scene_0")
     with page.expect_response(lambda r: f"/api/recall/preview/{channel}?" in r.url) as pending:
         panel.get_by_role("button", name="查询榜单").click()
@@ -271,6 +322,11 @@ def test_console_recall_preview(page, clients, channel, label):
     assert isinstance(rows, list) and len(rows) <= 10
     if rows:
         expect(panel.locator("tbody tr td:nth-child(2)")).to_have_text([row["id"] for row in rows])
+        panel.locator("tbody tr").first.get_by_role("button").click()
+        dialog = page.get_by_role("dialog", name="物品详情")
+        expect(dialog).to_contain_text(rows[0]["id"])
+        dialog.get_by_role("button", name="关闭").click()
+        expect(dialog).to_have_count(0)
     else:
         expect(panel.locator(".empty")).to_be_visible()
 
@@ -304,11 +360,23 @@ def test_console_analytics_query_refresh(page, clients):
     for label in ["查询", "↻ 强制刷新"]:
         value = response(page, "/api/analytics/business", lambda: page.get_by_role("button", name=label, exact=True).click())
         assert "summary" in value and "daily" in value, value
+    page.get_by_role("button", name="每日明细").click()
+    export = page.get_by_role("button", name="导出每日 CSV")
+    if value["daily"]:
+        expect(page.get_by_role("table", name="每日指标").locator("tbody tr")).to_have_count(len(value["daily"]))
+        with page.expect_download() as download:
+            export.click()
+        assert len(download.value.path().read_text().splitlines()) == len(value["daily"]) + 1
+    else:
+        expect(export).to_be_disabled()
+    page.get_by_role("button", name="近 7 天").click()
+    expect(page.locator(".report-scope")).to_contain_text("上次结果")
 
 
 @pytest.mark.cluster
 def test_console_model_tabs_and_target(page, clients):
-    console(page, clients, "Rank Model")
+    console(page, clients, "排序模型")
+    expect(page.get_by_role("heading", name="排序模型", exact=True)).to_be_visible()
     for target in ["user", "item"]:
         response(page, "/api/models/releases/global?target_type=" + target,
                  lambda: page.get_by_label("排序目标", exact=True).select_option(target))
@@ -323,6 +391,16 @@ def test_console_model_tabs_and_target(page, clients):
             elif label == "在线部署":
                 expected = "用户排序" if target == "user" else "物品排序"
                 expect(page.locator(".graph-status")).to_contain_text(expected)
+                expect(page.locator(".runtime-source")).to_be_visible()
+                comparison = page.get_by_role("table", name="排序版本对比")
+                expect(comparison).to_have_count(0)
+                boxes = page.locator(".compare-option input")
+                if boxes.count() >= 2:
+                    boxes.nth(0).check()
+                    boxes.nth(1).check()
+                    expect(comparison).to_contain_text("验证 AUC")
+                    page.get_by_role("button", name="清空对比", exact=False).click()
+                    expect(comparison).to_have_count(0)
     # Lifecycle training/deployment is separately exercised by rank-model acceptance.
 
 
@@ -330,18 +408,19 @@ def test_console_experiment_controls(page, clients, unique_id):
     api = clients["console"]
     deleted = False
     try:
-        console(page, clients, "Serving Graph")
-        page.get_by_placeholder("实验名，例如 test1 或 rank_v2").fill(unique_id)
-        response(page, "/api/serving-graph/experiments", lambda: page.get_by_role("button", name="新增实验", exact=True).click(), "POST")
+        console(page, clients, "在线AB实验")
+        page.get_by_role("button", name="Runtime 方案", exact=True).click()
+        page.get_by_placeholder("方案名，例如 test1 或 rank_v2").fill(unique_id)
+        response(page, "/api/serving-graph/experiments", lambda: page.get_by_role("button", name="新增方案", exact=True).click(), "POST")
         confirmed_response(page, "/api/serving-graph/publish",
-                           page.get_by_role("button", name="发布实验 " + unique_id, exact=True).click, "发布实验", unique_id)
+                           page.get_by_role("button", name="发布方案 " + unique_id, exact=True).click, "发布方案", unique_id)
         row = page.locator(".experiment-list article").filter(has_text=unique_id)
         expect(row).to_be_visible()
         for label in ["启用", "关闭"]:
             confirmed_response(page, "/enabled", row.get_by_role("button", name=label, exact=True).click,
-                               label + "实验", unique_id, "PUT")
+                               label + "方案", unique_id, "PUT")
         confirmed_response(page, "/api/serving-graph/experiments/" + unique_id,
-                           row.get_by_role("button", name="删除", exact=True).click, "删除实验", unique_id, "DELETE")
+                           row.get_by_role("button", name="删除", exact=True).click, "删除方案", unique_id, "DELETE")
         deleted = True
         expect(row).to_have_count(0)
     finally:

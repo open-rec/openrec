@@ -1,49 +1,53 @@
-# OpenRec v0.2.4
+# OpenRec v0.2.5
 
-This maintenance release brings Airflow administration into one console page,
-checks both startup modes before expensive work and reorganizes the evaluation
-tools. The serving and training components retain their v0.2.3 revisions.
+## Run an online experiment
 
-## Operate Airflow from one page
+In **在线AB实验**, choose a scene and audience, set the traffic split, and
+bind each group to a published Runtime graph. Eligible **猜你喜欢** requests
+carry the actual group, revision and graph version. The Web Demo lists live
+experiments by their eight-character hexadecimal IDs. Previewing a group
+does not record production exposures or change the user's assignment.
 
-Open **Airflow 自动化** in Cluster. Select a workflow to inspect its dependencies,
-schedule, runs and logs. Edit, publish or roll back the daily item and user
-recall configurations independently. Custom DAGs appear under **其他任务**.
-The existing `/api/airflow` and `/api/dag-configs` routes remain available.
+## Measure feedback
 
-The DAGs and console share a [workflow catalog](https://github.com/open-rec/openrec/blob/v0.2.4/cluster/airflow/README.md#workflow-catalog).
-CI checks the console snapshot against the distribution. The seven console
-pages share request handling and confirmation dialogs. For upstream failures,
-JSON clients can distinguish a timeout (504) from other gateway errors (502).
-If a model activation loses its reply, verify the runtime state before retrying.
+Send explicit exposures and clicks with the original request, trace, item,
+scene and position. The console compares first-list user conversion and
+card CTR by revision, retains earlier calculations and shows reasons that
+block promotion. Standalone provides a bounded diagnostic report in memory.
+Cluster joins both history streams in Spark. Only completed Cluster comparisons
+can qualify for manual promotion. Follow the [A/A walkthrough](https://github.com/open-rec/openrec/blob/v0.2.5/docs/online-experiments.md)
+before directing traffic to a new graph.
 
-## Start and test a deployment
+Entity diagnostics now offer separate user, item and event searches. The
+console also adds recall, ranking and analysis details. Grafana distinguishes
+loaded models from service health and displays errors and JVM usage as ratios.
 
-- Both launchers check port conflicts before preparing models. On hosts with
-  `flock` they prevent concurrent launches from the same checkout.
-- Existing `./benchmark/run.sh` and `./evaluation/run.sh` commands still work.
-  For direct Python invocations, use the module paths in the
-  [benchmark](https://github.com/open-rec/openrec/blob/v0.2.4/benchmark/README.md#module-layout)
-  and [evaluation](https://github.com/open-rec/openrec/blob/v0.2.4/evaluation/README.md#module-layout)
-  guides. For example, run `python3 -m benchmark.load.burst` from the distribution root.
-- Performance and recommendation studies keep their original versions.
-  This release makes no new throughput or ranking quality claims.
+When a Spark report holds the execution slot, the training DAG waits up to
+two minutes for rejected submissions. It only retries an explicit busy response
+issued before execution. Standalone now excludes Kafka and HBase scrape targets.
 
 ## Upgrade and rollback
 
-1. Preserve the current checkout, console history, DAG settings and deployment
-   overrides. Stop the active mode with its existing stop script before switching.
-2. Check out v0.2.4 in a clean workspace. Run `./scripts/release/checkout-components.sh`
-   to obtain the [pinned sources](https://github.com/open-rec/openrec/blob/v0.2.4/release/COMPONENTS.md).
-   Deploy the new console and DAG sources together. Keep the existing volumes.
-3. Start your usual mode. Check readiness, the active serving graph and, in
-   Cluster, both daily workflow configurations. Standalone still runs without
-   Kafka or Airflow. Feature catalog 19 and bootstrap build 21 are unchanged.
+1. Back up console state, graph history, deployment overrides, streaming
+   checkpoints and existing data. Stop the active deployment with its own
+   stop script. Keep a copy of the previous checkout.
+2. In a clean v0.2.5 checkout run `./scripts/release/checkout-components.sh`.
+   Deploy the [seven pinned components](https://github.com/open-rec/openrec/blob/v0.2.5/release/COMPONENTS.md)
+   together. Feature catalog 19 and bootstrap build 21 are unchanged.
+3. Keep management endpoints private and set the same private
+   `SERVING_GRAPH_TOKEN` for the server, console and Web Demo. Use a single
+   console writer with persistent storage and one serving instance. After
+   a server restart, explicitly restore and verify live plans.
+4. In Cluster, apply the updated topic configuration and streaming jobs.
+   Confirm that both `event` and `experiment` history advance before using
+   reports. Standalone runs without Kafka. Existing clients can keep requesting
+   recommendations. Upgrade feedback clients before measuring attribution.
 
-To roll back, stop v0.2.4, restore the previous checkout, matching console,
-DAGs and saved settings, then restart the original mode. No storage schema
-migration is required from v0.2.3.
+To roll back, stop enrollment and remove any promoted routes, save reports
+and stop the deployment. Restore the matching older checkout, console state,
+configuration and compatible checkpoints. Verify readiness and routing
+before resuming traffic. Retain experiment history separately.
 
-The source archive and optional CPU model bundle each have a SHA-256 file.
-Use the [model guide](https://github.com/open-rec/openrec/tree/v0.2.4/model)
-to install or regenerate sample artifacts.
+The source archive and optional [CPU model bundle](https://github.com/open-rec/openrec/tree/v0.2.5/model)
+each include a SHA-256 checksum. See [validation](https://github.com/open-rec/openrec/blob/v0.2.5/release/VALIDATION.md)
+for the scope of functional checks. Earlier benchmarks retain their original versions.

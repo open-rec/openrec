@@ -35,6 +35,15 @@ flowchart TD
 | `bigdata-platform` | Dependency lifecycle and observability | Service names, ports, volumes, health checks |
 | `sdk` | Application integration | Recommendation and push client contract |
 
+## Online experiments
+
+The console publishes an audience, traffic split and two pinned graphs. rec-server
+returns the assignment with each eligible list. Clients retain its request and trace
+IDs and send explicit exposure and feedback events. Manual previews stay outside
+the comparison. Standalone uses a bounded in-memory report. Cluster joins the
+experiment and event streams in Spark. See [online experiments](online-experiments.md)
+for attribution windows, recovery and promotion checks.
+
 ## Standalone data path
 
 1. The loader imports users, items, and events to Redis.

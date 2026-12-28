@@ -89,23 +89,27 @@ def main():
     calls = []
     selection = {"user": ["user.age"], "candidate": ["item.weight"]}
 
-    def request(url, payload):
-        calls.append((url, payload))
+    with patch.object(sys, "path", [str(dag_path.parent), *sys.path]):
+        from openrec_workflows.training import submit_training
+
+    def runner(request, timeout):
+        assert request.get_method() == "POST"
+        payload = json.loads(request.data)
+        calls.append((request.full_url, payload))
         command = rank_command(payload)
-        import json
 
         assert (
             json.loads(command[command.index("--feature-selection") + 1])
             == selection
         )
         assert command[command.index("--scene") + 1] == "global"
-        return {
+        return io.BytesIO(json.dumps({
             "status": "success",
             "manifest": {"version": "test", "feature_selection": selection},
-        }
+        }).encode())
 
     namespace = {
-        "request": request,
+        "submit_training": submit_training,
         "datetime": datetime,
         "timezone": timezone,
     }
@@ -131,9 +135,10 @@ def main():
             "validation_ratio": 0.2,
             "feature_selection": selection,
         }
-        result = namespace["train"](
-            dag_run=SimpleNamespace(conf=config), params=config
-        )
+        with patch("urllib.request.urlopen", side_effect=runner):
+            result = namespace["train"](
+                dag_run=SimpleNamespace(conf=config), params=config
+            )
         assert result["feature_selection"] == selection
         assert calls[-1][1]["model_type"] == model_type
     assert len(calls) == 3

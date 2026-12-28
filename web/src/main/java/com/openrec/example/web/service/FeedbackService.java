@@ -48,13 +48,26 @@ public class FeedbackService {
     @Autowired
     private StringRedisTemplate redis;
 
+    public record Attribution(String traceId, String requestId, int position, String eventId, String source, long time) {
+        private static void attach(Event event, Attribution a) {
+            event.setEventId(a == null ? UUID.randomUUID().toString() : a.eventId());
+            event.setTraceId(a == null ? TRACE_ID + UUID.randomUUID() : a.traceId());
+            if (a != null) {
+                event.setRequestId(a.requestId());
+                event.setPosition(a.position());
+                event.setContent(a.source());
+                event.setTime(Long.toString(a.time()));
+            }
+        }
+    }
+
     /**
      * Sends one event through {@code POST /api/push/event}.
      *
      * @param value type-dependent payload — the dwell time in seconds for {@code stay}, otherwise "1"
      * @return true when rec-server acknowledged it
      */
-    public boolean report(String userId, String itemId, String scene, String type, String value) {
+    public boolean report(String userId, String itemId, String scene, String type, String value, Attribution attribution) {
         Event event = new Event();
         event.setUserId(userId);
         event.setItemId(itemId);
@@ -62,7 +75,7 @@ public class FeedbackService {
         event.setType(type);
         event.setValue(value == null || value.isEmpty() ? "1" : value);
         event.setTime(String.valueOf(System.currentTimeMillis() / 1000));
-        event.setTraceId(TRACE_ID + UUID.randomUUID().toString());
+        Attribution.attach(event, attribution);
         event.setDeviceId("openrec-web");
         event.setLogin(true);
 
@@ -95,10 +108,16 @@ public class FeedbackService {
      * @return true when rec-server acknowledged the batch
      */
     public boolean reportBatch(String userId, String scene, List<String> itemIds, String type) {
+        return reportBatch(userId, scene, itemIds, type, null);
+    }
+
+    public boolean reportBatch(String userId, String scene, List<String> itemIds, String type,
+        List<Attribution> attributions) {
         if (itemIds == null || itemIds.isEmpty()) {
             return true;
         }
 
+        if (attributions != null && itemIds.size() != attributions.size()) return false;
         String now = String.valueOf(System.currentTimeMillis() / 1000);
         List<Event> events = new ArrayList<>(itemIds.size());
         for (String itemId : itemIds) {
@@ -109,7 +128,7 @@ public class FeedbackService {
             event.setType(type);
             event.setValue("1");
             event.setTime(now);
-            event.setTraceId(TRACE_ID + UUID.randomUUID().toString());
+            Attribution.attach(event, attributions == null ? null : attributions.get(events.size()));
             event.setDeviceId("openrec-web");
             event.setLogin(true);
             events.add(event);
@@ -161,9 +180,9 @@ public class FeedbackService {
     /**
      * Clears the exposure history, and optionally the clicks, so the demo can be run repeatedly.
      * <p>
-     * Every recommendation makes {@code CollectorNode} write a synthetic {@code expose} record, and
-     * {@code FilterNode} then excludes anything exposed within its window (24h by default). After a
-     * few refreshes the candidate pool drains and the tab looks broken. This resets it.
+     * Standalone can write synthetic exposures in {@code CollectorNode}. In Cluster, visible cards
+     * produce explicit feedback that reaches Redis asynchronously. This action clears the currently
+     * projected filter state. It does not retract historical events or cancel in-flight writes.
      * <p>
      * Done against Redis directly because {@code PushRedisService.pushEvent} only handles
      * INSERT/UPDATE — there is no DELETE path, so the sdk cannot remove events.

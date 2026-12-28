@@ -50,9 +50,23 @@ public class ExperimentController {
             }
             if (!enabled.contains("default")) enabled.add("default");
             Collections.sort(enabled);
-            return Collections.singletonMap("experiments", enabled);
+            Map<?, ?> catalog = restTemplate.exchange(recServerEndpoint + "/internal/serving-graph/plans",
+                HttpMethod.GET, new HttpEntity<>(headers), Map.class).getBody();
+            List<Map<String, Object>> active = new ArrayList<>();
+            if (catalog != null && catalog.get("data") instanceof Map<?, ?> snapshot
+                && snapshot.get("plans") instanceof List<?> plans) {
+                for (Object raw : plans) {
+                    if (raw instanceof Map<?, ?> plan && Boolean.FALSE.equals(plan.get("promoted"))) {
+                        active.add(Map.of("ab_id", plan.get("ab_id"), "name", plan.get("name"),
+                            "revision", plan.get("revision"), "scene", plan.get("scene"),
+                            "placement", plan.get("placement"), "groups", List.of("A", "B")));
+                    }
+                }
+            }
+            active.sort(java.util.Comparator.comparing(p -> p.get("ab_id").toString()));
+            return Map.of("experiments", enabled, "activeExperiments", active, "available", true);
         } catch (RuntimeException error) {
-            return Collections.singletonMap("experiments", Collections.singletonList("default"));
+            return Map.of("experiments", List.of("default"), "activeExperiments", List.of(), "available", false);
         }
     }
 }

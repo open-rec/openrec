@@ -11,6 +11,7 @@ case "$mode" in
 esac
 
 export OPENREC_PLATFORM_DIR="$here"
+export PLATFORM_MONITORING_MODE="$mode"
 export COMPOSE_PATH_SEPARATOR=:
 export COMPOSE_FILE="$base/docker-compose.yml:$here/monitoring.yml"
 if [[ "$mode" == cluster ]]; then
@@ -31,5 +32,5 @@ esac
 if [[ "$command" == smoke && "$mode" == cluster && "$1" == cluster ]]; then
   # Validate the application contract after the generic broker readiness check.
   docker exec kafka-1 kafka-topics.sh --bootstrap-server kafka-1:9092 \
-    --describe --topic 'item|user|event' | python3 "$here/check_topics.py"
+    --describe --topic 'item|user|event|experiment' | python3 "$here/check_topics.py"
 fi

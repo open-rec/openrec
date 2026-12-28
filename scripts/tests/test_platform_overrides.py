@@ -74,6 +74,20 @@ class PlatformOverridesTest(unittest.TestCase):
         self.assertEqual(configuration(KAFKA_TOPICS="one,two")["kafka-init"]["environment"]
                          ["KAFKA_TOPICS"], "one,two")
 
+    def test_cluster_scrapes_only_run_with_their_exporters(self):
+        for mode in ("standalone", "cluster"):
+            with self.subTest(mode=mode):
+                # Switching modes overrides a stale setting in the caller's environment.
+                opposite = "cluster" if mode == "standalone" else "standalone"
+                services = configuration(mode, PLATFORM_MONITORING_MODE=opposite)
+                files = mounts(services, "prometheus")
+                jobs = "\n".join(Path(path).read_text() for target, path in files.items()
+                                 if target.startswith("/etc/prometheus/") and target.endswith(".yml"))
+                for name in ("prometheus", "elasticsearch", "redis", "rec-server"):
+                    self.assertEqual(jobs.count("job_name: " + name + "\n"), 1)
+                for name in ("kafka", "hbase", "rank-engine"):
+                    self.assertEqual(jobs.count("job_name: " + name + "\n"), int(mode == "cluster"))
+
     def test_application_targets_and_dag_contracts(self):
         for mode in ("standalone", "cluster"):
             with self.subTest(mode=mode):
@@ -82,10 +96,11 @@ class PlatformOverridesTest(unittest.TestCase):
                 dashboard = Path(grafana["/etc/grafana/provisioning/dashboards"]) / "json/rec-server-api.json"
                 self.assertEqual(json.loads(dashboard.read_text())["uid"], "openrec-rec-server-api")
                 jobs = {Path(path).stem for target, path in mounts(services, "prometheus").items()
-                        if target.startswith("/etc/prometheus/scrape.d/")}
+                        if target.startswith("/etc/prometheus/scrape.d/")
+                        and target != "/etc/prometheus/scrape.d/infrastructure.yml"}
                 self.assertEqual(jobs, {"rec-server", "rank-engine"} if mode == "cluster" else {"rec-server"})
                 topics = services["kafka-init"]["environment"]["KAFKA_TOPICS"]
-                self.assertEqual(topics, "item,user,event" if mode == "cluster" else "")
+                self.assertEqual(topics, "item,user,event,experiment" if mode == "cluster" else "")
                 for name in ("airflow-api-server", "airflow-init", "airflow-dag-processor", "airflow-scheduler"):
                     env = services[name]["environment"]
                     expected = "test-injection" if mode == "cluster" and name == "airflow-scheduler" else None
@@ -99,7 +114,7 @@ class PlatformOverridesTest(unittest.TestCase):
 
     def test_replication_check_covers_all_ingestion_topics(self):
         lines = [f"Topic: {topic} PartitionCount: 12 ReplicationFactor: 3"
-                 for topic in ("user", "item", "event")]
+                 for topic in ("user", "item", "event", "experiment")]
         CHECK_TOPICS(lines)
         for bad in (lines[1:], [lines[0][:-1] + "30", *lines[1:]]):
             with self.assertRaisesRegex(SystemExit, "user"):

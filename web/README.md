@@ -31,7 +31,7 @@ whole recommendation chain and starts this demo last on port 12345.
 cd openrec/web
 # JDK 21 / Spring Boot 4.1.1
 mvn clean verify
-java -jar target/rec-example-web-0.2.4.jar
+java -jar target/rec-example-web-0.2.5.jar
 ```
 
 Open http://localhost:12345
@@ -39,7 +39,7 @@ Open http://localhost:12345
 Anything in `src/main/resources/application.properties` can be overridden on the command line:
 
 ```shell
-java -jar target/rec-example-web-0.2.4.jar \
+java -jar target/rec-example-web-0.2.5.jar \
   --rec.server.endpoint=http://127.0.0.1:13579 \
   --spring.data.redis.host=127.0.0.1 \
   --demo.user-id=user_0 \
@@ -57,6 +57,14 @@ The backend is not ceremony. Two things require it:
 
 - **the sdk is java** — feeding behaviour back "through the sdk" means a JVM has to make the call
 - **rec-server has no CORS** — `WebfluxConfig` registers none, so a browser cannot call port 13579 directly
+
+## Online experiments
+
+**猜你喜欢** follows server assignment by default. Select an active `ab_id` under **AB 实验**
+for a read-only view and optionally choose group A or B. **跟随线上** resumes normal assignment.
+The backend uses the management token to verify a pinned revision. Selected previews leave
+exposure history, user feedback and experimental denominators unchanged.
+See the [experiment guide](../docs/online-experiments.md) for the feedback contract.
 
 ## where each tab gets its data
 
@@ -141,7 +149,8 @@ Three behaviours directly affect recall or filtering in the default item DAG:
 **Exposure hides the item.** In standalone, `collector.fake-expose.enabled=true`: `CollectorNode`
 records DAG results as synthetic exposure, while the Web backend provides the same fallback for 热门
 and 新品. In cluster, that property is false and the Web starts with `demo.exposure-mode=viewport`:
-an `IntersectionObserver` batches cards that cross the 50% visibility threshold to the Push API.
+an `IntersectionObserver` reports cards after one second at 50% visibility, or on an earlier
+visible click. Standalone experiment lists also send these observations for the local report.
 This keeps the standalone convenience while making cluster analytics reflect actual displays.
 
 `dislike.value` is structured JSON containing one selected scope: `id`, `category`, or a `tags`

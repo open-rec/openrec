@@ -19,7 +19,12 @@
                 <select id="scene"></select>
             </label>
             <label class="ab-control">AB 实验
-                <select id="experiment"><option value="default">default</option></select>
+                <select id="experiment" aria-label="AB 实验"></select>
+                <small id="catalogStatus" role="status"></small>
+            </label>
+            <button class="btn" id="follow">跟随线上</button>
+            <label id="groupControl" hidden>体验组
+                <select id="group"><option value="">按实验配比</option><option>A</option><option>B</option></select>
             </label>
             <button id="reload" class="btn">重新加载</button>
             <button id="reset" class="btn btn-warn" title="清除曝光记录，让演示可以反复进行">重置曝光</button>
@@ -39,6 +44,7 @@
     </div>
 </header>
 
+<div id="decision" role="status" aria-live="polite"></div>
 <nav class="tabs" id="tabs">
     <button class="tab active" data-tab="guess">猜你喜欢</button>
     <button class="tab" data-tab="hot">热门推荐</button>

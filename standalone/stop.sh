@@ -22,7 +22,7 @@ stop_app() {
 }
 
 stop_app "Web Demo" "${STATE_DIR}/web.pid" \
-  -e "rec-example-web-0.2.4.jar" -e "rec-example-web-0.2.3.jar"
+  -e "rec-example-web-0.2.5.jar" -e "rec-example-web-0.2.4.jar" -e "rec-example-web-0.2.3.jar"
 # Compatibility cleanup for examples started before rec-server moved to Compose.
 stop_app "legacy rec-server" "${STATE_DIR}/rec-server.pid" "rec-server-0.2.3.jar"
 

@@ -25,6 +25,7 @@ jobs:
           version="$(tr -d '[:space:]' < VERSION)"
           test "${GITHUB_REF_NAME}" = "v${version}"
           [[ "${version}" != *-dev ]]
+          python3 scripts/release/organization.py --distribution
 
       - name: Assemble immutable distribution bundle
         working-directory: openrec/openrec
@@ -53,6 +54,12 @@ jobs:
             --data data/test --model-root model --epochs 8 --factor-dim 8 --min-auc 0.70
           python model/bundle.py pack
           python model/bundle.py --model-root "$RUNNER_TEMP/bootstrap" install dist/openrec-model-*.zip
+
+      - name: Verify public organization pages, experiments and default branches
+        working-directory: openrec/openrec
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/release/organization.py --remote
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3

@@ -1,21 +1,19 @@
-# OpenRec v0.2.4 components
+# OpenRec v0.2.5 components
 
 The [distribution manifest](openrec.json) pins all seven source revisions.
 Run `./scripts/release/checkout-components.sh` from the distribution directory
-to reproduce this set. The platform keeps its tested v0.2.2 revision.
-The console uses v0.2.4. The other five components stay at v0.2.3.
-The Go module also uses
-`go-client/v0.2.3`.
+to reproduce this set. Each component uses v0.2.5. The Go module also uses
+`go-client/v0.2.5`.
 
 | Repository | Commit |
 |---|---|
-| [bigdata-platform](https://github.com/open-rec/bigdata-platform/tree/a29a7d090824f0fb886c556a0a9a87e6263f0a7a) | `a29a7d090824f0fb886c556a0a9a87e6263f0a7a` |
-| [data-processor](https://github.com/open-rec/data-processor/tree/40ae0212edec7e9ab949f931db28d704a874a927) | `40ae0212edec7e9ab949f931db28d704a874a927` |
-| [rank-engine](https://github.com/open-rec/rank-engine/tree/78bef295670171c94187117aec931a0338ad401e) | `78bef295670171c94187117aec931a0338ad401e` |
-| [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/b54a5803007c94acbf6166b4d63a9d069f34a1f0) | `b54a5803007c94acbf6166b4d63a9d069f34a1f0` |
-| [rec-console](https://github.com/open-rec/rec-console/tree/56755ac6abddbf9886a749c086554a715285e4da) | `56755ac6abddbf9886a749c086554a715285e4da` |
-| [rec-server](https://github.com/open-rec/rec-server/tree/8cc1d0569e3eb758af974891974b247ebf3133b6) | `8cc1d0569e3eb758af974891974b247ebf3133b6` |
-| [sdk](https://github.com/open-rec/sdk/tree/61d3fbf486e5dea4e620dfef90f9621a7fbc8aea) | `61d3fbf486e5dea4e620dfef90f9621a7fbc8aea` |
+| [bigdata-platform](https://github.com/open-rec/bigdata-platform/tree/cf4e5bb445119e3c7d120337edc4762ab0ab485f) | `cf4e5bb445119e3c7d120337edc4762ab0ab485f` |
+| [data-processor](https://github.com/open-rec/data-processor/tree/41731fc51749fe13d86a8f8deadb906f23b0ce84) | `41731fc51749fe13d86a8f8deadb906f23b0ce84` |
+| [rank-engine](https://github.com/open-rec/rank-engine/tree/ed0cc501c31002a88e86901dc205b3404c887d12) | `ed0cc501c31002a88e86901dc205b3404c887d12` |
+| [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/0b09bb1e2824869a213e1e030c699fe279580b85) | `0b09bb1e2824869a213e1e030c699fe279580b85` |
+| [rec-console](https://github.com/open-rec/rec-console/tree/4f8b394aacf6e2a35c397a549d2dfd62c2eb7cf9) | `4f8b394aacf6e2a35c397a549d2dfd62c2eb7cf9` |
+| [rec-server](https://github.com/open-rec/rec-server/tree/ef871bcbb0fdb2f62d9cf881b99e4687575a7e4a) | `ef871bcbb0fdb2f62d9cf881b99e4687575a7e4a` |
+| [sdk](https://github.com/open-rec/sdk/tree/91a5b06295833ecbf9e4a80eed37627a8e2eee0b) | `91a5b06295833ecbf9e4a80eed37627a8e2eee0b` |
 
 Build rec-server before the Java SDK and data-processor. Build rec-algorithm
 before testing rank-engine. Their CI workflows use the corresponding commits

@@ -1,9 +1,6 @@
 """Train and evaluate an immutable rank model; deployment is manual."""
 
-import json
 import sys
-import urllib.error
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,24 +12,7 @@ if str(dag_file.parent) not in sys.path:
     sys.path.append(str(dag_file.parent))
 
 from openrec_workflows import dag_metadata
-
-
-def request(url, body=None, timeout=7200):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST" if data else "GET",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
-            return json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode(errors="replace")
-        raise RuntimeError(
-            "training runner rejected request: %s" % detail
-        ) from error
+from openrec_workflows.training import submit_training
 
 
 @dag(
@@ -82,9 +62,7 @@ def rank_model():
             )
         }
         payload["date"] = business_date
-        result = request(
-            "http://rec-algorithm-runner:8090/jobs/rank/train", payload
-        )
+        result = submit_training(payload)
         if result.get("status") != "success":
             raise RuntimeError("rank training failed: %s" % result)
         return result["manifest"]

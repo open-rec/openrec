@@ -13,7 +13,10 @@ maintainer-initiated manual dispatches because the job starts a large privileged
 ## Test ownership
 
 - Component unit tests remain in their component repositories.
-- `quality.yml` detects cross-repository build and contract drift.
+- `quality.yml` detects cross-repository build and contract drift. For release versions it
+  also compares the local README, release notes, validation and component table against the manifest.
+- `release.yml` checks the [public organization](releasing.md#verify-the-organization)
+  after building the assets and immediately before publishing the GitHub Release.
 - `standalone-e2e.yml` is the required minimum distribution acceptance.
 - `cluster-e2e.yml` proves distributed lifecycle behavior and is required before a stable release.
 

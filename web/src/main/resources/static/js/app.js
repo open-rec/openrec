@@ -21,15 +21,13 @@
     tab: 'guess',
     userId: 'user_0',
     scene: 'scene_0',
-    experiment: 'default',
+    experiment: null,
+    sequence: 0,
+    catalog: [],
     pageSize: 12,
     detailItem: null,
     /** ids from the previous load of this tab, used to mark what changed */
     previousIds: {},
-    /** itemId -> timestamp when the card entered the viewport, for dwell time */
-    visibleSince: {},
-    /** cluster mode reports each card at most once per rendered result set */
-    exposedInRender: {},
     exposureMode: 'server',
     observer: null
   };
@@ -121,86 +119,96 @@
 
   // ---------------------------------------------------------------- feedback
 
-  function report(itemId, type, value) {
-    return postJson('/api/feedback', {
-      userId: state.userId,
-      scene: state.scene,
-      itemId: itemId,
-      type: type,
-      value: value
-    }).then(function (data) {
-      if (!data.ok) {
-        toast('上报失败: ' + (data.error || type), true);
+  // Capture the list and identity on the card. A late callback must never borrow a new list.
+  function attachList(data) {
+    (data.items || []).forEach(function (item) {
+      item.list = { context: data.context || {}, user: data.userId, scene: data.scene };
+    });
+  }
+
+  function attribution(item, source) {
+    var ctx = item.list.context;
+    if (!ctx.traceId) return null;
+    var bytes = crypto.getRandomValues(new Uint8Array(16));
+    return {
+      eventId: Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join(''),
+      traceId: ctx.traceId, requestId: ctx.requestId, position: item.position,
+      source: source, time: Math.floor(Date.now() / 1000)
+    };
+  }
+
+  function sendFeedback(url, payload) {
+    // Retry the same event identity, timestamp and position on transport failure.
+    return postJson(url, payload).catch(function () { return postJson(url, payload); })
+      .then(function (data) {
+        if (!data.ok) throw new Error(data.error || '上报未确认');
+        if (state.userId === payload.userId && state.scene === payload.scene) renderCounters(data.counters);
         return data;
-      }
-      renderCounters(data.counters);
-      return data;
-    }).catch(function (err) {
-      toast('上报失败: ' + err.message, true);
+      }).catch(function (err) { toast('上报失败: ' + err.message, true); });
+  }
+
+  function report(item, type, value) {
+    if (item.list.context.source === 'preview') return Promise.resolve();
+    return sendFeedback('/api/feedback', {
+      userId: item.list.user, scene: item.list.scene, itemId: item.id,
+      type: type, value: value, attribution: attribution(item, 'web')
     });
   }
 
-  function reportExposureBatch(itemIds) {
-    if (!itemIds.length || state.exposureMode !== 'viewport') return;
-    postJson('/api/feedback/batch', {
-      userId: state.userId,
-      scene: state.scene,
-      itemIds: itemIds,
-      type: 'expose'
-    }).then(function (data) {
-      if (!data.ok) throw new Error(data.error || 'expose');
-      renderCounters(data.counters);
-    }).catch(function (err) {
-      itemIds.forEach(function (itemId) { delete state.exposedInRender[itemId]; });
-      toast('曝光上报失败: ' + err.message, true);
-    });
-  }
-
-  function reportStay(itemId) {
-    var since = state.visibleSince[itemId];
-    if (!since) return;
-    delete state.visibleSince[itemId];
-
-    var seconds = Math.round((Date.now() - since) / 1000);
-    if (seconds < 1) return;              // ignore a card that merely scrolled past
-    report(itemId, 'stay', String(seconds));
-  }
-
-  // ---------------------------------------------------------------- viewport tracking
-
-  /** Tracks dwell time in both modes and real browser-visible exposure in cluster mode. */
-  function setupObserver() {
-    if (state.observer) state.observer.disconnect();
-
-    if (!('IntersectionObserver' in window)) {
-      return null;
+  var queue = new Map();
+  function expose(node, reason) {
+    var item = node.entryItem, list = item.list;
+    if (node.exposed || document.hidden || !node.isConnected || list.context.source === 'preview' ||
+        (state.exposureMode !== 'viewport' && list.context.source !== 'experiment')) return;
+    node.exposed = true;
+    var key = list.context.traceId || [list.user, list.scene, state.sequence].join('/');
+    if (!queue.has(key)) {
+      queue.set(key, []);
+      setTimeout(function () {
+        var batch = queue.get(key);
+        queue.delete(key);
+        sendFeedback('/api/feedback/batch', {
+          userId: list.user, scene: list.scene, type: 'expose',
+          itemIds: batch.map(function (v) { return v.id; }),
+          attributions: batch.map(function (v) { return v.attribution; })
+        });
+      }, 0);
     }
+    queue.get(key).push({id: item.id, attribution: attribution(item, reason)});
+  }
 
-    state.observer = new IntersectionObserver(function (entries) {
-      var newlyExposed = [];
+  var visible = new Set();
+  function finishView(node) {
+    clearTimeout(node.viewTimer);
+    if (!visible.delete(node)) return;
+    var seconds = Math.floor((Date.now() - node.since) / 1000);
+    if (seconds > 0) report(node.entryItem, 'stay', String(seconds));
+  }
+
+  function setupObserver() {
+    flushStay();
+    if (!('IntersectionObserver' in window)) return null;
+    var observer = new IntersectionObserver(function (entries) {
+      if (observer !== state.observer || document.hidden) return;
       entries.forEach(function (entry) {
-        var itemId = entry.target.dataset.itemId;
-        if (!itemId) return;
-
-        if (entry.isIntersecting) {
-          if (!state.visibleSince[itemId]) state.visibleSince[itemId] = Date.now();
-          if (state.exposureMode === 'viewport' && !state.exposedInRender[itemId]) {
-            state.exposedInRender[itemId] = true;
-            newlyExposed.push(itemId);
-          }
-        } else {
-          reportStay(itemId);
+        var node = entry.target;
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.5) {
+          finishView(node);
+        } else if (!visible.has(node)) {
+          visible.add(node);
+          node.since = Date.now();
+          node.viewTimer = setTimeout(function () { expose(node, 'viewport'); }, 1000);
         }
       });
-      reportExposureBatch(newlyExposed);
     }, { threshold: 0.5 });
-
-    return state.observer;
+    state.observer = observer;
+    return observer;
   }
 
-  /** cards still on screen when the tab changes would otherwise never report their dwell time */
   function flushStay() {
-    Object.keys(state.visibleSince).forEach(reportStay);
+    if (state.observer) state.observer.disconnect();
+    state.observer = null;
+    visible.forEach(finishView);
   }
 
   // ---------------------------------------------------------------- rendering
@@ -252,6 +260,7 @@
     var node = document.createElement('div');
     node.className = 'card' + (item.resolved ? '' : ' unresolved');
     node.dataset.itemId = item.id;
+    node.entryItem = item;
 
     var badges = '<div class="card-badges">';
     if (item.recallFrom) {
@@ -290,12 +299,21 @@
       '</span></span>' +
       '</div>';
 
+    if (item.list.context.source === 'preview') {
+      node.querySelector('.card-actions').remove();
+      return node;
+    }
     // clicking the card body is the click behaviour; buttons handle themselves
     node.addEventListener('click', function (event) {
       if (event.target.closest('.card-actions')) return;
       node.classList.add('clicked');
-      report(item.id, 'click').then(function () {
-        openDetail(item);
+      var box = node.getBoundingClientRect();
+      var height = Math.min(box.bottom, innerHeight) - Math.max(box.top, 0);
+      var width = Math.min(box.right, innerWidth) - Math.max(box.left, 0);
+      if (width > 0 && height > 0 && width * height >= box.width * box.height / 2) expose(node, 'early-click');
+      var seq = state.sequence;
+      report(item, 'click').then(function () {
+        if (seq === state.sequence && node.isConnected) openDetail(item);
       });
     });
 
@@ -317,7 +335,7 @@
           var scope = act.substring('dislike-'.length);
           var value = dislikeValue(item, scope);
           if (!value) return;
-          report(item.id, 'dislike', JSON.stringify(value)).then(function (data) {
+          report(item, 'dislike', JSON.stringify(value)).then(function (data) {
             if (!data || !data.ok) return;
             button.classList.add('done');
             node.classList.add('disliked');
@@ -330,7 +348,7 @@
           return;
         }
 
-        report(item.id, act).then(function () {
+        report(item, act).then(function () {
           button.classList.add('done');
           toast('已记录 ' + act + '（仅存储，不影响推荐）');
         });
@@ -341,6 +359,14 @@
   }
 
   function render(data) {
+    attachList(data);
+    var ctx = data.context || {};
+    var decision = document.getElementById('decision');
+    decision.classList.toggle('preview', ctx.source === 'preview');
+    decision.textContent = state.tab !== 'guess' ? '此入口不参与猜你喜欢实验' :
+      (ctx.source === 'preview' ? '指定体验 · 只读，不计入报表' : '跟随线上') +
+      (ctx.ab_id ? ' · ' + ctx.ab_id + ' / r' + ctx.revision + ' / ' + ctx.group_id : ' · 未入组') +
+      (ctx.runtime ? ' · ' + ctx.runtime + ' @ ' + ctx.graphVersion : '');
     el.grid.innerHTML = '';
     el.source.textContent = data.source ? '数据来源: ' + data.source : '';
     el.note.textContent = data.note || '';
@@ -404,10 +430,10 @@
     var url = '/api/tab/related?scene=' + encodeURIComponent(state.scene) +
       '&userId=' + encodeURIComponent(state.userId) +
       '&size=' + state.pageSize +
-      '&itemId=' + encodeURIComponent(item.id) +
-      '&ab=' + encodeURIComponent(state.experiment);
+      '&itemId=' + encodeURIComponent(item.id);
     getJson(url).then(function (data) {
       if (state.detailItem !== item) return;
+      attachList(data);
       var items = data.items || [];
       el.relatedEmpty.classList.toggle('hidden', items.length > 0);
       if (!items.length) el.relatedEmpty.textContent = data.error || '暂无相关推荐';
@@ -423,6 +449,7 @@
   }
 
   function emptyMessage(data) {
+    if (state.tab === 'guess' && state.experiment) return '指定体验暂无候选，请更换用户或选择其他实验。';
     if (state.tab === 'guess') {
       return '没有候选了。<br>每次推荐都会写入曝光记录，24 小时内曝光过的物品会被过滤掉 —— ' +
              '点右上角「重置曝光」即可恢复。';
@@ -434,14 +461,23 @@
 
   function load() {
     flushStay();
-    state.visibleSince = {};
-    state.exposedInRender = {};
+    state.detailItem = null;
+    var seq = ++state.sequence;
+    var plan = state.tab === 'guess' && state.experiment;
+    el.experiment.disabled = state.tab !== 'guess' || !state.catalog.length;
+    el.reset.disabled = el.resetDislike.disabled = !!plan;
+    document.getElementById('groupControl').hidden = !plan;
+    document.getElementById('decision').textContent = plan ? '正在加载指定体验…' : '正在加载…';
 
     var url = '/api/tab/' + state.tab +
               '?scene=' + encodeURIComponent(state.scene) +
               '&userId=' + encodeURIComponent(state.userId) +
-              '&size=' + state.pageSize +
-              '&ab=' + encodeURIComponent(state.experiment);
+              '&size=' + state.pageSize;
+    if (plan) {
+      url += '&ab_id=' + encodeURIComponent(plan.ab_id) + '&revision=' + plan.revision;
+      var group = document.getElementById('group').value;
+      if (group) url += '&group_id=' + group;
+    }
 
     el.grid.innerHTML = '';
     el.grid.classList.remove('hidden');
@@ -450,8 +486,11 @@
     el.empty.classList.remove('hidden');
 
     getJson(url)
-      .then(render)
+      .then(function (data) { if (seq === state.sequence) render(data); })
       .catch(function (err) {
+        if (seq !== state.sequence) return;
+        document.getElementById('decision').textContent = plan ? '指定体验不可用，请重新选择或跟随线上' : '请求失败';
+        if (plan) refreshPlans();
         el.empty.textContent = '加载失败: ' + err.message + '，确认 rec-server 与 Redis 是否在运行';
         el.empty.classList.remove('hidden');
       });
@@ -482,12 +521,51 @@
     load();
   });
 
-  el.experiment.addEventListener('change', function () {
-    state.experiment = el.experiment.value || 'default';
+  var refreshId = 0;
+  function refreshPlans() {
+    var id = ++refreshId;
+    return getJson('/api/experiments').catch(function () { return {available: false}; }).then(function (data) {
+      if (id !== refreshId) return;
+      state.catalog = data.activeExperiments || [];
+      el.experiment.replaceChildren();
+      document.getElementById('catalogStatus').textContent = !data.available
+        ? '暂时无法获取实验' : state.catalog.length ? '' : '暂无生效实验';
+      state.catalog.forEach(function (plan) {
+        var option = new Option(plan.name + ' · ' + plan.ab_id + ' · ' + plan.scene, plan.ab_id);
+        el.experiment.add(option);
+      });
+      el.experiment.disabled = !state.catalog.length || state.tab !== 'guess';
+      el.experiment.selectedIndex = state.catalog.findIndex(function (p) {
+        return state.experiment && p.ab_id === state.experiment.ab_id && p.revision === state.experiment.revision;
+      });
+      el.experiment.title = !data.available ? '实验目录暂不可用' : state.catalog.length ? '选择指定体验' : '暂无生效实验';
+      if (state.experiment && el.experiment.selectedIndex < 0 && state.tab === 'guess') {
+        flushStay();
+        state.sequence++;
+        el.grid.replaceChildren();
+        document.getElementById('decision').textContent = '原体验版本不可用，请重新选择或跟随线上';
+      }
+    });
+  }
+
+  function selectPlan(plan) {
+    state.experiment = plan;
+    el.experiment.value = plan ? plan.ab_id : '';
+    document.getElementById('group').value = '';
+    if (plan && plan.scene !== state.scene) {
+      if (!Array.from(el.scene.options).some(function (o) { return o.value === plan.scene; }))
+        el.scene.add(new Option(plan.scene, plan.scene));
+      state.scene = el.scene.value = plan.scene;
+    }
     state.previousIds = {};
-    if (state.detailItem) openDetail(state.detailItem);
-    else load();
-  });
+    switchTab('guess');
+  }
+  el.experiment.addEventListener('change', function () { selectPlan(state.catalog[el.experiment.selectedIndex]); });
+  document.getElementById('follow').addEventListener('click', function () { selectPlan(null); });
+  document.getElementById('group').addEventListener('change', load);
+  el.experiment.addEventListener('focus', refreshPlans);
+  window.addEventListener('focus', refreshPlans);
+  setInterval(function () { if (!document.hidden) refreshPlans(); }, 30000);
 
   document.addEventListener('click', function (event) {
     if (!event.target.closest('.feedback-wrap')) {
@@ -506,6 +584,9 @@
 
   el.scene.addEventListener('change', function () {
     state.scene = el.scene.value;
+    refreshPlans();
+    state.experiment = null;
+    el.experiment.selectedIndex = -1;
     state.previousIds = {};
     load();
   });
@@ -536,6 +617,11 @@
   window.addEventListener('beforeunload', flushStay);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) flushStay();
+    else {
+      var observer = setupObserver();
+      if (observer) (state.detailItem ? el.relatedGrid : el.grid).querySelectorAll('.card')
+        .forEach(function (node) { observer.observe(node); });
+    }
   });
 
   // ---------------------------------------------------------------- boot
@@ -558,16 +644,7 @@
         option.selected = scene === state.scene;
         el.scene.appendChild(option);
       });
-      return getJson('/api/experiments').then(function (data) {
-        el.experiment.innerHTML = '';
-        (data.experiments || ['default']).forEach(function (experiment) {
-          var option = document.createElement('option');
-          option.value = experiment;
-          option.textContent = experiment;
-          el.experiment.appendChild(option);
-        });
-        state.experiment = el.experiment.value || 'default';
-      });
+      return refreshPlans();
     })
     .catch(function () {
       // backend defaults unavailable: fall back to the values already in the markup

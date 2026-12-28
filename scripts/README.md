@@ -61,6 +61,7 @@ and checked-out source repositories. The shell scripts reuse `scripts/lib`.
 |---|---|
 | [`release/checkout-components.sh`](release/checkout-components.sh) | Check out component refs from `release/openrec.json` |
 | [`release/validate_distribution.py`](release/validate_distribution.py) | Validate the release manifest and local documentation links; shared by CI and packaging |
+| [`release/organization.py`](release/organization.py) | Prepare the distribution and bilingual profile summaries, then [check all public repositories](../docs/releasing.md#verify-the-organization) before publication |
 | [`release/package-release.sh`](release/package-release.sh) | Archive committed HEAD and create a SHA-256 checksum |
 
 ```bash
