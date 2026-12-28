@@ -19,12 +19,24 @@ server API. Airflow receives `SERVING_GRAPH_TOKEN` from the platform Compose env
 this value consistent with rec-server when overriding it. The internal POST is authenticated and
 returns 202; `/ready` reports progress and returns 503 until verification succeeds.
 
-The bundled startup sample covers the default item graph. Deployments serving user recommendations,
-additional experiments, scenes or vector-query variants must supply representative samples through
-`/internal/recommendation-warmup`. Unwarmed target/experiment routes remain blocked. Samples supplied
-by POST are not persisted: reapply them after a restart, or supply startup automation. Graph changes
-invalidate readiness and automatically rewarm the configured samples. A failed attempt resets the
-normal verification streak; exhaustion stays closed until an operator retries after fixing the cause.
+Both launchers warm the default item and user graphs. Restarting rec-server alone discards
+the samples supplied by the launcher. Its built-in fixture warmup covers only the default
+item graph, so `/ready` can return 200 while user recommendations still return 503.
+
+## Restarting rec-server alone
+
+With the bundled fixture loaded, run this command from the distribution repository after
+the server starts. Export the matching `SERVING_GRAPH_TOKEN` if you changed the default.
+
+```bash
+python3 scripts/runtime/wait-recommendation-ready.py --user-id user_0 --target item --target user
+```
+
+For custom data, set `--user-id` and `--scene` to match your data. If you serve additional
+experiments, scenes or vector queries, submit all representative samples together through
+`/internal/recommendation-warmup`. Each call replaces the active sample list. Graph changes
+automatically rewarm that list. A failed attempt resets the verification streak. After the
+retry limit, fix the underlying cause and submit the samples again.
 
 ## Cluster startup under burst traffic
 

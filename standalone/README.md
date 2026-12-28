@@ -114,6 +114,10 @@ The Web Demo starts only after readiness and the recall-node/Rank/Kafka smoke ch
 Recall availability uses pre-selection `recallDiagnostics`; final results need not cover every channel.
 Smoke response bodies are recorded in `.runtime/logs/recommendation.log`.
 
+If you [restart rec-server alone](../docs/recommendation-readiness.md#restarting-rec-server-alone),
+repeat warmup for both item and user recommendations. Otherwise the user route can still
+return 503 after the default item graph is ready.
+
 GitHub's standalone functional acceptance uses `RECOMMEND_DEADLINE_MS=10000` and
 `OPENREC_GRAPH_NODE_TIMEOUT_MS=1000`, matching cluster CI's shared-runner budgets. To reproduce
 these settings locally, pass both variables to `start.sh`. Without these overrides, the normal

@@ -220,7 +220,9 @@ The bootstrap DAG requests authenticated server-side recommendation warmup, then
 must be followed by three successful rounds with the deployment's normal budgets. Probes do not
 write synthetic exposures. `/health` remains a liveness check so data import, graph activation and
 model preparation can complete while recommendation traffic is blocked with 503. The configured
-fixture user also enables automatic warmup after a rec-server container restart.
+fixture user also enables automatic warmup of the default item graph after a rec-server
+container restart. If you skip bootstrap, [warm both routes](../docs/recommendation-readiness.md#restarting-rec-server-alone)
+before sending user recommendation requests.
 
 The command performs the complete cold-start path:
 

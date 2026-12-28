@@ -72,17 +72,23 @@ def test_model_training_deployment_rollback_copy(training_scene, clients, page, 
             page.get_by_label("训练场景范围").fill(training_scene)
             page.get_by_label("训练轮数", exact=True).fill("2")
             page.get_by_label("最低 AUC").fill("0")
-            # Expand the actual disclosure controls before interacting with their inputs.
-            for details in page.locator(".feature-selection details").all():
+            selection = {"user": ["user.age"], "candidate": ["item.weight"]}
+            if model_type == "fm":
+                selection["user"].append("user.gender")
+                selection["candidate"].append("item.category")
+            features = selection["user"] + selection["candidate"]
+            # The form renders before the catalog. Wait before taking a snapshot with all().
+            groups = page.locator(".feature-selection details")
+            expect(groups.first).to_be_visible(timeout=30_000)
+            for details in groups.all():
                 if details.get_attribute("open") is None:
                     details.locator("summary").click()
-            while page.locator(".feature-selection input:checked").count():
-                page.locator(".feature-selection input:checked").first.uncheck()
-            features = ["user.age", "item.weight"]
-            if model_type == "fm":
-                features += ["user.gender", "item.category"]
+            checked = page.locator(".feature-selection input:checked")
+            while checked.count():
+                checked.first.uncheck()
             for feature in features:
                 page.locator(".feature-selection label").filter(has_text=feature).get_by_role("checkbox").check()
+            expect(checked).to_have_count(len(features))
             before = api.request("/api/models/releases/global")["active_version"]
             run = response(page, "/api/models/training",
                 lambda: page.get_by_role("button", name="开始训练", exact=True).click(), "POST")
@@ -95,6 +101,7 @@ def test_model_training_deployment_rollback_copy(training_scene, clients, page, 
             assert api.request("/api/models/releases/global")["active_version"] == before, "training must not auto-deploy"
             releases = api.request("/api/models/releases/" + training_scene)["releases"]
             release = next(r for r in releases if r["model_type"] == model_type)
+            assert release["feature_selection"] == selection
             assert release["gate"]["passed"] and release["feature_sha256"] and release["model_sha256"], release
             versions.append(release)
         (artifacts / "trained-models.json").write_text(json.dumps(versions, indent=2))

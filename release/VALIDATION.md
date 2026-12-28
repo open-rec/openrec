@@ -31,10 +31,11 @@ the current service sources. Chromium drove the Web Demo and console.
 
 - Standalone passed 15 API, 12 demo and 19 browser checks. The runner skips
   Cluster-only capabilities in this mode.
-- Cluster passed 31 API, 12 demo, 29 browser and one model lifecycle test
-  in the final sequential run. The model test
-  trained and deployed LR, FM and LightGBM, checked online scores, rolled
-  back and restored the original model.
+- Cluster passed 31 API, 12 demo, 29 browser checks and one model lifecycle
+  test. The model test trained and deployed LR, FM and LightGBM, checked
+  online scores, rolled back and restored the original model. A separate
+  run delayed the feature catalog by 1.5 seconds and verified the selected
+  user and item features in each trained model.
 - Cluster exercised Kafka, the Spark streaming processor, entity deletion,
   online feature refresh, Hive analytics and the daily Airflow recall DAG.
   It verified Elasticsearch alias switches and live recommendations, trained
