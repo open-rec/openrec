@@ -5,12 +5,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_DIR="${SCRIPT_DIR}/.runtime"
 
 stop_app() {
-  local name="$1" pid_file="$2" marker="$3"
+  local name="$1" pid_file="$2"
+  shift 2
   [[ -f "${pid_file}" ]] || return 0
   local pid
   pid="$(cat "${pid_file}")"
   if [[ "${pid}" =~ ^[0-9]+$ ]] && kill -0 "${pid}" 2>/dev/null; then
-    if tr '\0' ' ' <"/proc/${pid}/cmdline" | grep -Fq "${marker}"; then
+    if tr '\0' ' ' <"/proc/${pid}/cmdline" | grep -Fq "$@"; then
       kill "${pid}"
       echo "stopped ${name} (pid ${pid})"
     else
@@ -20,7 +21,8 @@ stop_app() {
   rm -f "${pid_file}"
 }
 
-stop_app "Web Demo" "${STATE_DIR}/web.pid" "rec-example-web-0.2.3.jar"
+stop_app "Web Demo" "${STATE_DIR}/web.pid" \
+  -e "rec-example-web-0.2.4.jar" -e "rec-example-web-0.2.3.jar"
 # Compatibility cleanup for examples started before rec-server moved to Compose.
 stop_app "legacy rec-server" "${STATE_DIR}/rec-server.pid" "rec-server-0.2.3.jar"
 

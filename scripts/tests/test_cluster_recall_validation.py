@@ -6,22 +6,34 @@ import json
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import os
+import sys
 from pathlib import Path
 import unittest
 
 
 SOURCE = Path(__file__).resolve().parents[2] / "cluster/airflow/dags/openrec_cluster_bootstrap.py"
+with patch.object(sys, "path", [str(SOURCE.parent), *sys.path]):
+    from openrec_workflows import probe_channels
+
 tree = ast.parse(SOURCE.read_text())
 selected = [node for node in tree.body
             if isinstance(node, ast.FunctionDef) and node.name in {"_validate_recall_channels", "_recommendation_request"}
             or isinstance(node, ast.Assign) and any(
                 isinstance(target, ast.Name) and target.id in {"REQUIRED_RECALL_CHANNELS", "SMOKE_TRIGGER_ITEMS", "REC_SERVER"}
                 for target in node.targets)]
-namespace = {"_recall_counts": lambda: {"total": 100}}
+namespace = {"_recall_counts": lambda: {"total": 100}, "probe_channels": probe_channels}
 exec(compile(ast.Module(body=selected, type_ignores=[]), str(SOURCE), "exec"), namespace)
 
 
 class ClusterRecallValidationTest(unittest.TestCase):
+    def test_bootstrap_requires_stable_default_channels(self):
+        self.assertEqual(namespace["REQUIRED_RECALL_CHANNELS"], {
+            "hot", "item_cf_i2i", "content_i2i", "user_cf_u2i", "item_seq_emb", "item_search",
+        })
+        self.assertEqual(probe_channels("openrec_daily_recall", ["new", "query_title_emb"]),
+                         {"query_title_emb"})
+        self.assertEqual(probe_channels("openrec_daily_user_recall", ["text_search"]), {"user_search"})
+
     def test_live_fixture_keeps_expected_click_visible_and_future_click_hidden(self):
         script = SOURCE.parents[2] / "verify_feature_parity_e2e.sh"
         generator = script.read_text().split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]

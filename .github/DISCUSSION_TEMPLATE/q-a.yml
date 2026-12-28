@@ -21,7 +21,7 @@ body:
   - type: input
     attributes:
       label: Version and environment / 版本及环境
-      placeholder: "v0.2.3, Linux x86_64, Docker Compose, JDK 21"
+      placeholder: "v0.2.4, Linux x86_64, Docker Compose, JDK 21"
   - type: textarea
     attributes:
       label: What have you tried? / 复现步骤与排查记录

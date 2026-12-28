@@ -39,7 +39,7 @@ common=(--network "container:$redis_id" --user "$owner" -w /app
   -e HOME=/tmp -e USER=openrec -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONHASHSEED=19
   -e OMP_NUM_THREADS=1 -e MKL_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1
   -e PYTHONPATH=/app:/code:/bench
-  -v "$here:/bench:ro" -v "$workspace/rank-engine:/app:ro"
+  -v "$here/features:/bench:ro" -v "$workspace/rank-engine:/app:ro"
   -v "$workspace/rec-algorithm:/code:ro")
 if [[ "$mode" == patch ]]; then
   docker run --rm "${common[@]}" "${rank_cpu[@]}" -v "$scratch/data:/work:ro" \

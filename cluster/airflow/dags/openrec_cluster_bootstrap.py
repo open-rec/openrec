@@ -8,27 +8,28 @@ import json
 import os
 import socket
 import ssl
+import sys
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from airflow.sdk import dag, task, task_group
 
+# The Airflow --local CLI parses files without the scheduler's bundle path.
+dag_file = Path(__file__)
+if str(dag_file.parent) not in sys.path:
+    sys.path.append(str(dag_file.parent))
+
+from openrec_workflows import dag_metadata, probe_channels
 
 REC_SERVER = "rec-server"
 # This sample has item-CF, content and vector entries in the bundled scene_0 data.
 # Persisted user_0 clicks may instead contain previous daily-acceptance fixtures.
 SMOKE_TRIGGER_ITEMS = ["item_3675"]
-REQUIRED_RECALL_CHANNELS = {
-    "item_cf_i2i",
-    "content_i2i",
-    "user_cf_u2i",
-    "item_seq_emb",
-    "item_search",
-    "hot",
-}
+REQUIRED_RECALL_CHANNELS = probe_channels("openrec_daily_recall")
 
 
 def _request(url, method="GET", body=None, headers=None, context=None):
@@ -128,15 +129,10 @@ def _recall_counts():
 
 
 @dag(
-    dag_id="openrec_cluster_bootstrap",
+    **dag_metadata(dag_file.stem),
     schedule=None,
     start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
     catchup=False,
-    tags=["openrec", "cluster", "bootstrap"],
-    description=(
-        "Verify platform, serving stores, online services, "
-        "and the recommendation path"
-    ),
 )
 def openrec_cluster_bootstrap():
     @task(retries=5, retry_delay=timedelta(seconds=10))

@@ -160,7 +160,7 @@ outcomes, node counters and the timing of requests above two seconds.
   The local candidate includes uncommitted changes. Its serving JAR includes
   the Elasticsearch lifecycle fix and the packaged item DAG budget changes.
   The later event alias and logging fixes were tested separately.
-- Both versions used the same current [item-v1 driver](../../run.py), identical
+- Both versions used the same current [item-v1 driver](../../load/driver.py), identical
   fixture hashes, 3,401 eligible users in the same sequence, and their own
   validated default artifacts and packaged graphs. [Input fingerprints](throughput/inputs.json)
   include the LR weights, recall tables, graph and JAR. This compares whole

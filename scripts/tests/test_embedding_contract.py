@@ -26,8 +26,10 @@ class EmbeddingContractTest(unittest.TestCase):
             self.assertIn('EMBEDDING_ENABLED: ${EMBEDDING_ENABLED:-false}', compose)
             self.assertIn('http://vllm:8000/v1/embeddings', compose)
             startup = (ROOT / f'openrec/{mode}/start.sh').read_text()
-            self.assertIn('scripts/runtime/verify_embedding.py', startup)
-            self.assertLess(startup.index('scripts/runtime/verify_embedding.py'),
+            shared = (ROOT / 'openrec/scripts/lib/startup.sh').read_text()
+            self.assertIn('scripts/runtime/verify_embedding.py', shared)
+            self.assertIn('scripts/lib/startup.sh', startup)
+            self.assertLess(startup.index('openrec_start_embedding'),
                             startup.index('openrec_initialize'))
 
     def test_query_graph_and_language_initializer_agree(self):

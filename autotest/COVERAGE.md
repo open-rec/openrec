@@ -20,18 +20,18 @@ The following lists implemented test entry points, not a claim that every case h
 | Three demo negative feedback types and clearing negative feedback/exposure | S/C | ui demo_dislikes |
 | Disabled standalone console menus and API 404 responses | S/C | api capabilities, ui mode_navigation |
 | Console USER/ITEM/EVENT queries | S/C | ui entity_search |
-| Serving Graph experiment creation, node editing, publishing, rollback, invalid timeouts, deletion | S/C | api graph_publish, ui graph_editor |
+| Serving Graph experiment creation, 64-character names, invalid timeouts, cancellation by Escape and button, single publish and rollback | S/C | api graph_publish, ui graph_editor |
 | Experiment enable/disable, runtime list, UI deletion | S/C | api graph_experiment_enable_disable, ui experiment_controls |
 | AB routing changes and restoration | S/C | api graph_routing_roundtrip |
 | Global blacklist filtering and positive control after restoration | S/C | api global_blacklist (local Docker Redis) |
 | Loading actual Grafana panels | S/C | ui monitor_dashboard |
-| ITEM / USER DAG configuration editing, publishing, rollback, invalid cron | C | api dag_config, ui dag_edit |
+| Airflow daily item / user recall configuration editing, publishing, rollback, invalid cron | C | api dag_config, ui dag_edit |
 | Recall version listing, switching, rollback, original alias restoration | C | api recall_catalog/switch, ui recall_switch |
-| Airflow DAGs, runs, tasks, log display, pause/resume | C | api airflow, ui airflow_task_logs/pause_resume |
+| Airflow categories, dependencies, runs, tasks, logs, pause/resume | C | api airflow, ui airflow_categories/airflow_task_logs/airflow_pause_resume |
 | Analytics date validation, queries, forced refresh | C | api analytics_validation, ui analytics_query_refresh |
 | Model feature center, runtime, versions, training list, parameter validation | C | api model_catalog, ui model_tabs |
 | LR / FM / LightGBM UI training, job success, artifact summaries, gate checks, no automatic deployment after training | C | models-ui (4 users x 4 items in a dedicated scene) |
-| UI deployment of all three model types, recommendation ranking scores, rollback, feature configuration copying, original model restoration | C | models-ui |
+| UI deployment of all three model types, confirmation targets, recommendation ranking scores, rollback, feature configuration copying, original model restoration | C | models-ui |
 | Delete propagation: Redis / HBase / Hive | C | entity-delete -> cluster/verify_entity_delete.sh |
 | Online/offline feature parity | C | feature-parity -> verify_feature_parity_e2e.sh |
 | Statistics and business summaries | C | analytics -> verify_data_analytics.sh |

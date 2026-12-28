@@ -197,7 +197,7 @@ Follow [the burst protocol](../../../README.md#burst-validation) and
 [readiness guide](../../../../docs/recommendation-readiness.md). Use a separate
 rec-server restart for the fixed sweep. Before that sweep run the 8-client
 preconditioning pass described above. Keep each output directory for
-`benchmark/check_sweep.py`. The burst JSON groups the original driver outputs
+`python3 -m benchmark.reporting.check_sweep`. The burst JSON groups the original driver outputs
 by phase. `launch_ms` measures the spread of client request starts.
 
 The final absent-index check uses a separate alias prefix over the same ten

@@ -18,14 +18,14 @@ JDK 21, Maven 3.9+, Python 3, curl and rsync. The demo runs on CPU. If you have 
 point `OPENREC_JAVA21_HOME` or `JAVA_HOME` at JDK 21.
 
 ```bash
-git clone --branch v0.2.3 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.4 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
 ```
 
 The checkout script places seven components next to the distribution at the exact revisions in
-[the v0.2.3 manifest](https://github.com/open-rec/openrec/blob/v0.2.3/release/openrec.json).
+[the v0.2.4 manifest](https://github.com/open-rec/openrec/blob/v0.2.4/release/openrec.json).
 The first start builds the services, imports 10,000 users, 10,000 items and 143,488 events,
 then verifies a recommendation before opening the demo port. Run the remaining commands
 from `openrec-workspace/openrec`.
@@ -111,16 +111,20 @@ Standalone startup does not need this flag.
 Sample recall imports reserve the `r000` prefix. Scheduled daily publications start at `r001`.
 This keeps same-day fixture indexes separate from immutable offline releases.
 
-## OpenRec v0.2.3
+## OpenRec v0.2.4
 
-This release adds [recommendation evaluation](evaluation) across the three
-demo tabs, live New arrivals in Cluster and a console preview for Hot and New.
-Both modes read published Elasticsearch snapshots. Standalone needs no Kafka
-and has no live New feed. Cluster can additionally refresh ranking features
-from Redis between full rebuilds.
+Use **Airflow 自动化** in the Cluster console to configure daily recall,
+inspect dependencies, run a workflow and follow its logs in one place.
+The console and DAGs share a [workflow catalog](cluster/airflow/README.md#workflow-catalog).
+Both startup scripts check for occupied ports before preparing models.
+
+The [benchmark](benchmark/README.md#module-layout) and
+[evaluation](evaluation/README.md#module-layout) guides map the new Python
+package layout. Existing shell commands still work. Performance and quality
+figures below retain the versions used for those measurements.
 
 Startup builds missing sample artifacts locally. You can also install the
-[verified CPU bundle](model) from the [v0.2.3 release](https://github.com/open-rec/openrec/releases/tag/v0.2.3).
+[verified CPU bundle](model) from the [v0.2.4 release](https://github.com/open-rec/openrec/releases/tag/v0.2.4).
 Read the [upgrade and rollback guide](RELEASE_NOTES.md#upgrade-and-rollback)
 before migrating an existing deployment.
 

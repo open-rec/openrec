@@ -81,12 +81,12 @@ jobs:
 
       - name: Test benchmark protocol and saturation detection
         working-directory: openrec/openrec
-        run: python -m unittest discover -s benchmark -v
+        run: python -m unittest discover -s benchmark/tests -t . -v
 
       - name: Test held-out recommendation quality protocol
         working-directory: openrec/openrec
         run: |
-          python -m unittest discover -s evaluation -t . -v
+          python -m unittest discover -s evaluation/tests -t . -v
           ./evaluation/run.sh prepare
           ./evaluation/run.sh popularity
 

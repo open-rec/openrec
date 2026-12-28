@@ -1,9 +1,10 @@
-# OpenRec v0.2.3 components
+# OpenRec v0.2.4 components
 
 The [distribution manifest](openrec.json) pins all seven source revisions.
 Run `./scripts/release/checkout-components.sh` from the distribution directory
 to reproduce this set. The platform keeps its tested v0.2.2 revision.
-The other six components use v0.2.3. The Go module also uses
+The console uses v0.2.4. The other five components stay at v0.2.3.
+The Go module also uses
 `go-client/v0.2.3`.
 
 | Repository | Commit |
@@ -12,7 +13,7 @@ The other six components use v0.2.3. The Go module also uses
 | [data-processor](https://github.com/open-rec/data-processor/tree/40ae0212edec7e9ab949f931db28d704a874a927) | `40ae0212edec7e9ab949f931db28d704a874a927` |
 | [rank-engine](https://github.com/open-rec/rank-engine/tree/78bef295670171c94187117aec931a0338ad401e) | `78bef295670171c94187117aec931a0338ad401e` |
 | [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/b54a5803007c94acbf6166b4d63a9d069f34a1f0) | `b54a5803007c94acbf6166b4d63a9d069f34a1f0` |
-| [rec-console](https://github.com/open-rec/rec-console/tree/ff8778961c8dd9332b792c5880cc6f013c695a33) | `ff8778961c8dd9332b792c5880cc6f013c695a33` |
+| [rec-console](https://github.com/open-rec/rec-console/tree/56755ac6abddbf9886a749c086554a715285e4da) | `56755ac6abddbf9886a749c086554a715285e4da` |
 | [rec-server](https://github.com/open-rec/rec-server/tree/8cc1d0569e3eb758af974891974b247ebf3133b6) | `8cc1d0569e3eb758af974891974b247ebf3133b6` |
 | [sdk](https://github.com/open-rec/sdk/tree/61d3fbf486e5dea4e620dfef90f9621a7fbc8aea) | `61d3fbf486e5dea4e620dfef90f9621a7fbc8aea` |
 

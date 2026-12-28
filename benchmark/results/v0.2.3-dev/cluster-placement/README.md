@@ -102,7 +102,7 @@ Spark-local files with the same partition layout.
 
 ```bash
 spark-submit --master 'local[4]' --conf spark.sql.shuffle.partitions=4 \
-  --py-files "$ALGORITHM_ZIP" benchmark/cluster_offline.py \
+  --py-files "$ALGORITHM_ZIP" benchmark/cluster/offline.py \
   --date "$BUSINESS_DATE" --event-path hdfs://namenode:8020/openrec/hive/event --seconds 190
 ```
 
@@ -111,7 +111,7 @@ in another terminal. Supply the rank process ID on the Docker host for RSS.
 The live driver writes data and changes active models.
 
 ```bash
-python3 benchmark/cluster_refresh.py --disposable-cluster --case scheduled \
+python3 -m benchmark.cluster.refresh --disposable-cluster --case scheduled \
   --server http://127.0.0.1:13579 --rank http://127.0.0.1:8123 --redis-port 6379 \
   --item-root /bootstrap-models/rank/item --clients 8 --clicks 32 \
   --seconds 180 --cycles 6 --pid "rank=$RANK_PID" --check

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "defaults": {
+    "default_revision": "r001",
+    "max_index_versions": 2,
+    "retries": 1,
+    "retry_delay_minutes": 5
+  },
+  "limits": {
+    "max_index_versions": [2, 10],
+    "retries": [0, 10],
+    "retry_delay_minutes": [1, 60]
+  },
+  "workflows": {
+    "openrec_daily_recall": {
+      "name": "物品召回",
+      "group": "每日召回",
+      "tags": ["openrec", "recall", "daily"],
+      "description": "Spark daily recall tables -> versioned ES indexes -> atomic online switch",
+      "target": "item",
+      "schedule": "0 2 * * *",
+      "algorithms": [
+        {"id": "hot", "label": "热门召回", "table": "hot", "channel": "hot", "index_order": 1},
+        {"id": "new", "label": "新品召回", "table": "new", "channel": "new", "require_candidates": false, "index_order": 2},
+        {"id": "item_cf_i2i", "label": "ItemCF I2I 召回", "table": "item-cf-i2i", "channel": "item_cf_i2i", "index_order": 3},
+        {"id": "content_i2i", "label": "内容 I2I 召回", "table": "content-i2i", "channel": "content_i2i", "index_order": 4},
+        {"id": "user_cf_u2i", "label": "UserCF U2I 召回", "table": "user-cf-u2i", "channel": "user_cf_u2i", "index_order": 5},
+        {"id": "item_seq_emb", "label": "Item Sequence Embedding 召回", "table": "item-seq-emb", "channel": "item_seq_emb"},
+        {"id": "text_search", "label": "BM25 全文检索", "table": "item-search", "channel": "item_search", "index_order": 6, "index_label": "Item BM25 全文检索"},
+        {"id": "query_title_emb", "label": "标题向量召回（vLLM）", "table": "query-title-emb", "channel": "query_title_emb", "index_order": 11, "index_label": "全局标题向量索引", "enabled": false}
+      ]
+    },
+    "openrec_daily_user_recall": {
+      "name": "用户召回",
+      "group": "每日召回",
+      "tags": ["openrec", "recall", "user", "daily"],
+      "description": "Spark daily U2U tables -> versioned ES indexes -> atomic online switch",
+      "target": "user",
+      "schedule": "30 2 * * *",
+      "algorithms": [
+        {"id": "user_cf_u2u", "label": "UserCF U2U 召回", "table": "user-cf-u2u", "channel": "user_cf_u2u", "index_order": 8, "index_label": "UserCF U2U"},
+        {"id": "content_u2u", "label": "内容 U2U 召回", "table": "content-u2u", "channel": "content_u2u", "index_order": 9, "index_label": "Content U2U"},
+        {"id": "user_als_u2u", "label": "User ALS U2U 召回", "table": "user-als-u2u", "channel": "user_als_u2u", "index_order": 10, "index_label": "User ALS U2U"},
+        {"id": "text_search", "label": "BM25 全文检索", "table": "user-search", "channel": "user_search", "index_order": 7, "index_label": "User BM25 全文检索"}
+      ]
+    },
+    "openrec_rank_model": {
+      "name": "排序模型训练与评估",
+      "group": "模型训练",
+      "tags": ["openrec", "rank", "model"],
+      "description": "Train and evaluate selected features from cumulative Hive"
+    },
+    "openrec_recall_rollback": {
+      "name": "召回索引回滚",
+      "group": "版本回滚",
+      "tags": ["openrec", "recall", "rollback"],
+      "description": "Atomically roll an active recall alias back without rerunning Spark",
+      "rollback": true,
+      "requires_algorithm": true
+    },
+    "openrec_rank_model_rollback": {
+      "name": "排序模型回滚",
+      "group": "版本回滚",
+      "tags": ["openrec", "rank", "rollback"],
+      "description": "Atomically reactivate a retained evaluated rank model",
+      "rollback": true
+    },
+    "openrec_cluster_bootstrap": {
+      "name": "集群启动检查",
+      "group": "集群维护",
+      "tags": ["openrec", "cluster", "bootstrap"],
+      "description": "Verify platform, serving stores, online services, and the recommendation path"
+    }
+  }
+}

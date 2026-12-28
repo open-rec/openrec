@@ -149,14 +149,14 @@ leave its delta interval at zero. Set the other two delta intervals to
 stores. The expected score applies only to this model and fixture.
 
 ```bash
-python3 -m evaluation.news_visibility --server "$server" \
+python3 -m evaluation.news.visibility --server "$server" \
   --rank full "$control" --rank delta "$one_second" --rank rapid "$quarter_second" \
   --samples 24 --expected-score 0.6111443266892458 --output "$work/paired.json"
-python3 -m evaluation.policies news-live --output "$work/news-live.json"
+python3 -m evaluation.strategies.policies news-live --output "$work/news-live.json"
 ```
 
 For the load test, activate that graph and direct rec-server to a single
-ranker per sweep. Use `evaluation.pressure.measure` with the final cases
+ranker per sweep. Use `evaluation.serving.pressure.measure` with the final cases
 repeated and truncated to 2,400 at each concurrency above. Keep fake
 exposures off. The JVM used G1 with a 1 GiB initial heap, 3 GiB maximum
 and a 40 ms pause target. Capture GC and safepoint logs together with

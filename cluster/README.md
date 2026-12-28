@@ -131,6 +131,25 @@ From the workspace root:
 ./openrec/cluster/start.sh
 ```
 
+### If an application port is occupied
+
+Startup checks the four host TCP ports before preparing models or starting services.
+A conflict leaves running services untouched. Both modes use
+[the shared startup helpers](../scripts/lib/startup.sh) for port checks, isolated
+Java builds, optional embeddings, application startup and the Web Demo. On hosts
+with `flock`, a second launcher for either mode exits while the first is starting
+from the same distribution checkout. Cluster keeps its own Spark, Hive and
+Airflow initialization and failure diagnostics.
+
+- For an existing Cluster, check `curl -fsS http://127.0.0.1:13579/ready`
+  and `docker compose -f openrec/cluster/docker-compose.yml ps`. To apply
+  updated sources, run `./openrec/cluster/stop.sh --keep-platform` and then
+  start Cluster again.
+- If Standalone owns a port, use `./openrec/standalone/stop.sh` before switching.
+- For any other listener, inspect `docker ps` and
+  `ss -lntp '( sport = :13579 or sport = :12345 or sport = :8123 or sport = :8095 )'`
+  before deciding which service to move or stop.
+
 ### Optional CPU placement
 
 The default leaves CPU placement to Docker. On a large local Linux host with
@@ -179,8 +198,10 @@ local registry or package mirror is required.
 
 If the workspace Maven cache contains inaccessible files or directories, startup automatically
 uses `.cache/maven-repository-<uid>`. Set `OPENREC_MAVEN_REPO` to select another writable cache;
-an inaccessible explicit path fails the prerequisite check. On failure, startup preserves application, Airflow scheduler and streaming-job
-logs under `.runtime/logs/` before removing containers; GitHub CI uploads these logs.
+an inaccessible explicit path fails the prerequisite check. Once platform startup begins,
+a failure saves recent application, Airflow, Hive and streaming logs under
+`.runtime/logs/` before cleanup. A previously running platform is kept up.
+GitHub CI uploads the diagnostics.
 
 The cluster CI runs functional acceptance with `RECOMMEND_DEADLINE_MS=10000` and
 `OPENREC_GRAPH_NODE_TIMEOUT_MS=1000`, because all infrastructure shares the hosted runner.
@@ -286,9 +307,10 @@ diagnostics. Runs for the current UTC date also check both board previews throug
 rec-console. A historical New release can be valid even when its items are outside
 the graph's freshness window.
 
-The rec-console DAG module provides the operational UI for Airflow DAG status, pause/enable,
-manual triggers, DagRun and TaskInstance state, and task logs. Its item/user tabs maintain separate
-version histories and publish cron, ordered algorithm dependencies, default revision, retention,
+In rec-console, open **Airflow 自动化** to find daily recall, model training, rollback and
+cluster maintenance workflows. Select a DAG to pause or enable it, trigger runs, inspect task
+dependencies and read run logs. Under **每日召回**, select **物品召回** or **用户召回** and open
+**调度配置**. Their independent version histories cover cron, ordered algorithms, default revision, retention,
 and retry settings through the shared `openrec-dag-config` volume. Airflow mounts that
 configuration read-only; the Python DAG source remains read-only and arbitrary Python editing is
 not exposed in the browser.

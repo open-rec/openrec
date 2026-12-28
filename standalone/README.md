@@ -172,13 +172,20 @@ Demo are running, it stops the cluster application layer with `cluster/stop.sh
 shared platform stay running. Unrelated processes occupying standalone ports still cause an early,
 non-destructive failure.
 
+The [shared startup helpers](../scripts/lib/startup.sh) check application ports,
+build Java components in the mode's own `.runtime` directory, start the optional
+embedding service and launch the Web Demo. With `flock` available, both modes
+share one startup lock per checkout. A concurrent launch exits before it can
+switch modes. Standalone skips the Spark build and keeps its own CPU placement
+and recommendation checks.
+
 Run the loader from `openrec/`, because its default `data/test` path is relative to the current
 working directory:
 
 ```shell
 cd openrec
 ./init/tools/ensure-model-artifacts.sh
-java -cp init/target/rec-example-init-0.2.3-jar-with-dependencies.jar \
+java -cp init/target/rec-example-init-0.2.4-jar-with-dependencies.jar \
   com.openrec.example.InitServingData standalone \
   127.0.0.1 6380 127.0.0.1 9200 elastic 'openrec-es-password'
 cd ..
@@ -257,7 +264,7 @@ result includes its recall channel and score.
 ```shell
 cd openrec/web
 mvn clean package -DskipTests
-java -jar target/rec-example-web-0.2.3.jar
+java -jar target/rec-example-web-0.2.4.jar
 ```
 
 Open `http://127.0.0.1:12345`.

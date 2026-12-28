@@ -1,12 +1,20 @@
 """Train and evaluate an immutable rank model; deployment is manual."""
 
 import json
-import urllib.request
+import sys
 import urllib.error
+import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
 
-from airflow.decorators import dag, task
-from airflow.models.param import Param
+from airflow.sdk import Param, dag, task
+
+# The Airflow --local CLI parses files without the scheduler's bundle path.
+dag_file = Path(__file__)
+if str(dag_file.parent) not in sys.path:
+    sys.path.append(str(dag_file.parent))
+
+from openrec_workflows import dag_metadata
 
 
 def request(url, body=None, timeout=7200):
@@ -28,7 +36,7 @@ def request(url, body=None, timeout=7200):
 
 
 @dag(
-    dag_id="openrec_rank_model",
+    **dag_metadata(dag_file.stem),
     schedule=None,
     catchup=False,
     start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
@@ -49,8 +57,6 @@ def request(url, body=None, timeout=7200):
         "factor_dim": Param(8, type="integer", minimum=1, maximum=256),
         "min_auc": Param(0.0, type="number", minimum=0, maximum=1),
     },
-    tags=["openrec", "rank", "model"],
-    description="Train and evaluate selected features from cumulative Hive",
 )
 def rank_model():
     @task

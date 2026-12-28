@@ -150,7 +150,7 @@ bootstrap LR model. It can leave a different model active if interrupted.
 ```bash
 ./benchmark/run.sh cluster --fixed --concurrency 8 --warmup 200 --requests 2000
 for phase in steady mixed refresh steady mixed; do
-    python3 benchmark/cluster_refresh.py --disposable-cluster --case "$phase" \
+    python3 -m benchmark.cluster.refresh --disposable-cluster --case "$phase" \
         --server http://127.0.0.1:13579 --rank http://127.0.0.1:8123 \
         --redis-port 6379 --item-root /bootstrap-models/rank/item \
         --clients 8 --seconds 30 --clicks 32 --check

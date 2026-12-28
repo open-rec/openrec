@@ -20,6 +20,18 @@ def response(page, path, action, method="GET", kind=None):
     return value
 
 
+def confirmed_response(page, path, action, label, target, method="POST"):
+    action()
+    dialog = page.get_by_role("dialog", name=f"确认{label}？")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator("code")).to_contain_text(target)
+    expect(dialog.get_by_role("button", name="取消")).to_be_focused()
+    accept = dialog.get_by_role("button", name="确认" + label, exact=True)
+    result = response(page, path, accept.click, method)
+    expect(dialog).to_have_count(0)
+    return result
+
+
 def demo(page, clients, user):
     page.goto(clients["web"].base, wait_until="domcontentloaded")
     page.locator("#userId").fill(user)
@@ -85,7 +97,9 @@ def test_demo_dislikes_and_reset(user, clients, page, poll, scope):
 
 def test_console_mode_navigation(page, clients, mode):
     page.goto(clients["console"].base, wait_until="domcontentloaded")
-    expect(page.locator(".nav-item.disabled")).to_have_count(5 if mode == "standalone" else 0)
+    expect(page.locator(".nav-item").filter(has_text="Airflow 自动化")).to_have_count(1)
+    expect(page.locator(".nav-item").filter(has_text="离线任务 DAG")).to_have_count(0)
+    expect(page.locator(".nav-item.disabled")).to_have_count(4 if mode == "standalone" else 0)
 
 
 @pytest.mark.parametrize("kind", ["USER", "ITEM", "EVENT"])
@@ -102,6 +116,8 @@ def test_console_entity_search(user, clients, page, kind):
 
 
 def test_console_graph_editor_publish_rollback(page, clients, unique_id):
+    # Exercise the longest supported experiment name in both the card and dialog.
+    unique_id = unique_id.ljust(64, "x")
     api = clients["console"]
     console(page, clients, "Serving Graph")
     expect(page.locator(".graph-node").first).to_be_visible()
@@ -111,12 +127,39 @@ def test_console_graph_editor_publish_rollback(page, clients, unique_id):
         page.get_by_placeholder("实验名，例如 test1 或 rank_v2").fill(unique_id)
         response(page, "/api/serving-graph/experiments", lambda: page.get_by_role("button", name="新增实验", exact=True).click(), "POST")
         button = page.get_by_role("button", name="发布实验 " + unique_id, exact=True)
-        first = response(page, "/api/serving-graph/publish", button.click, "POST")
+        expect(button).to_be_enabled()
+        card = page.locator(".experiment-select").filter(has_text=unique_id)
+        expect(card).to_be_visible()
+        assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+        # Dismissing the modal must neither submit nor change the draft.
+        writes = []
+        page.on("request", lambda req: writes.append(req.url) if "/serving-graph/publish" in req.url else None)
         field = page.get_by_label("超时（ms）")
+        original = field.input_value()
+        field.fill("0")
+        button.click()
+        expect(page.get_by_role("alert")).to_contain_text("正整数")
+        expect(page.get_by_role("dialog")).to_have_count(0)
+        field.fill(original)
+        for cancel in ("Escape", "取消"):
+            button.click()
+            dialog = page.get_by_role("dialog")
+            expect(dialog.locator("code")).to_have_text(unique_id)
+            assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+            if cancel == "Escape":
+                page.keyboard.press("Escape")
+            else:
+                dialog.get_by_role("button", name=cancel).click()
+            expect(dialog).to_have_count(0)
+            expect(button).to_be_focused()
+            assert not writes
+        first = confirmed_response(page, "/api/serving-graph/publish", button.click, "发布实验", unique_id)
+        assert len(writes) == 1
         field.fill(str(int(field.input_value()) + 1))
-        response(page, "/api/serving-graph/publish", button.click, "POST")
+        confirmed_response(page, "/api/serving-graph/publish", button.click, "发布实验", unique_id)
         row = page.locator(".history-list > div").filter(has_text=first["version"])
-        response(page, "/api/serving-graph/rollback", lambda: row.get_by_role("button", name="回滚至此", exact=True).click(), "POST")
+        confirmed_response(page, "/api/serving-graph/rollback", row.get_by_role("button", name="回滚至此").click,
+                           "回滚实验", first["version"])
         assert api.request("/api/serving-graph", params={"experiment": unique_id})["version"] == first["version"]
     finally:
         with cleanup_guard():
@@ -129,34 +172,67 @@ def test_console_monitor_dashboard(page, clients):
 
 
 @pytest.mark.cluster
-@pytest.mark.parametrize("dag,label", [("openrec_daily_recall", "ITEM DAG"), ("openrec_daily_user_recall", "USER DAG")])
-def test_console_dag_edit_publish_rollback(page, clients, dag, label):
+def test_console_airflow_categories(page, clients):
+    console(page, clients, "Airflow 自动化")
+    groups = {
+        "每日召回": ["openrec_daily_recall", "openrec_daily_user_recall"],
+        "模型训练": ["openrec_rank_model"],
+        "版本回滚": ["openrec_recall_rollback", "openrec_rank_model_rollback"],
+        "集群维护": ["openrec_cluster_bootstrap"],
+    }
+    for title, dags in groups.items():
+        group = page.locator(".dag-list section").filter(has=page.get_by_role("heading", name=title))
+        for dag in dags:
+            expect(group.get_by_text(dag, exact=True)).to_be_visible()
+    page.get_by_text("openrec_rank_model", exact=True).click()
+    expect(page.get_by_role("button", name="调度配置")).to_have_count(0)
+    page.get_by_role("button", name="任务依赖").click()
+    expect(page.locator(".dag-task-list button").first).to_be_visible()
+    page.locator(".dag-list").get_by_text("openrec_daily_user_recall", exact=True).click()
+    expect(page.get_by_role("button", name="调度配置")).to_be_visible()
+    expect(page.locator(".dag-task-list")).to_have_count(0)
+
+
+@pytest.mark.cluster
+@pytest.mark.parametrize("dag", ["openrec_daily_recall", "openrec_daily_user_recall"])
+def test_console_dag_edit_publish_rollback(page, clients, dag):
     api = clients["console"]
     path = "/api/dag-configs/" + dag
     old = api.request(path)
     baseline = old["version"] or api.request(path + "/publish", old["config"])["version"]
     try:
-        console(page, clients, "离线任务 DAG")
-        page.get_by_role("button", name=label, exact=True).click()
-        # The initial form can already show the expected retry count while its
-        # algorithm selection still reflects the frontend defaults.
+        console(page, clients, "Airflow 自动化")
+        page.locator(".dag-list").get_by_text(dag, exact=True).click()
+        page.get_by_role("button", name="调度配置", exact=True).click()
         version = page.locator(".config-panel .panel-title small")
         expect(version).to_have_text(f"当前版本 {baseline}")
         field = page.get_by_label("失败重试次数")
         expect(field).to_have_value(str(old["config"]["retries"]))
+        field.fill(str(int(field.get_attribute("max")) + 1))
+        page.get_by_role("button", name="校验并发布", exact=True).click()
+        assert not field.evaluate("el => el.validity.valid")
+        expect(page.get_by_role("dialog")).to_have_count(0)
+        field.fill(str(old["config"]["retries"]))
+        if len(old["config"]["algorithms"]) > 1:
+            rows = page.locator(".algorithm-order")
+            first_label = rows.first.locator("label").inner_text()
+            rows.first.get_by_role("button", name="下移").click()
+            expect(rows.nth(1).locator("label")).to_have_text(first_label)
+            rows.nth(1).get_by_role("button", name="上移").click()
+            expect(rows.first.locator("label")).to_have_text(first_label)
         publish = page.get_by_role("button", name="校验并发布", exact=True)
         # Establish the exact predecessor even when the active version was itself rolled back.
-        first = response(page, path + "/publish", publish.click, "POST")
+        first = confirmed_response(page, path + "/publish", publish.click, "发布配置", dag)
         assert first["config"] == old["config"]
         expect(version).to_have_text(f"当前版本 {first['version']}")
         retries = 0 if old["config"]["retries"] else 1
         field.fill(str(retries))
-        second = response(page, path + "/publish", publish.click, "POST")
+        second = confirmed_response(page, path + "/publish", publish.click, "发布配置", dag)
         assert second["version"] != first["version"]
         assert second["config"] == {**old["config"], "retries": retries}
         expect(version).to_have_text(f"当前版本 {second['version']}")
         rollback = page.get_by_role("button", name="回滚配置", exact=True)
-        restored = response(page, path + "/rollback", rollback.click, "POST")
+        restored = confirmed_response(page, path + "/rollback", rollback.click, "回滚配置", dag)
         assert restored["version"] == first["version"]
         expect(version).to_have_text(f"当前版本 {first['version']}")
         active = api.request(path)
@@ -175,6 +251,9 @@ def test_console_airflow_task_logs(page, clients):
     page.locator(".dag-list button").filter(has_text="openrec_daily_recall").click()
     response(page, "/tasks", lambda: page.locator(".run").first.click())
     response(page, "/logs", lambda: page.locator(".task-row").first.click())
+    expect(page.locator(".task-log")).to_be_visible()
+    page.locator(".dag-list").get_by_text("openrec_daily_user_recall", exact=True).click()
+    expect(page.locator(".task-log")).to_have_count(0)
 
 
 @pytest.mark.cluster
@@ -203,9 +282,11 @@ def test_console_recall_switch_rollback(page, clients):
     assert len(before) == 1
     try:
         console(page, clients, "召回索引")
-        response(page, "/api/recall/releases/switch", lambda: page.locator("button.switch").first.click(), "POST")
+        confirmed_response(page, "/api/recall/releases/switch", page.locator("button.switch").first.click,
+                           "切换召回索引", "热门召回")
         assert api.request("/api/recall/releases/hot")["active_indexes"] != before
-        response(page, "/api/recall/releases/rollback", lambda: page.get_by_role("button", name="↶ 回滚上一版本", exact=True).click(), "POST")
+        confirmed_response(page, "/api/recall/releases/rollback",
+                           page.get_by_role("button", name="↶ 回滚上一版本", exact=True).click, "回滚召回索引", "热门召回")
         assert api.request("/api/recall/releases/hot")["active_indexes"] == before
     finally:
         with cleanup_guard():
@@ -234,6 +315,14 @@ def test_console_model_tabs_and_target(page, clients):
         for label in ["全局特征中心", "离线训练", "在线部署"]:
             page.get_by_role("button", name=label, exact=True).click()
             expect(page.locator(".notice.error")).to_have_count(0)
+            if label == "全局特征中心":
+                query = page.get_by_label("搜索特征")
+                query.fill("empty_search_result_7f092ce")
+                expect(page.get_by_role("table", name="全局特征目录")).to_contain_text("没有匹配的特征")
+                query.clear()
+            elif label == "在线部署":
+                expected = "用户排序" if target == "user" else "物品排序"
+                expect(page.locator(".graph-status")).to_contain_text(expected)
     # Lifecycle training/deployment is separately exercised by rank-model acceptance.
 
 
@@ -244,13 +333,15 @@ def test_console_experiment_controls(page, clients, unique_id):
         console(page, clients, "Serving Graph")
         page.get_by_placeholder("实验名，例如 test1 或 rank_v2").fill(unique_id)
         response(page, "/api/serving-graph/experiments", lambda: page.get_by_role("button", name="新增实验", exact=True).click(), "POST")
-        response(page, "/api/serving-graph/publish", lambda: page.get_by_role("button", name="发布实验 " + unique_id, exact=True).click(), "POST")
+        confirmed_response(page, "/api/serving-graph/publish",
+                           page.get_by_role("button", name="发布实验 " + unique_id, exact=True).click, "发布实验", unique_id)
         row = page.locator(".experiment-list article").filter(has_text=unique_id)
         expect(row).to_be_visible()
         for label in ["启用", "关闭"]:
-            response(page, "/enabled", lambda: row.get_by_role("button", name=label, exact=True).click(), "PUT")
-        response(page, "/api/serving-graph/experiments/" + unique_id,
-                 lambda: row.get_by_role("button", name="删除", exact=True).click(), "DELETE")
+            confirmed_response(page, "/enabled", row.get_by_role("button", name=label, exact=True).click,
+                               label + "实验", unique_id, "PUT")
+        confirmed_response(page, "/api/serving-graph/experiments/" + unique_id,
+                           row.get_by_role("button", name="删除", exact=True).click, "删除实验", unique_id, "DELETE")
         deleted = True
         expect(row).to_have_count(0)
     finally:
@@ -279,7 +370,8 @@ def test_console_airflow_pause_resume(page, clients):
         page.locator(".dag-list button").filter(has_text="openrec_daily_recall").click()
         for paused in [not original, original]:
             label = "暂停" if paused else "启用"
-            response(page, path, lambda: page.get_by_role("button", name=label, exact=True).click(), "PATCH")
+            confirmed_response(page, path, page.get_by_role("button", name=label, exact=True).click,
+                               label + "调度", "openrec_daily_recall", "PATCH")
             assert api.request(path)["dag"]["is_paused"] is paused
     finally:
         with cleanup_guard():

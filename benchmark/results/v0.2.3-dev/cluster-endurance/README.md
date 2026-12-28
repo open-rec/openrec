@@ -464,16 +464,16 @@ Wait for the default item route to be ready and warm it before measuring.
 ```bash
 set -euo pipefail
 OUT=$(mktemp -d)
-python3 benchmark/cluster_training.py --disposable-cluster \
+python3 -m benchmark.cluster.training --disposable-cluster \
   --server "$SERVER" --redis-port "$REDIS_PORT" > "$OUT/training.json"
 
 for n in $(seq -w 1 12); do
-  python3 benchmark/cluster_refresh.py --disposable-cluster --case scheduled \
+  python3 -m benchmark.cluster.refresh --disposable-cluster --case scheduled \
     --server "$SERVER" --rank "$RANK" --redis-port "$REDIS_PORT" \
     --item-root "$ITEM_ROOT" --seconds 300 --cycles 3 --clients 8 --clicks 32 \
     --pid "rank=$RANK_PID" > "$OUT/w$n.json"
 done
-python3 benchmark/cluster_endurance.py "$OUT"/w*.json
+python3 -m benchmark.cluster.endurance "$OUT"/w*.json
 ```
 
 The item root is the path **inside rank-engine** containing the LR and FM directories.
@@ -506,7 +506,7 @@ and feature digests. Do not deploy these diagnostic models. The test uses
 about recommendation quality. The online switches use the bootstrap models.
 
 After the final drain, compare the counts from each sink.
-[`cluster_offline.py`](../../../cluster_offline.py) can run analytics and hot recall
+[`cluster/offline.py`](../../../cluster/offline.py) can run analytics and hot recall
 against the HDFS directory using `--seconds 0`. Compare HBase row counts only
 after accounting for the training seed and any other test scenes.
 
@@ -519,6 +519,6 @@ The window files must be available to the submitting process. Keep the root
 separate from production data.
 
 ```bash
-spark-submit --master "$SPARK_MASTER" benchmark/cluster_history.py \
+spark-submit --master "$SPARK_MASTER" benchmark/cluster/history.py \
   --root hdfs://namenode:8020/openrec/hive "$OUT"/w*.json
 ```

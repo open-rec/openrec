@@ -123,8 +123,9 @@ isolate the cost of inference from queueing or other work in the ranking service
   deployment without clearing caches or standalone exposures.
 
 To repeat the tests, unpack the matching v0.2.1 source and model bundles in a clean workspace
-for each mode. Copy `benchmark/run.sh`, `benchmark/run.py` and `benchmark/report.py` from this
-checkout into a new `benchmark/` directory at the v0.2.1 distribution root. The defaults below
+for each mode. Copy `benchmark/run.sh`, `benchmark/__init__.py`, `benchmark/load/`,
+`benchmark/reporting/` and `scripts/lib/item_api.py` from this checkout, keeping the same paths
+relative to the v0.2.1 distribution root. The defaults below
 use the standard published ports. For a different mapping, pass both `--server` and `--console`
 as shown in the [driver guide](../../README.md#run).
 

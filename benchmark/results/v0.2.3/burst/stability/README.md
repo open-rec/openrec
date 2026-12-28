@@ -197,7 +197,7 @@ these means.
   loopback Docker ports. The isolated serving harness checked the warmed
   item route and, in Cluster, the loaded rank model directly. The request
   generator, five-second socket timeout and graph checks were unchanged.
-  Run `check_sweep.py` on both output directories. Use a fresh service
+  Run `python3 -m benchmark.reporting.check_sweep` on both output directories. Use a fresh service
   process for each burst sequence.
 - Node timings include queue and execution time in integer milliseconds,
   pooled over each run including warmup. The graph row is elapsed graph

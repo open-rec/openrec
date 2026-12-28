@@ -36,6 +36,35 @@ After upgrading, republish saved configurations with `text_search` instead of
 `sparse` and `user_als_u2u` instead of `user_emb_u2u`, then reparse the DAGs. Finish
 or stop older runs before using the renamed tasks; historical task IDs are retained.
 
+## Workflow catalog
+
+Edit [catalog.json](dags/openrec_workflows/catalog.json) to change workflow names,
+groups, tags, descriptions, daily schedules, algorithm order, retry and retention defaults
+or numeric limits. Each DAG entry point uses its filename as the DAG ID. Keep the
+`openrec_workflows/` package next to the six entry points when deploying the DAG bundle.
+
+Both daily DAGs use the [same factory](dags/openrec_workflows/daily.py). The catalog
+maps algorithm IDs to publication tables and serving channels for each target.
+`enabled: false` keeps title vectors opt-in. `require_candidates: false` allows the
+New board to be empty during historical replay. Its active index is still verified.
+Bootstrap checks the stable default item channels. Daily runs check the selected
+algorithms in the configuration published by rec-console.
+
+From the distribution root with `rec-console` checked out alongside `openrec`, run
+
+```shell
+python3 cluster/airflow/publish_catalog.py
+python3 cluster/airflow/publish_catalog.py --check
+python3 -m unittest discover -s scripts/tests -p 'test_recall_contract.py'
+```
+
+The publisher writes `../rec-console/rec_console/config/workflows.json`. This lets
+the console build independently and show configuration while Airflow is unavailable.
+Include the generated file in the matching console revision and pin that revision
+in `release/openrec.json` for the next distribution. CI checks the generated file
+against the catalog. Publishing a catalog never overwrites operator settings in
+`/opt/openrec/dag-config` or triggers a run.
+
 ## Rank training boundary
 
 rec-console validates feature selection through the rec-algorithm runner, then triggers

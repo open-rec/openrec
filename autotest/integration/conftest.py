@@ -120,7 +120,6 @@ def page(browser, artifacts, request):
     page.on("response", lambda response: network.append({"url": response.url, "status": response.status})
             if response.status >= 400 else None)
     page.on("requestfailed", lambda req: network.append({"url": req.url, "failure": req.failure}))
-    page.on("dialog", lambda dialog: dialog.accept())
     try:
         yield page
     finally:

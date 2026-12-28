@@ -17,12 +17,13 @@ esac
 warn() { echo "warning: $*" >&2; FAILED=1; }
 
 stop_pid_file() {
-  local name="$1" pid_file="$2" marker="$3" pid
+  local name="$1" pid_file="$2" pid
+  shift 2
   [[ -f "${pid_file}" ]] || return 0
   pid="$(cat "${pid_file}" 2>/dev/null || true)"
   if [[ "${pid}" =~ ^[0-9]+$ ]] && kill -0 "${pid}" 2>/dev/null; then
     if [[ -r "/proc/${pid}/cmdline" ]] \
-        && tr '\0' ' ' <"/proc/${pid}/cmdline" | grep -Fq "${marker}"; then
+        && tr '\0' ' ' <"/proc/${pid}/cmdline" | grep -Fq "$@"; then
       kill "${pid}" 2>/dev/null || warn "could not stop ${name} (pid ${pid})"
       for attempt in {1..30}; do
         kill -0 "${pid}" 2>/dev/null || break
@@ -41,7 +42,8 @@ stop_pid_file() {
 
 # Stop only processes owned by this example and verify the jar marker before signalling, so a
 # reused PID or unrelated service is never killed.
-stop_pid_file "cluster Web Demo" "${CLUSTER_STATE_DIR}/web.pid" "rec-example-web-0.2.3.jar"
+stop_pid_file "cluster Web Demo" "${CLUSTER_STATE_DIR}/web.pid" \
+  -e "rec-example-web-0.2.4.jar" -e "rec-example-web-0.2.3.jar"
 # Compatibility cleanup for clusters started before rec-server moved to Compose.
 stop_pid_file "legacy cluster rec-server" "${CLUSTER_STATE_DIR}/rec-server.pid" "rec-server-0.2.3.jar"
 

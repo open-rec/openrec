@@ -5,22 +5,22 @@ import http.client
 import json
 import math
 import os
-import sys
 from collections import Counter, defaultdict
 from contextlib import ExitStack, closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from scripts.lib.item_api import connection, decode, get
-
-from .boards import BOARDS, PROTOCOL, board_markdown, diagnostics, replay, verify_web
-from .dataset import FIXTURE, ROOT, digest, load, prepare, read_rows, write_json
-from .metrics import Summary
-from .paired import diagnose
-from .public import NEWS, VIDEO, VIDEO_DATES, prepare_public
-from .rolling import rolling
-from .runtime import FAMILIES, verify_runtime
-from .traces import node_diagnostics
+from evaluation import ROOT
+from evaluation.analysis.metrics import Summary
+from evaluation.analysis.paired import diagnose
+from evaluation.analysis.rolling import rolling
+from evaluation.data.dataset import FIXTURE, digest, load, prepare, read_rows, write_json
+from evaluation.data.public import NEWS, VIDEO, VIDEO_DATES, prepare_public
+from evaluation.serving.boards import BOARDS, PROTOCOL, board_markdown, diagnostics, replay, verify_web
+from evaluation.serving.client import recommend, verify_model
+from evaluation.serving.runtime import FAMILIES, verify_runtime
+from evaluation.serving.traces import node_diagnostics
+from scripts.lib.item_api import connection, get
 
 RUNTIME = ROOT / "evaluation/.runtime"
 
@@ -41,40 +41,6 @@ def popularity(train):
         return [i for i in ranked.get(scene, []) if i not in avoid][:k]
 
     return recommend
-
-
-def verify_model(train, model_root, distribution):
-    # Match the full artifact inventory and all train CSV digests before contacting a server.
-    path = model_root / "default.manifest.json"
-    if not path.is_file():
-        raise ValueError("missing model bundle for the training snapshot")
-    sys.path.insert(0, str(distribution.resolve().parent / "rec-algorithm"))
-    from tool.check_default_artifacts import valid
-
-    if not valid(train, model_root):
-        raise ValueError("model bundle must be built from this split's training CSVs")
-    return digest(path), json.loads(path.read_text())
-
-
-def recommend(client, index, case, args):
-    body = {
-        "userId": case["user"],
-        "deviceId": "evaluation-" + case["user"],
-        "type": "click",
-        "scene": case["scene"],
-        "size": args.k,
-        "debug": False,
-        "params": {"ab": "default", "query": args.query},
-    }
-    payload = json.dumps({"requestId": f"evaluation-{index}", "body": body}).encode()
-    try:
-        client.request("POST", "/api/recommend", payload, {"Content-Type": "application/json"})
-        response = client.getresponse()
-        outcome, rows = decode(response.status, response.read(), args.mode, args.k)
-        return outcome, [row["id"] for row in rows] if outcome == "ok" else []
-    except (OSError, http.client.HTTPException) as error:
-        client.close()
-        return ("timeout" if isinstance(error, TimeoutError) else "transport_error"), []
 
 
 def markdown(report):

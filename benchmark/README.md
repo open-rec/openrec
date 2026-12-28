@@ -17,6 +17,21 @@ It supports streaming updates, scheduled workflows and model publication. Those 
 jobs are outside this API workload. The two modes perform different work and have
 different success criteria, so their absolute QPS values do not rank their quality.
 
+## Module layout
+
+Use `./benchmark/run.sh standalone` or `./benchmark/run.sh cluster` for a concurrency sweep.
+Run the Python helper commands from the distribution root. For example, the former
+`python3 benchmark/burst.py` command is now `python3 -m benchmark.load.burst`.
+
+| Directory | Responsibility | Entry point |
+| --- | --- | --- |
+| [load](load/) | Concurrency sweeps and synchronized bursts | `./benchmark/run.sh`, `python3 -m benchmark.load.burst` |
+| [reporting](reporting/) | Report generation, telemetry, validation and version comparisons | `python3 -m benchmark.reporting.check_sweep`, `python3 -m benchmark.reporting.compare` |
+| [cluster](cluster/) | Live writes, model switches, endurance and Spark audits | `python3 -m benchmark.cluster.refresh`, `training` and `endurance` in the same package |
+| [features](features/) | Isolated rank-engine feature update workloads | `./benchmark/run_feature_refresh.sh` |
+| [tests](tests/) | Protocol, workload and report regression tests | `python3 -m unittest discover -s benchmark/tests -t .` |
+| [results](results/) | Versioned evidence and reproduction instructions | Keep private runs under `benchmark/.runtime/` |
+
 ## Incremental feature refresh
 
 See the [million-item ranking experiment](results/v0.2.3-dev/feature-refresh/README.md)
@@ -40,14 +55,14 @@ test use 10,000 items. Allow several GiB for the million-item run.
 The [Cluster refresh study](results/v0.2.3-dev/cluster-refresh/README.md)
 measures recommendation latency while live events pass through Kafka and Spark.
 It includes ES New visibility, Redis counts, rank scores, full rebuilds, model
-switches and process memory. Use `benchmark/cluster_refresh.py` only on a
+switches and process memory. Use `python3 -m benchmark.cluster.refresh` only on a
 **disposable Cluster**. It inserts data and can replace the active item model.
 The ordinary `run.sh` benchmark below does neither.
 
 For the [CPU placement and concurrent Spark study](results/v0.2.3-dev/cluster-placement/README.md),
 the live driver also supports `--seconds 180 --cycles 6`. Each cycle switches to FM and
 back to LR in scheduled mode. With `--pid NAME=PID` the RSS samples contain
-elapsed seconds and MiB at ten-second intervals. Run `benchmark/cluster_offline.py`
+elapsed seconds and MiB at ten-second intervals. Run `benchmark/cluster/offline.py`
 via Spark to compute analytics and hot recall without publishing an index.
 
 ### Hour-long Cluster check
@@ -67,7 +82,7 @@ independent series, choose three fixed untouched IDs with `--probe-items`
 before measuring. Keep them identical across windows. Keep the original
 results when a check fails.
 
-Run `python3 benchmark/cluster_endurance.py "$OUT"/w*.json` to check the full series.
+Run `python3 -m benchmark.cluster.endurance "$OUT"/w*.json` to check the full series.
 The checker recomputes each window's validations, rejects duplicate scenes and
 short or missing runs, and reports the worst window P99. Complete lists per second
 uses total measured request time across windows. Setup and drain time are excluded.
@@ -131,14 +146,14 @@ with the following commands.
 
 ```bash
 for mode in standalone cluster; do
-  python3 benchmark/compare.py \
+  python3 -m benchmark.reporting.compare \
     "benchmark/results/v0.2.1/$mode-confirm.json" \
     "benchmark/results/v0.2.2/$mode-confirm.json" \
     --svg "/tmp/$mode-comparison.svg"
 done
 
 # Compare the two Standalone builds from the same development version.
-python3 benchmark/compare.py benchmark/results/v0.2.2/initial/standalone-confirm.json \
+python3 -m benchmark.reporting.compare benchmark/results/v0.2.2/initial/standalone-confirm.json \
   benchmark/results/v0.2.2/standalone-confirm.json --svg /tmp/standalone-stability.svg
 ```
 
@@ -205,8 +220,8 @@ with different user offsets. Each result includes the spread of client start tim
 in `launch_ms`, latency, outcomes and graph counter changes.
 
 ```bash
-python3 benchmark/burst.py cluster --clients 100 --waves 8 --idle 0.3 > cold.json
-python3 benchmark/burst.py cluster --clients 100 --waves 40 --idle 0.25 --offset 40500 > steady.json
+python3 -m benchmark.load.burst cluster --clients 100 --waves 8 --idle 0.3 > cold.json
+python3 -m benchmark.load.burst cluster --clients 100 --waves 40 --idle 0.25 --offset 40500 > steady.json
 ```
 
 The driver exits nonzero for a short list, invalid result, incomplete rank scores,
@@ -240,7 +255,7 @@ remain independent.
 ```bash
 ./benchmark/run.sh cluster --fixed --concurrency 8 16 24 32 64 128 256 \
   --warmup 100 --requests 8000 --output benchmark/.runtime/cluster-sweep
-python3 benchmark/check_sweep.py benchmark/.runtime/cluster-sweep
+python3 -m benchmark.reporting.check_sweep benchmark/.runtime/cluster-sweep
 ```
 
 ## Results and CI
@@ -271,6 +286,6 @@ Exit code 0 means at least one level met all selected budgets in discovery, or e
 met them in fixed mode. Exit code 1 means that criterion failed. Exit code 2 indicates a setup or
 argument error. Check the stop condition even when the command succeeds.
 
-Quality CI runs `python3 -m unittest discover -s benchmark -v` with a loopback test server.
+Quality CI runs `python3 -m unittest discover -s benchmark/tests -t . -v` with a loopback test server.
 Run capacity tests separately on an isolated host. The [v0.2.1 baseline](results/v0.2.1/README.md)
 shows how to follow a short probe with longer measurements near the limit.

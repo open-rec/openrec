@@ -1,21 +1,28 @@
 """Manually roll one recall alias back to a retained Elasticsearch index."""
 
 import json
+import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
 
 from airflow.sdk import dag, task
 
+# The Airflow --local CLI parses files without the scheduler's bundle path.
+dag_file = Path(__file__)
+if str(dag_file.parent) not in sys.path:
+    sys.path.append(str(dag_file.parent))
+
+from openrec_workflows import dag_metadata
+
 
 @dag(
-    dag_id="openrec_recall_rollback",
+    **dag_metadata(dag_file.stem),
     schedule=None,
     start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
     catchup=False,
     max_active_runs=1,
-    tags=["openrec", "recall", "rollback"],
-    description="Atomically roll an active recall alias back without rerunning Spark",
 )
 def openrec_recall_rollback():
     @task

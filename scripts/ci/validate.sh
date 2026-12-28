@@ -7,6 +7,7 @@ cd "${ROOT}"
 python3 scripts/release/validate_distribution.py
 python3 model/feature/catalog/validate_catalog.py
 python3 model/feature/catalog/publish_catalog.py --check
+python3 cluster/airflow/publish_catalog.py --check
 
 mapfile -t shell_files < <(find . -type d \( -name .git -o -name .runtime -o -name target -o -name node_modules \
   -o -name __pycache__ -o -name build -o -name dist -o -name logs \) -prune \

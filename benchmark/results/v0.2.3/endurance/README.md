@@ -72,7 +72,7 @@ Run the [endurance procedure](../../v0.2.3-dev/cluster-endurance/README.md)
 with the settings above. Verify the saved windows from the distribution root.
 
 ```bash
-python3 benchmark/cluster_endurance.py benchmark/results/v0.2.3/endurance/w??.json
+python3 -m benchmark.cluster.endurance benchmark/results/v0.2.3/endurance/w??.json
 ```
 
 The earlier studies reported missing ranks in both hour-long runs. This

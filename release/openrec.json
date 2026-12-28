@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "distribution": "openrec",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "status": "released",
   "components": {
     "bigdata-platform": {
@@ -36,7 +36,7 @@
     },
     "rec-console": {
       "repository": "https://github.com/open-rec/rec-console.git",
-      "ref": "ff8778961c8dd9332b792c5880cc6f013c695a33",
+      "ref": "56755ac6abddbf9886a749c086554a715285e4da",
       "required_for": [
         "standalone",
         "cluster"

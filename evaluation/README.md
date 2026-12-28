@@ -9,6 +9,22 @@ Score everything the user receives, in display order. A new recall method, model
 the complete strategy. Keep the three sets of metrics separate. Each tab serves
 a different goal and the fixture has no tab-specific click attribution.
 
+## Module layout
+
+`./evaluation/run.sh --help` lists the main evaluation commands. Run the helper modules
+from the distribution root. The hourly replay and strategy comparison keep their original
+`python3 -m evaluation.news` and `python3 -m evaluation.strategies` entry points.
+
+| Directory | Responsibility | Entry points |
+| --- | --- | --- |
+| [data](data/) | Synthetic and public dataset splits, event history | `./evaluation/run.sh prepare` and `public` |
+| [serving](serving/) | Item API client, tab replay, runtime verification, pressure and trace diagnostics | `./evaluation/run.sh standalone` or `cluster`, `python3 -m evaluation.serving.pressure` |
+| [analysis](analysis/) | Ranking metrics, paired analysis and rolling windows | `./evaluation/run.sh paired` and `rolling` |
+| [strategies](strategies/) | Serving graph policies and strategy comparison | `python3 -m evaluation.strategies.policies`, `python3 -m evaluation.strategies` |
+| [news](news/) | Hourly news replay, visibility checks, Spark workload and reporting | `python3 -m evaluation.news`, `evaluation.news.visibility` and `evaluation.news.report` |
+| [tests](tests/) | Protocol and result regression tests | `python3 -m unittest discover -s evaluation/tests -t .` |
+| [results](results/) | Versioned reports and measured summaries | Keep raw events and private replay files out of Git |
+
 ## What gets measured · openrec-tabs-v1
 
 | Tab | Web Demo request | Serving behavior | Additional diagnostic |
@@ -288,7 +304,7 @@ the mode's rank contract. The comparator keeps both controls separate from tab r
 Use [benchmark](../benchmark) for latency and throughput and
 [experiments](https://github.com/open-rec/experiments) for dataset-specific
 algorithm research. Run the offline tests with
-`python3 -m unittest discover -s evaluation -t .`.
+`python3 -m unittest discover -s evaluation/tests -t .`.
 
 ## Rolling event-time evaluation
 
@@ -442,7 +458,7 @@ web=http://127.0.0.1:12345
 graph=wide
 objective=lambdarank
 model="$work/pit/$objective"
-python3 -m evaluation.policies "$graph" --output "$work/$graph.json"
+python3 -m evaluation.strategies.policies "$graph" --output "$work/$graph.json"
 dest=$(docker exec rank-engine mktemp -d /tmp/openrec-replay.XXXXXXXX)
 docker cp "$model/rank/item/lightgbm/." "rank-engine:$dest/"
 curl -fsS "$rank/model/load" -H 'Content-Type: application/json' \
@@ -506,10 +522,10 @@ Omit both rank flags for Standalone. The check uses the frozen history and
 does not run continuous ingestion or measure the saturation point.
 
 ```bash
-python3 -m evaluation.pressure cluster --split "$split" --model-root "$model" \
+python3 -m evaluation.serving.pressure cluster --split "$split" --model-root "$model" \
     --server "$server" --rank-server "$rank" --rank-model lightgbm \
     --concurrency 16 --repeats 6 --output "$work/wide-pressure.json"
-python3 -m evaluation.policies guard --graph "$work/wide.json" --output "$work/wide-guard.json"
+python3 -m evaluation.strategies.policies guard --graph "$work/wide.json" --output "$work/wide-guard.json"
 ```
 
 The optional guard raises the blacklist node budget to at least 50 ms.

@@ -2,10 +2,9 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORKSPACE="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-STATE_DIR="${SCRIPT_DIR}/.runtime"
-LOG_DIR="${STATE_DIR}/logs"
-BUILD_DIR="${STATE_DIR}/build"
+MODE=cluster
+source "${SCRIPT_DIR}/../scripts/lib/startup.sh"
+
 SPARK_PID_FILE="/tmp/openrec-data-processor.pid"
 SPARK_LOG_FILE="/tmp/openrec-data-processor.log"
 LOCAL_MODE=false
@@ -43,9 +42,6 @@ if [[ "${LOCAL_MODE}" == true ]]; then
   export RANK_TRAINING_BASE_IMAGE RANK_TRAINING_PIP_INDEX_URL
 fi
 
-note() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
-die() { echo "error: $*" >&2; return 1; }
-
 cleanup_on_error() {
   local status=$?
   trap - ERR
@@ -53,7 +49,7 @@ cleanup_on_error() {
   # the CI artifact still contains graph node failures and rank-engine errors.
   local failure_dir="${LOG_DIR}/failure-$(date -u +%Y%m%dT%H%M%SZ)-${BASHPID}"
   mkdir -p "${failure_dir}" || true
-  docker compose -f "${SCRIPT_DIR}/docker-compose.yml" logs --no-color \
+  docker compose -f "${SCRIPT_DIR}/docker-compose.yml" logs --no-color --tail 2000 \
     >"${failure_dir}/business.log" 2>&1 || true
   docker logs --tail 200 hiveserver2 \
     >"${failure_dir}/hiveserver2.log" 2>&1 || true
@@ -61,30 +57,21 @@ cleanup_on_error() {
     >"${failure_dir}/airflow.log" 2>&1 || true
   docker exec spark-master tail -n 500 "${SPARK_LOG_FILE}" \
     >"${failure_dir}/data-processor.log" 2>&1 || true
-  echo "startup failed; stopping services started by the OpenRec examples" >&2
-  "${SCRIPT_DIR}/stop.sh" || true
+  echo "startup failed; see ${failure_dir} for diagnostics. Stopping OpenRec services." >&2
+  "${SCRIPT_DIR}/stop.sh" "${cleanup_options[@]}" || true
   exit "${status}"
 }
-trap cleanup_on_error ERR
 
 if [[ "${LOCAL_MODE}" == true ]]; then
   note "Local mirrors enabled (rank base: ${RANK_BASE_IMAGE}, pip: ${RANK_PIP_INDEX_URL})"
 fi
 
-if command -v mvn >/dev/null 2>&1; then
-  MVN="$(command -v mvn)"
-else
-  MVN="${WORKSPACE}/.tools/apache-maven-3.9.9/bin/mvn"
-fi
-source "${WORKSPACE}/openrec/scripts/lib/java.sh"
-openrec_setup_java
-[[ -x "${MVN}" ]] || die "Maven not found; install Maven 3.9+ or place it under .tools"
-
-command -v docker >/dev/null 2>&1 || die "Docker is required"
-docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required"
-command -v curl >/dev/null 2>&1 || die "curl is required"
-command -v rsync >/dev/null 2>&1 || die "rsync is required"
-command -v python3 >/dev/null 2>&1 || die "Python 3 is required"
+# Check before preparing models or arming rollback. Existing deployments belong to their caller.
+openrec_check_tools
+source "${SCRIPT_DIR}/init.sh"
+openrec_lock_startup
+openrec_check_ports
+openrec_check_web_pid
 
 if [[ -n "${OPENREC_CLUSTER_CPU_LAYOUT:-}" ]]; then
   if [[ -n "${OPENREC_CLUSTER_REC_CPUSET:-}${OPENREC_CLUSTER_RANK_CPUSET:-}${OPENREC_CLUSTER_ES_CPUSET:-}${OPENREC_CLUSTER_REDIS_CPUSET:-}" ]]; then
@@ -100,41 +87,9 @@ if [[ -n "${OPENREC_CLUSTER_CPU_LAYOUT:-}" ]]; then
   fi
 fi
 
-source "${SCRIPT_DIR}/init.sh"
 openrec_prepare_init
 
-source "${WORKSPACE}/openrec/scripts/lib/maven-repository.sh"
-openrec_setup_maven_repository
-MVN_ARGS=()
-if [[ -n "${OPENREC_MAVEN_REPO:-}" ]]; then
-  MVN_ARGS+=("-Dmaven.repo.local=${OPENREC_MAVEN_REPO}")
-fi
-
-mkdir -p "${LOG_DIR}"
-pid_file="${STATE_DIR}/web.pid"
-if [[ -f "${pid_file}" ]]; then
-  pid="$(cat "${pid_file}")"
-  if [[ "${pid}" =~ ^[0-9]+$ ]] && kill -0 "${pid}" 2>/dev/null; then
-    die "cluster applications are already running; use ${SCRIPT_DIR}/stop.sh first"
-  fi
-  rm -f "${pid_file}"
-fi
-
-# Airflow (8091) belongs to the reusable cluster platform, not this app.
-for required_port in 13579 12345 8123 8095; do
-  if (echo >/dev/tcp/127.0.0.1/"${required_port}") >/dev/null 2>&1; then
-    die "required port ${required_port} is occupied; run ${SCRIPT_DIR}/stop.sh and retry"
-  fi
-done
-
-wait_for_url() {
-  local name="$1" url="$2" attempts="${3:-90}" i
-  for ((i = 1; i <= attempts; i++)); do
-    if curl --noproxy '*' -fsS "${url}" >/dev/null 2>&1; then return 0; fi
-    sleep 1
-  done
-  die "${name} did not become ready: ${url}"
-}
+openrec_prepare_build
 
 wait_for_es_documents() {
   local name="$1" index="$2" attempts="${3:-30}" response="" i
@@ -147,22 +102,6 @@ wait_for_es_documents() {
     sleep 1
   done
   die "${name} is missing or empty after ${attempts}s: ${response:-no response}"
-}
-
-port_in_use() { (echo >/dev/tcp/127.0.0.1/"$1") >/dev/null 2>&1; }
-
-start_jar() {
-  local name="$1" pid_file="$2" log_file="$3"
-  shift 3
-  # Detach from the invoking process group as well as its terminal when available.
-  if command -v setsid >/dev/null 2>&1; then
-    nohup setsid "$@" </dev/null >"${log_file}" 2>&1 &
-  else
-    nohup "$@" </dev/null >"${log_file}" 2>&1 &
-  fi
-  local pid=$!
-  echo "${pid}" >"${pid_file}"
-  note "${name} started (pid ${pid}, log ${log_file})"
 }
 
 run_airflow_dag() {
@@ -227,6 +166,13 @@ if [[ "${OPENREC_REUSE_IMAGES:-false}" != true ]]; then
   "${SCRIPT_DIR}/../platform/platform.sh" cluster build
 fi
 
+# Only roll back once this invocation starts services. Preserve a platform
+# that was already in use before we started.
+cleanup_options=()
+if [[ "${running_containers}" == *"|openrec-bigdata|"* ]]; then
+  cleanup_options+=(--keep-platform)
+fi
+trap cleanup_on_error ERR
 note "Starting the complete cluster platform"
 "${SCRIPT_DIR}/../platform/platform.sh" cluster up
 note "Waiting for the Airflow scheduler heartbeat"
@@ -244,21 +190,7 @@ note "Waiting for the HiveServer2 Thrift listener"
 wait_for_hiveserver2
 "${SCRIPT_DIR}/../platform/platform.sh" cluster smoke
 
-note "Preparing isolated build workspaces"
-mkdir -p "${BUILD_DIR}/rec-server" "${BUILD_DIR}/sdk/java-client" \
-  "${BUILD_DIR}/data-processor" "${BUILD_DIR}/openrec/init" "${BUILD_DIR}/openrec/web"
-rsync -a --delete --exclude .git --exclude target/ "${WORKSPACE}/rec-server/" "${BUILD_DIR}/rec-server/"
-rsync -a --delete --exclude .git --exclude target/ "${WORKSPACE}/sdk/java-client/" "${BUILD_DIR}/sdk/java-client/"
-rsync -a --delete --exclude .git --exclude target/ "${WORKSPACE}/data-processor/" "${BUILD_DIR}/data-processor/"
-rsync -a --delete --exclude target/ "${WORKSPACE}/openrec/init/" "${BUILD_DIR}/openrec/init/"
-rsync -a --delete --exclude target/ "${WORKSPACE}/openrec/web/" "${BUILD_DIR}/openrec/web/"
-
-note "Building SDK, feature processor, loader, and Web Demo"
-"${MVN}" "${MVN_ARGS[@]}" -f "${BUILD_DIR}/rec-server/pom.xml" -pl proto -am clean install -DskipTests
-"${MVN}" "${MVN_ARGS[@]}" -f "${BUILD_DIR}/sdk/java-client/pom.xml" clean install -DskipTests
-"${MVN}" "${MVN_ARGS[@]}" -f "${BUILD_DIR}/data-processor/pom.xml" -pl spark -am clean package -DskipTests
-"${MVN}" "${MVN_ARGS[@]}" -f "${BUILD_DIR}/openrec/init/pom.xml" clean package -DskipTests
-"${MVN}" "${MVN_ARGS[@]}" -f "${BUILD_DIR}/openrec/web/pom.xml" clean package -DskipTests
+openrec_build_java
 
 note "Installing Hive daily-partition entity tables"
 docker cp "${BUILD_DIR}/data-processor/sql/openrec_entities.sql" hiveserver2:/tmp/openrec_entities.sql
@@ -291,35 +223,9 @@ done
 docker exec spark-master kill -0 "${spark_pid:-0}" 2>/dev/null \
   || die "Spark data-processor failed; inspect docker exec spark-master cat ${SPARK_LOG_FILE}"
 
-if [[ "${EMBEDDING_ENABLED:-false}" == "true" ]]; then
-  note "Starting optional vLLM embedding infrastructure"
-  if [[ "${OPENREC_REUSE_IMAGES:-false}" != true ]]; then
-    "${SCRIPT_DIR}/../platform/platform.sh" cluster build vllm
-  fi
-  "${SCRIPT_DIR}/../platform/platform.sh" cluster up vllm
-  embedding_ready=false
-  for attempt in {1..60}; do
-    if "${SCRIPT_DIR}/../platform/platform.sh" cluster smoke vllm; then
-      embedding_ready=true
-      break
-    fi
-    sleep 5
-  done
-  [[ "${embedding_ready}" == "true" ]] || die "vLLM embedding service did not become ready"
-  python3 "${WORKSPACE}/openrec/scripts/runtime/verify_embedding.py" \
-    --items "${OPENREC_DATA_DIR}/item.csv" \
-    --vectors "${OPENREC_MODEL_ROOT}/recall/item/item_title_emb.csv"
-fi
-
+openrec_start_embedding
 openrec_initialize
-
-note "Starting rec-server, rank-engine, rec-algorithm runner, and rec-console containers"
-if [[ "${OPENREC_REUSE_IMAGES:-false}" == true ]]; then
-  source "${WORKSPACE}/openrec/scripts/lib/local-source.sh"
-  openrec_start_local_source cluster
-else
-  docker compose -f "${SCRIPT_DIR}/docker-compose.yml" up -d --build --wait --wait-timeout 300
-fi
+openrec_start_apps
 
 # The daily DAGs read the same sample chosen for this dataset. No Redis cleanup is needed.
 docker exec -i rec-console python - "${smoke_user}" "${smoke_scene}" "${smoke_item_query}" "${smoke_user_query}" <<'PYTHON'
@@ -338,11 +244,7 @@ temporary.write_text(json.dumps({
 temporary.replace(path)
 PYTHON
 
-if [[ -n "${OPENREC_GRAPH_NODE_TIMEOUT_MS:-}" ]]; then
-  note "Configuring graph deadlines for functional acceptance"
-  python3 "${WORKSPACE}/openrec/scripts/runtime/configure-functional-graph.py" \
-    --node-timeout-ms "${OPENREC_GRAPH_NODE_TIMEOUT_MS}"
-fi
+openrec_configure_graph
 
 if [[ -z "${OPENREC_REPLAY_EPOCH_SECONDS:-}" ]]; then
   "${SCRIPT_DIR}/verify_feature_parity_e2e.sh"
@@ -353,17 +255,11 @@ fi
 if [[ "${OPENREC_FIXTURE_INPUT}" == true ]]; then
   run_airflow_dag "openrec_cluster_bootstrap" "openrec-start-$(date -u +%Y%m%dT%H%M%SZ)"
 else
-  python3 "${WORKSPACE}/openrec/scripts/runtime/wait-recommendation-ready.py" \
-    --user-id "${smoke_user}" --scene "${smoke_scene}" \
-    --item-query "${smoke_item_query}" --user-query "${smoke_user_query}" --target item --target user
+  openrec_wait_recommendation
   openrec_verify_custom_data cluster
 fi
 
-port_in_use 12345 && die "Web Demo port 12345 is already occupied"
-start_jar "Web Demo" "${STATE_DIR}/web.pid" "${LOG_DIR}/web.log" \
-  "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.3.jar" \
-  --server.port=12345 --demo.exposure-mode=viewport
-wait_for_url "Web Demo" http://127.0.0.1:12345/
+openrec_start_web --demo.exposure-mode=viewport
 
 cat <<EOF
 

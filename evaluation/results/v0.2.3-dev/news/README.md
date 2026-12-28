@@ -103,7 +103,7 @@ The following Cluster sweep used the optional `news-guard` policy and
 the final-hour LambdaRank model. It kept the 1,000 ms request deadline.
 It allowed 50 ms for user features, 50 ms for diversification and 150 ms
 for New, including queue time. Generate it with
-`python3 -m evaluation.policies news-guard --output "$work/news-guard.json"`.
+`python3 -m evaluation.strategies.policies news-guard --output "$work/news-guard.json"`.
 The graph version recorded on this host was `news-guard-v2`. The 116
 Standalone and 116 LambdaRank checks matched the original final-hour
 lists in order. These budgets are experimental. The six-hour table
@@ -168,7 +168,7 @@ python3 -m evaluation.news prepare --raw "$raw" --split "$work/split" --output "
 export OPENREC_REPLAY_EPOCH_SECONDS=1684929600
 python3 -m tool.build_default_artifacts --data "$work/split/train" --model-root "$work/bundle" --min-auc 0
 python3 -m tool.train_replay_rank --data "$work/split/train" --parent "$work/bundle" --output "$work/fresh" --horizon 21600 --freshness
-python3 -m evaluation.policies news --output "$work/news.json"
+python3 -m evaluation.strategies.policies news --output "$work/news.json"
 ```
 
 Initialize Redis and Elasticsearch from the training split and bootstrap
@@ -206,8 +206,8 @@ After all six hours, aggregate the private results. The optional Spark
 load runs against the same isolated Kafka topic during a separate sweep.
 
 ```bash
-python3 -m evaluation.news_report --root "$work/hours" --reference lambdarank \
+python3 -m evaluation.news.report --root "$work/hours" --reference lambdarank \
   --variants standalone lambdarank binary --output "$work/es-summary.json"
-spark-submit --master 'local[2]' --conf spark.sql.shuffle.partitions=4 evaluation/news_spark.py \
+spark-submit --master 'local[2]' --conf spark.sql.shuffle.partitions=4 evaluation/news/spark.py \
   --bootstrap kafka:9092 --seconds 150
 ```

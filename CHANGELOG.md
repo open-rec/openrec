@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.4 — 2026-12-28
+
+- Group Airflow execution, dependencies and versioned daily recall configuration under
+  **Airflow 自动化** in rec-console. The configuration and execution APIs keep their existing paths.
+- Split rec-console into seven pages with shared JSON requests, error reporting and page controls.
+  Cluster returns the workflow catalog in `GET /api/config`.
+- Define Airflow metadata, recall algorithms and configuration limits in one
+  [workflow catalog](cluster/airflow/README.md#workflow-catalog). Verify the bundled
+  console copy in CI and build both daily recall DAGs with one factory.
+- Share startup helpers between Standalone and Cluster. Check host ports before model
+  preparation and prevent concurrent launches from the same checkout when `flock` is available.
+- Organize [benchmark](benchmark/README.md#module-layout) and [evaluation](evaluation/README.md#module-layout)
+  by workload and move each suite to its own `tests/` directory. The shell entry points are
+  unchanged. Run Python helpers with their new package names from the distribution root.
+
 ## 0.2.3 — 2026-12-28
 
 - [Evaluate](evaluation) all three Web Demo tabs using complete serving graphs,
@@ -36,7 +51,7 @@
   `./autotest/run.sh <mode>` from the distribution without a separate test checkout.
 - Add an item recommendation benchmark with adaptive concurrency and
   [per-mode comparisons against v0.2.1](benchmark/results/v0.2.2/README.md).
-  Compare valid throughput and latency at matching loads with `benchmark/compare.py`.
+  Compare valid throughput and latency at matching loads with `python3 -m benchmark.reporting.compare`.
 - Reduce Elasticsearch vector hit and Redis item decoding work in rec-server.
   Tune connection pools and default to 20 blocking threads per Compose instance.
   Override with `SERVER_BLOCKING_THREADS` for other workloads.

@@ -75,6 +75,9 @@ class DistributionPathsTest(unittest.TestCase):
             root.mkdir(parents=True)
             files = ["VERSION", "release/openrec.json", "scripts/release/package-release.sh",
                      "scripts/release/validate_distribution.py", "standalone/start.sh", "cluster/start.sh",
+                     "scripts/lib/startup.sh", "cluster/airflow/dags/openrec_workflows/catalog.json",
+                     "cluster/airflow/dags/openrec_workflows/__init__.py",
+                     "cluster/airflow/dags/openrec_workflows/daily.py",
                      "init/tools/ensure-model-artifacts.sh"]
             for name in files:
                 target = root / name
