@@ -5,6 +5,7 @@
 - Run online A/B experiments with stable IDs, scoped traffic, versioned graphs and read-only Web Demo previews.
 - Attribute exposures and clicks to the served list, compare groups by revision and inspect promotion blockers.
 - Retry rank training when the shared Spark runner explicitly rejects a submission before execution.
+- Surface partial failures from the rec-server Elasticsearch bulk helper.
 - Extend console diagnostics, exclude Cluster-only scrapes from Standalone, correct dashboard units and check organization profiles and the experiment lock before publishing.
 
 ## 0.2.4 — 2026-12-28

@@ -14,7 +14,7 @@
     },
     "data-processor": {
       "repository": "https://github.com/open-rec/data-processor.git",
-      "ref": "41731fc51749fe13d86a8f8deadb906f23b0ce84",
+      "ref": "ec90403672e06b56268adb156fe32fcb619af491",
       "required_for": [
         "cluster"
       ]
@@ -44,7 +44,7 @@
     },
     "rec-server": {
       "repository": "https://github.com/open-rec/rec-server.git",
-      "ref": "ef871bcbb0fdb2f62d9cf881b99e4687575a7e4a",
+      "ref": "dd96001555317b6e6d2c8e3427f203524743a372",
       "required_for": [
         "standalone",
         "cluster"
@@ -52,7 +52,7 @@
     },
     "sdk": {
       "repository": "https://github.com/open-rec/sdk.git",
-      "ref": "91a5b06295833ecbf9e4a80eed37627a8e2eee0b",
+      "ref": "7cb3c0b4717f06b9230bf66ae37112d3fac6bf73",
       "required_for": [
         "standalone",
         "cluster"

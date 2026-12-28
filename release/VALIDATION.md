@@ -17,8 +17,9 @@ a statistically significant lift or validate long-running production traffic.
   ran 46 and 47 tests respectively. The popularity baseline used 886 cases.
 - 105 distribution checks, 27 autotest runner tests and 35 experiments tests.
   The feature catalog, Airflow workflow catalog and feature parity checks across
-  Python, Spark and Flink passed. Java unit runs excluded four cases requiring
-  external services or a separate embedding fixture.
+  Python, Spark and Flink passed. The default Java runs skip four integration cases. Separate opt-in runs
+  verified Redis writes, Elasticsearch partial bulk failures, language vector
+  alias replacement and query recall with Qwen3-Embedding-0.6B on a local H20.
 - Rebuilt the sample models from raw inputs on CPU, packed 39 artifacts and
   installed them in an empty directory. Standalone then started with that bundle.
 
@@ -31,7 +32,7 @@ the current service sources. Chromium drove the Web Demo and console.
 - Standalone passed 15 API, 12 demo and 19 browser checks. The runner skips
   Cluster-only capabilities in this mode.
 - Cluster passed 31 API, 12 demo, 29 browser and one model lifecycle test
-  across the full run and the suites repeated after fixes. The model test
+  in the final sequential run. The model test
   trained and deployed LR, FM and LightGBM, checked online scores, rolled
   back and restored the original model.
 - Cluster exercised Kafka, the Spark streaming processor, entity deletion,
