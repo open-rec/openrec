@@ -1,18 +1,28 @@
 # Changelog
 
-## 0.2.3 — Unreleased
+## 0.2.3 — 2026-12-28
 
-- Add three KuaiRand time windows, paired event-time controls, feature drift and
-  item history metrics. Bootstrap build 20 supports relative time and explicit
-  missing history. Keep the absolute-time LR baseline for the default graph.
-
-- [Evaluate](evaluation) For you, Popular and New arrivals through the Web Demo
-  on held-out clicks. Compare complete strategies by tab and deployment mode with
-  [v0.2.2 baselines](evaluation/results/v0.2.2/tabs/README.md).
-- Replay [KuaiRand-1K and EB-NeRD](evaluation/results/v0.2.2/public/README.md)
-  with private user-level pairing, coverage checks and ranking diagnostics.
-- Let [benchmark](benchmark) enforce an optional P99 budget alongside response validity.
-  Report JVM CPU time, heap usage, garbage collection pauses and per-node mean timings.
+- [Evaluate](evaluation) all three Web Demo tabs using complete serving graphs,
+  historical cutoffs and held-out feedback. Include [KuaiRand and EB-NeRD](evaluation/results/v0.2.3-dev/public/README.md),
+  rolling windows, paired user comparisons and ranking diagnostics.
+- Publish Hot and New as versioned Elasticsearch snapshots. In Cluster,
+  data-processor projects live item changes. Standalone reads snapshots only.
+  Preview both boards by scene in rec-console without recording exposures.
+- Support incremental rank feature refresh, deterministic training and optional
+  relative event-time encoding. Catalog 19 adds online support for four temporal
+  features. Bootstrap build 21 retains absolute time as the default.
+- Extend [benchmark](benchmark) with P99 limits, JVM and graph metrics,
+  feature visibility probes and mixed-load endurance checks. Count degraded
+  recommendations separately from successful HTTP responses.
+- Verify Cluster graphs concurrently and increase admission gradually for each burst.
+  Add [burst and fixed-sweep checks](benchmark/README.md#burst-validation)
+  for complete ranked lists and graph health through warmup and timed traffic.
+- Use the rec-server container launcher for local-source deployments too.
+  It prepares the Linux file descriptor table before starting the JVM.
+- Reduce JSON provider discovery and shared parser buffer contention in rec-server.
+  Cluster now runs 768 initial probes in batches of eight. Standalone keeps serial startup.
+- Keep other console routes responsive while a Grafana dashboard waits for an upstream response.
+- Extend [Autotest](autotest) with New board lifecycle, preview and deletion checks.
 
 ## 0.2.2 — 2026-12-27
 

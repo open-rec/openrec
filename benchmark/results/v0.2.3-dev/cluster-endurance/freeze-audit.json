@@ -1,0 +1,221 @@
+{
+  "hbase": {
+    "event": 38656,
+    "item": 1216,
+    "user": 144
+  },
+  "hdfs": {
+    "event": {
+      "fitf7623e2e5": {
+        "clicks": 86,
+        "event_ids": 256,
+        "items": 16,
+        "logged_in": 256,
+        "rows": 256,
+        "scene": "fitf7623e2e5",
+        "users": 16
+      },
+      "test3bef94446a72": {
+        "clicks": 9600,
+        "event_ids": 9600,
+        "items": 300,
+        "logged_in": 9600,
+        "rows": 9600,
+        "scene": "test3bef94446a72",
+        "users": 32
+      },
+      "test617bebba1398": {
+        "clicks": 9600,
+        "event_ids": 9600,
+        "items": 300,
+        "logged_in": 9600,
+        "rows": 9600,
+        "scene": "test617bebba1398",
+        "users": 32
+      },
+      "test78f597fa2ecc": {
+        "clicks": 9600,
+        "event_ids": 9600,
+        "items": 300,
+        "logged_in": 9600,
+        "rows": 9600,
+        "scene": "test78f597fa2ecc",
+        "users": 32
+      },
+      "testdeebdea568ac": {
+        "clicks": 9600,
+        "event_ids": 9600,
+        "items": 300,
+        "logged_in": 9600,
+        "rows": 9600,
+        "scene": "testdeebdea568ac",
+        "users": 32
+      }
+    },
+    "item": {
+      "distinct_ids": 1216,
+      "rows": 1216
+    },
+    "user": {
+      "distinct_ids": 144,
+      "rows": 144
+    },
+    "user_partitions": {
+      "2026-12-26": {
+        "distinct_ids": 16,
+        "rows": 16,
+        "training_users": 16
+      },
+      "2026-12-27": {
+        "distinct_ids": 128,
+        "rows": 128
+      }
+    }
+  },
+  "spark": {
+    "start": 1798381510.8134422,
+    "end": 1798381522.3110552,
+    "clicks": 38486,
+    "click_users": 144,
+    "hot_items": 1216,
+    "score_sum": 1214.3333333333335
+  },
+  "airflow": [
+    {
+      "run_id": "endurance_r001",
+      "status": "success",
+      "start": "2026-12-27 14:03:03.835077+00",
+      "end": "2026-12-27 14:03:34.95481+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r001",
+        "model_sha256": "3cdff87f14b360dbb0441fa21403888babf4d14838fb717424b65461dbb18356",
+        "feature_sha256": "8d53b13eb081e64bf72f6345153253b1b7d2871e1b75e93aeb5e125a00869c96",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5622837370242214,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 288,
+          "input_labels": 256,
+          "label_time_max": 1798380153,
+          "label_time_min": 1798380153,
+          "materialization_seconds": 3.4514067860436626,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r002",
+      "status": "success",
+      "start": "2026-12-27 14:08:42.582763+00",
+      "end": "2026-12-27 14:09:16.803121+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r002",
+        "model_sha256": "3cdff87f14b360dbb0441fa21403888babf4d14838fb717424b65461dbb18356",
+        "feature_sha256": "8d53b13eb081e64bf72f6345153253b1b7d2871e1b75e93aeb5e125a00869c96",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5622837370242214,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 288,
+          "input_labels": 256,
+          "label_time_max": 1798380153,
+          "label_time_min": 1798380153,
+          "materialization_seconds": 4.159192590042949,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r003",
+      "status": "success",
+      "start": "2026-12-27 14:14:18.552571+00",
+      "end": "2026-12-27 14:14:59.692359+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r003",
+        "model_sha256": "3cdff87f14b360dbb0441fa21403888babf4d14838fb717424b65461dbb18356",
+        "feature_sha256": "8d53b13eb081e64bf72f6345153253b1b7d2871e1b75e93aeb5e125a00869c96",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5622837370242214,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 288,
+          "input_labels": 256,
+          "label_time_max": 1798380153,
+          "label_time_min": 1798380153,
+          "materialization_seconds": 4.887151584029198,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r004",
+      "status": "success",
+      "start": "2026-12-27 14:19:51.111744+00",
+      "end": "2026-12-27 14:20:38.428284+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r004",
+        "model_sha256": "3cdff87f14b360dbb0441fa21403888babf4d14838fb717424b65461dbb18356",
+        "feature_sha256": "8d53b13eb081e64bf72f6345153253b1b7d2871e1b75e93aeb5e125a00869c96",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5622837370242214,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 288,
+          "input_labels": 256,
+          "label_time_max": 1798380153,
+          "label_time_min": 1798380153,
+          "materialization_seconds": 5.9332961100153625,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    }
+  ]
+}

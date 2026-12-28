@@ -46,8 +46,9 @@ flowchart TB
     RecServer -->|push API| Kafka
 
     RecallDAG -->|online state| Redis
-    RecallDAG -->|active recall aliases| ES
+    RecallDAG -->|active aliases and New item changes| ES
     Processor -->|online features| Redis
+    Processor -->|New item changes| ES
     Processor -->|entity and event data| Hive
 
     Hive <-->|read daily partitions · write result tables| Spark
@@ -55,7 +56,30 @@ flowchart TB
     Console -->|create · validate · switch · retain · rollback| ES
 ```
 
-The release protocol keeps online serving independent from physical index versions:
+Hot and New share the `openrec_daily_recall` DAG. Spark computes a table per
+algorithm and writes to a staging index. The console checks document counts,
+blocks writes and switches the active alias. Both boards support rollback.
+
+For New, data-processor also updates `openrec-recall-new-live` from item mutations
+on Kafka. The serving reader combines this index with `openrec-recall-new-active`.
+A move, disable or delete hides an older entry even after a rollback. Keep the
+live index out of release retention. The distribution passes the Elasticsearch
+password and CA to the stream processor. The server only needs read access to
+the recall indexes.
+
+In **召回索引**, select Hot or New and enter a scene to preview the online candidates.
+The following requests use the same reader as the demo and record no impressions.
+
+```bash
+curl -fsS 'http://127.0.0.1:8095/api/recall/preview/hot?scene=scene_0&size=10'
+curl -fsS 'http://127.0.0.1:8095/api/recall/preview/new?scene=scene_0&size=10'
+```
+
+`./cluster/verify_entity_delete.sh` exercises insert and ID-only delete in a
+unique scene. It checks the New preview, Redis entities and Hive history.
+Visibility times include the polling interval.
+
+Online readers follow the active alias during each daily publication.
 
 ```mermaid
 sequenceDiagram
@@ -88,7 +112,7 @@ Each layer has one responsibility:
 | Online services | `rec-server`, `rank-engine` | Recommendation and ranking service containers |
 | Recall control | `rec-console` | Recall index preparation, activation, retention, switching, and rollback |
 | Offline jobs | `rec-algorithm` | Spark recall computation and staging-index writes |
-| Streaming pipeline | `data-processor` | Kafka to Redis and Hive-backed storage processing job |
+| Streaming pipeline | `data-processor` | Kafka to Redis, Elasticsearch and Hive-backed storage |
 | Business workflow | `cluster/airflow` | Bootstrap verification, daily recall publishing, and rollback orchestration |
 | Composition | `cluster` | Build, initialize, start, verify, and stop the complete example |
 
@@ -106,6 +130,38 @@ From the workspace root:
 ```shell
 ./openrec/cluster/start.sh
 ```
+
+### Optional CPU placement
+
+The default leaves CPU placement to Docker. On a large local Linux host with
+multiple NUMA nodes, try a shared set of 24 physical cores for the four online
+services. This affects CPU affinity only. It neither reserves cores nor binds
+memory. Run from the workspace root.
+
+```shell
+OPENREC_CLUSTER_CPU_LAYOUT=shared ./openrec/cluster/start.sh
+```
+
+The `split` option gives rec-server 8 cores, rank-engine 4, Elasticsearch 10
+and Redis 2 on the same node. Both options use one hardware thread per core
+and need at least 48 available physical cores across nodes, including 24 on
+one node. Missing topology information, a remote or unverified Docker daemon,
+an unsupported cpuset or a smaller host leaves placement to Docker.
+
+To assign Docker CPU lists directly, leave `OPENREC_CLUSTER_CPU_LAYOUT` unset
+and export any of `OPENREC_CLUSTER_REC_CPUSET`, `OPENREC_CLUSTER_RANK_CPUSET`,
+`OPENREC_CLUSTER_ES_CPUSET` and `OPENREC_CLUSTER_REDIS_CPUSET`. These names
+also work with the individual Compose assemblies. The presets are resolved by
+`start.sh`. They leave Kafka, Spark, Airflow and the offline runner unrestricted.
+The [placement experiment](../benchmark/results/v0.2.3-dev/cluster-placement/README.md)
+describes the additional controls used for measurement.
+
+See also the [Cluster burst runs](../benchmark/results/v0.2.3/burst/README.md).
+After a restart or a gap in demand, `/ready` reports the initial graph admission
+limit. Inspect the [ramp settings](../docs/recommendation-readiness.md#cluster-startup-under-burst-traffic)
+and validate both warmup and timed phases on your host.
+
+### Startup options
 
 For a mainland-China development host that cannot reliably reach Docker Hub or PyPI, select the
 local mirror defaults without exporting variables manually:
@@ -155,6 +211,13 @@ The command performs the complete cold-start path:
 6. Triggers the `openrec_cluster_bootstrap` Airflow DAG and waits for success.
 7. Starts the Web Demo only after the complete recommendation chain passes.
 
+For an opt-in live feature trial, export `FEATURE_DELTA_SECONDS=1` before
+starting Cluster. The launcher passes it to the Spark driver and rank-engine.
+Keep the ordinary full refresh enabled for reconciliation. The default
+value of zero leaves incremental writes and polling off. See the
+[news visibility and load study](../evaluation/results/v0.2.3-dev/news/delta.md)
+for measured latency, tradeoffs and Redis requirements.
+
 The startup-triggered `openrec_cluster_bootstrap` DAG verifies:
 
 - Kafka, HDFS, Hive, Spark workers, Redis, and Elasticsearch are reachable and ready.
@@ -201,8 +264,10 @@ Cumulative and training readers break mutation ties by milliseconds and then pre
 A seconds-based training cutoff includes all mutations in that second.
 
 The ODS entity tables remain immutable daily partitions, while a daily recall run reads every
-partition through its business date. Events are de-duplicated by trace/event id and retained as
-cumulative behavior; repeated user and item records are collapsed to their latest as-of snapshot.
+partition through its business date. Cumulative recall and business analytics use `eventId`
+to resolve retries and mutations. A legacy trace without an event ID is scoped to the user,
+item, scene, action and event time. Repeated user and item records collapse to their latest
+as-of snapshot.
 This preserves cheap partitioned ingestion without incorrectly training recall on only one day.
 
 After the cluster is running, execute the dedicated end-to-end acceptance without lengthening every
@@ -216,9 +281,10 @@ normal startup:
 
 It writes deterministic item/event data through the real Push API, waits for the Hive ODS
 partitions, triggers Airflow with an explicit business date and revision, and requires non-empty
-hot/`item_cf_i2i` indexes, exact active aliases, and an online recommendation containing the required recall
-channels. The check does not require `new`; applications own the online supply of newly published
-items.
+Hot, New and similarity indexes, exact active aliases and online recommendation
+diagnostics. Runs for the current UTC date also check both board previews through
+rec-console. A historical New release can be valid even when its items are outside
+the graph's freshness window.
 
 The rec-console DAG module provides the operational UI for Airflow DAG status, pause/enable,
 manual triggers, DagRun and TaskInstance state, and task logs. Its item/user tabs maintain separate
@@ -321,7 +387,7 @@ The cluster stop command does not touch `standalone` processes or containers.
 |---|---|---|
 | Infrastructure preset | Redis and Elasticsearch | Complete distributed platform |
 | Push path | rec-server writes Redis directly | rec-server publishes to Kafka |
-| Processing | Not required | Spark data-processor writes Redis and Hive-backed storage |
+| Processing | Not required | Spark data-processor writes Redis, Elasticsearch and Hive-backed storage |
 | Ranking service | Disabled | rank-engine container |
 | Airflow workflow | Not required | Bootstrap, daily recall, model release, and rollback DAGs |
 | Default artifact bootstrap | Hash-validated `openrec/model/` reuse or rebuild | Same validated bootstrap bundle; runtime releases are separate and do not overwrite repository defaults |

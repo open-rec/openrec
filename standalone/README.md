@@ -1,10 +1,13 @@
 # OpenRec Standalone Example
 
-Run the minimum OpenRec recommendation chain on one machine. Redis and Elasticsearch come from the
-sibling `bigdata-platform` repository; the containerized `rec-server` runs with its `standalone`
-profile and writes pushed users, items, and events directly to Redis. The standalone rec-console
-provides monitoring, entity diagnostics, and Serving Graph management. Kafka, Spark, Airflow, and
-`rank-engine` are not required.
+Run OpenRec on one machine with Redis and Elasticsearch from the sibling
+`bigdata-platform` repository. Standalone pushes write entities and events to Redis.
+Hot and New both read published Elasticsearch snapshots. An item push can change a
+Redis entity, but it cannot add an item to the New board. Rebuild and import the
+recall table to update the board. Standalone never reads the Cluster live index.
+
+The standalone console provides monitoring, entity diagnostics and serving graph
+management. The quick start needs no Kafka, Spark, Airflow or rank-engine.
 
 ```mermaid
 flowchart LR
@@ -99,7 +102,7 @@ before starting the Web Demo.
 The smoke request explicitly routes to the default experiment and verifies `item_cf_i2i`,
 `content_i2i`, `user_cf_u2i`, `item_seq_emb`, `item_search`, and hot
 results from its `WeightedChannelOperationRule` while bypassing Rank and Kafka. It intentionally
-does not require `new`, whose online item supply belongs to the application.
+allows an empty `new` channel when the snapshot falls outside the freshness window.
 Open the URL printed at completion: `http://127.0.0.1:12345`. The script exits with a clear error if
 either application port is already occupied.
 
@@ -175,7 +178,7 @@ working directory:
 ```shell
 cd openrec
 ./init/tools/ensure-model-artifacts.sh
-java -cp init/target/rec-example-init-0.2.2-jar-with-dependencies.jar \
+java -cp init/target/rec-example-init-0.2.3-jar-with-dependencies.jar \
   com.openrec.example.InitServingData standalone \
   127.0.0.1 6380 127.0.0.1 9200 elastic 'openrec-es-password'
 cd ..
@@ -216,8 +219,7 @@ selecting the highest scores available inside those quotas. The image includes t
 To try the random insertion strategy instead, set `operationName` to `RandomInsertOperationRule`;
 the bundled
 configuration reserves 10% hot and 10% new candidates at random positions. Startup verification does
-not require the `new` share to be present because applications own the online supply of newly
-published items.
+not require the `new` share to be present when the published snapshot has aged out.
 
 ## 5. Verify recommendations
 
@@ -255,7 +257,7 @@ result includes its recall channel and score.
 ```shell
 cd openrec/web
 mvn clean package -DskipTests
-java -jar target/rec-example-web-0.2.2.jar
+java -jar target/rec-example-web-0.2.3.jar
 ```
 
 Open `http://127.0.0.1:12345`.

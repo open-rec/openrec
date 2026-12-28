@@ -18,14 +18,14 @@ JDK 21, Maven 3.9+, Python 3, curl and rsync. The demo runs on CPU. If you have 
 point `OPENREC_JAVA21_HOME` or `JAVA_HOME` at JDK 21.
 
 ```bash
-git clone --branch v0.2.2 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.3 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
 ```
 
 The checkout script places seven components next to the distribution at the exact revisions in
-[the v0.2.2 manifest](https://github.com/open-rec/openrec/blob/v0.2.2/release/openrec.json).
+[the v0.2.3 manifest](https://github.com/open-rec/openrec/blob/v0.2.3/release/openrec.json).
 The first start builds the services, imports 10,000 users, 10,000 items and 143,488 events,
 then verifies a recommendation before opening the demo port. Run the remaining commands
 from `openrec-workspace/openrec`.
@@ -78,7 +78,8 @@ availability before deploying it to production.
 | Concern | Standalone | Cluster |
 |---|---|---|
 | Primary use | Evaluation, development, small-to-medium integration | Distributed integration, training and publication |
-| Ingestion | Direct Redis write | Versioned Kafka mutations |
+| Ingestion | Direct Redis writes | Versioned Kafka mutations |
+| New arrivals | Published Elasticsearch snapshot | Daily snapshot plus live item changes from data-processor |
 | Historical storage | Bundled source data | HBase and partitioned Hive/HDFS data |
 | Processing | Local loader and algorithms | Spark/Flink streaming and Spark batch jobs |
 | Recall release | Local import to Elasticsearch aliases | Airflow + Spark + rec-console validation and activation |
@@ -110,11 +111,18 @@ Standalone startup does not need this flag.
 Sample recall imports reserve the `r000` prefix. Scheduled daily publications start at `r001`.
 This keeps same-day fixture indexes separate from immutable offline releases.
 
-## Stable release · OpenRec v0.2.2
+## OpenRec v0.2.3
 
-This release includes [Autotest](autotest), the [benchmark](benchmark), and the [feature catalog and model tools](model).
-After component checkout, use `python3 model/bundle.py download` before first startup to install the optional
-CPU model bundle. Otherwise startup builds it locally. Use the [platform wrapper](platform) for OpenRec-specific settings.
+This release adds [recommendation evaluation](evaluation) across the three
+demo tabs, live New arrivals in Cluster and a console preview for Hot and New.
+Both modes read published Elasticsearch snapshots. Standalone needs no Kafka
+and has no live New feed. Cluster can additionally refresh ranking features
+from Redis between full rebuilds.
+
+Startup builds missing sample artifacts locally. You can also install the
+[verified CPU bundle](model) from the [v0.2.3 release](https://github.com/open-rec/openrec/releases/tag/v0.2.3).
+Read the [upgrade and rollback guide](RELEASE_NOTES.md#upgrade-and-rollback)
+before migrating an existing deployment.
 
 [Release notes](RELEASE_NOTES.md) · [Component revisions](release/COMPONENTS.md) · [Validation](release/VALIDATION.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/open-rec/openrec/releases)
 
@@ -135,6 +143,13 @@ five lifecycle checks in `cluster/`, including daily publication and model rollb
 Use disposable data for full regression.
 
 ## Evaluation
+
+[Hourly news replay](evaluation/results/v0.2.3-dev/news/README.md) compares
+the entire For you graph as 41 articles enter the Elasticsearch New index.
+On one six-hour EB-NeRD diagnostic, Recall@10 was 26.43% for Standalone,
+35.87% for Cluster Binary and 39.25% for Cluster LambdaRank. Binary reached
+the most articles. The original bootstrap models missed the default AUC
+gate. The report includes both runs, ingestion delays and a mixed load test.
 
 [Cluster strategy comparison](evaluation/results/v0.2.3-dev/strategies/README.md)
 covers four KuaiRand-1K windows and a separate EB-NeRD diagnostic. The opt-in
@@ -171,36 +186,35 @@ Use a disposable deployment. The regular demo has already loaded the held-out cl
 
 ## Benchmark
 
-The v0.2.2 benchmark compares **v0.2.1 with v0.2.2 development builds** within each mode. Standalone retrieves
-and filters candidates, applies list rules and records synthetic exposures. Cluster
-also calls a CPU ranking service and combines model and recall scores. It supports
-client feedback, streaming updates and scheduled model releases. Lower throughput
-is expected when a request includes online ranking. Cluster responses count toward
-valid QPS only when every result has a finite rank score.
+The [v0.2.3 candidate report](benchmark/results/v0.2.3/README.md) compares
+the same serving mode across releases, using seven levels from 8 through 256
+clients. Standalone records synthetic exposure. Cluster also performs model
+inference and requires a finite rank score on every returned item.
 
-We tested the bundled data at the best qualifying [v0.2.1](benchmark/results/v0.2.1/README.md)
-loads of 24 Standalone and 16 Cluster clients, plus the adjacent Standalone loads.
-This table uses the first 8,000-request sweep at each level. A percentage requires
-at least 99% valid responses in both versions.
+| Mode at 24 clients, 20 blocking threads | Valid QPS · v0.2.2 → v0.2.3 | Change | P99 ms · v0.2.2 → v0.2.3 |
+|---|---:|---:|---:|
+| Standalone | 303.27 → 312.98 | +3.2% | 116.88 → 114.93 |
+| Cluster | 245.61 → 258.98 | +5.4% | 166.35 → 161.81 |
 
-| Mode | Clients | Valid QPS | Change | Valid responses / 8,000 | P99 (ms) |
-|---|---:|---:|---:|---:|---:|
-| Standalone | 16 | 254.96 → 374.87 | +47.0% | 7,964 → 7,998 | 95.75 → 60.16 |
-| Standalone | 24 | 265.52 → 419.12 | +57.8% | 7,998 → 8,000 | 112.14 → 82.47 |
-| Standalone | 32 | 260.94 → 416.02 | +59.4% | 7,954 → 8,000 | 169.87 → 108.02 |
-| Cluster | 16 | 129.30 → 265.91 | +105.7% | 7,982 → 7,941 | 231.99 → 177.07 |
+At 20 threads, invalid responses fell from 130 to zero in 56,000 timed
+Standalone requests and from 168 to zero in 56,000 timed Cluster requests.
+The original Cluster sweep also recorded a New node timeout and 40 HTTP
+500s during warmup. The [stability retest](benchmark/results/v0.2.3/burst/stability/README.md)
+tracks the fixes and the cost of additional Cluster warmup. It measures the
+first 100 simultaneous requests after restart separately from sustained traffic.
+Across nine final runs with no concurrent writes, all 205,500 requests returned
+complete lists with no graph failures, timeouts or cancellations. These runs
+include 2,700 warmup requests.
 
-At 24 Standalone clients, P99 was 82.47 ms in the first sweep and 82.60 ms
-in the repeat. Another 48,000 requests at that load were 99.973% valid.
-All five levels from 16 through 128 passed 99% twice. At 256, the extended
-sweep fell to 86.61% valid during a burst of timeouts in nodes that read Redis.
-Three follow-up runs at 256 clients passed 99%, so reliability at that
-load needs further investigation.
+The [hour-long Cluster test](benchmark/results/v0.2.3/endurance/README.md)
+returned complete ranked lists on all 554,411 timed requests with
+live updates, model switches and six training runs. The slowest window's P99
+was 92.52 ms at eight clients. This test used 32
+blocking threads and opt-in worker settings on a shared host.
 
-The [full report](benchmark/results/v0.2.2/README.md) includes the earlier build,
-diagnostic runs and deployment details. The measurements used isolated online
-services on a shared host without concurrent training or streaming. The Cluster
-numbers predate the Standalone stability update.
+[Earlier development studies](benchmark/results/v0.2.3-dev/README.md) ·
+[v0.2.2 measurements](benchmark/results/v0.2.2/README.md) ·
+[v0.2.1 baseline](benchmark/results/v0.2.1/README.md)
 
 Start a fresh sample deployment, then run the matching command. The driver increases load
 until it detects a plateau, overload or a configured limit. Standalone records exposures.

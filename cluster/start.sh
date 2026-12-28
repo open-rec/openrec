@@ -86,6 +86,20 @@ command -v curl >/dev/null 2>&1 || die "curl is required"
 command -v rsync >/dev/null 2>&1 || die "rsync is required"
 command -v python3 >/dev/null 2>&1 || die "Python 3 is required"
 
+if [[ -n "${OPENREC_CLUSTER_CPU_LAYOUT:-}" ]]; then
+  if [[ -n "${OPENREC_CLUSTER_REC_CPUSET:-}${OPENREC_CLUSTER_RANK_CPUSET:-}${OPENREC_CLUSTER_ES_CPUSET:-}${OPENREC_CLUSTER_REDIS_CPUSET:-}" ]]; then
+    die "Choose OPENREC_CLUSTER_CPU_LAYOUT or manual per-service CPU sets"
+  fi
+  placement="$(python3 "${WORKSPACE}/openrec/scripts/runtime/service-cpus.py" --cluster "${OPENREC_CLUSTER_CPU_LAYOUT}")"
+  if [[ -n "$placement" ]]; then
+    read -r OPENREC_CLUSTER_REC_CPUSET OPENREC_CLUSTER_RANK_CPUSET OPENREC_CLUSTER_ES_CPUSET OPENREC_CLUSTER_REDIS_CPUSET <<<"$placement"
+    export OPENREC_CLUSTER_REC_CPUSET OPENREC_CLUSTER_RANK_CPUSET OPENREC_CLUSTER_ES_CPUSET OPENREC_CLUSTER_REDIS_CPUSET
+    note "Cluster CPUs for rec-server, rank-engine, Elasticsearch and Redis in order are $placement"
+  else
+    note "No suitable local CPU topology for Cluster placement. Using Docker scheduling."
+  fi
+fi
+
 source "${SCRIPT_DIR}/init.sh"
 openrec_prepare_init
 
@@ -257,10 +271,16 @@ if docker exec spark-master test -f "${SPARK_PID_FILE}"; then
   docker exec spark-master kill -0 "${old_spark_pid}" 2>/dev/null \
     && die "Spark data-processor is already running (container pid ${old_spark_pid})"
 fi
-docker cp "${BUILD_DIR}/data-processor/spark/target/rec-spark-0.2.2.jar" \
+docker cp "${BUILD_DIR}/data-processor/spark/target/rec-spark-0.2.3.jar" \
   spark-master:/tmp/openrec-data-processor.jar
-docker exec -d spark-master bash -lc \
+# The driver passes the TLS configuration to the distributed item sinks.
+OPENREC_ES_PASSWORD="$(docker exec elasticsearch printenv ELASTIC_PASSWORD)"
+OPENREC_ES_CA="$(docker exec elasticsearch cat /usr/share/elasticsearch/config/certs/ca/ca.crt | base64 | tr -d '\r\n')"
+[[ -n "${OPENREC_ES_PASSWORD}" && -n "${OPENREC_ES_CA}" ]] || die "Missing Elasticsearch credentials or CA"
+export OPENREC_ES_PASSWORD OPENREC_ES_CA
+docker exec -d -e OPENREC_ES_PASSWORD -e OPENREC_ES_CA -e FEATURE_DELTA_SECONDS spark-master bash -lc \
   "echo \$\$ >${SPARK_PID_FILE}; exec /opt/spark/bin/spark-submit --class com.openrec.dp.spark.SparkFeatureJob --master spark://spark-master:7077 --total-executor-cores ${OPENREC_SPARK_TOTAL_EXECUTOR_CORES:-4} /tmp/openrec-data-processor.jar >${SPARK_LOG_FILE} 2>&1"
+unset OPENREC_ES_PASSWORD OPENREC_ES_CA
 for attempt in {1..30}; do
   if docker exec spark-master test -s "${SPARK_PID_FILE}"; then
     spark_pid="$(docker exec spark-master cat "${SPARK_PID_FILE}" | tr -d '\r')"
@@ -341,7 +361,7 @@ fi
 
 port_in_use 12345 && die "Web Demo port 12345 is already occupied"
 start_jar "Web Demo" "${STATE_DIR}/web.pid" "${LOG_DIR}/web.log" \
-  "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.2.jar" \
+  "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.3.jar" \
   --server.port=12345 --demo.exposure-mode=viewport
 wait_for_url "Web Demo" http://127.0.0.1:12345/
 

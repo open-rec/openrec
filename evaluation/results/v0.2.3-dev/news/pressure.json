@@ -1,0 +1,285 @@
+{
+  "incomplete_trials": [
+    {
+      "hits": 41,
+      "http_500": 1,
+      "requests": 91,
+      "rerun": "all variants in hour",
+      "step": 3,
+      "variant": "news-standalone"
+    },
+    {
+      "hits": 80,
+      "rank_missing": 1,
+      "requests": 116,
+      "rerun": "same variant in hour",
+      "step": 5,
+      "variant": "news-fresh-binary"
+    }
+  ],
+  "levels": {
+    "optimized_idle": [
+      {
+        "client_ms": {
+          "p50": 16.874931,
+          "p95": 23.712204,
+          "p99": 27.283138
+        },
+        "concurrency": 4,
+        "outcomes": {
+          "ok": 1200
+        },
+        "projected": 0,
+        "valid_qps": 228.3130540811191,
+        "warmup": 75
+      },
+      {
+        "client_ms": {
+          "p50": 21.057301,
+          "p95": 29.443005,
+          "p99": 34.308174
+        },
+        "concurrency": 8,
+        "outcomes": {
+          "ok": 1200
+        },
+        "projected": 0,
+        "valid_qps": 372.7851096197013,
+        "warmup": 75
+      },
+      {
+        "client_ms": {
+          "p50": 33.543374,
+          "p95": 48.377119,
+          "p99": 157.023268
+        },
+        "concurrency": 16,
+        "outcomes": {
+          "ok": 1200
+        },
+        "projected": 0,
+        "valid_qps": 460.39156647254845,
+        "warmup": 75
+      }
+    ],
+    "optimized_live": [
+      {
+        "client_ms": {
+          "p50": 15.370204,
+          "p95": 19.52942,
+          "p99": 21.401443
+        },
+        "concurrency": 4,
+        "first_batch_events": 120378,
+        "last_batch_events": 120917,
+        "outcomes": {
+          "ok": 1200
+        },
+        "overlapping_spark_batches": 6,
+        "projected": 490,
+        "valid_qps": 256.29557558586026,
+        "warmup": 75
+      },
+      {
+        "client_ms": {
+          "p50": 19.310542,
+          "p95": 26.805464,
+          "p99": 29.99677
+        },
+        "concurrency": 8,
+        "first_batch_events": 120917,
+        "last_batch_events": 121211,
+        "outcomes": {
+          "ok": 1200
+        },
+        "overlapping_spark_batches": 4,
+        "projected": 343,
+        "valid_qps": 406.420283261512,
+        "warmup": 75
+      },
+      {
+        "client_ms": {
+          "p50": 32.659013,
+          "p95": 52.191258,
+          "p99": 170.234201
+        },
+        "concurrency": 16,
+        "first_batch_events": 121211,
+        "last_batch_events": 121505,
+        "outcomes": {
+          "ok": 1200
+        },
+        "overlapping_spark_batches": 4,
+        "projected": 254,
+        "valid_qps": 449.37736765981447,
+        "warmup": 75
+      }
+    ],
+    "original_idle": [
+      {
+        "client_ms": {
+          "p50": 44.088737,
+          "p95": 53.850147,
+          "p99": 150.528604
+        },
+        "concurrency": 4,
+        "outcomes": {
+          "ok": 1200
+        },
+        "projected": 0,
+        "valid_qps": 91.30115090934105,
+        "warmup": 75
+      },
+      {
+        "client_ms": {
+          "p50": 83.591559,
+          "p95": 204.650353,
+          "p99": 311.268712
+        },
+        "concurrency": 8,
+        "outcomes": {
+          "ok": 1152,
+          "rank_missing": 48
+        },
+        "projected": 0,
+        "valid_qps": 80.953999642863,
+        "warmup": 75
+      }
+    ],
+    "sweep_live": [
+      {
+        "client_ms": {
+          "p50": 35.010153,
+          "p95": 53.146823,
+          "p99": 59.108132
+        },
+        "concurrency": 16,
+        "first_batch_events": 121806,
+        "last_batch_events": 122100,
+        "outcomes": {
+          "ok": 1200
+        },
+        "overlapping_spark_batches": 4,
+        "projected": 278,
+        "valid_qps": 451.8760260198199,
+        "warmup": 75
+      },
+      {
+        "client_ms": {
+          "p50": 63.698115,
+          "p95": 113.037174,
+          "p99": 192.440614
+        },
+        "concurrency": 32,
+        "first_batch_events": 122100,
+        "last_batch_events": 122394,
+        "outcomes": {
+          "ok": 1200
+        },
+        "overlapping_spark_batches": 4,
+        "projected": 261,
+        "valid_qps": 465.3918256643711,
+        "warmup": 75
+      },
+      {
+        "client_ms": {
+          "p50": 122.453328,
+          "p95": 268.299193,
+          "p99": 408.102834
+        },
+        "concurrency": 64,
+        "first_batch_events": 122394,
+        "last_batch_events": 122688,
+        "outcomes": {
+          "ok": 1200
+        },
+        "overlapping_spark_batches": 4,
+        "projected": 294,
+        "valid_qps": 449.9934655323886,
+        "warmup": 0
+      },
+      {
+        "client_ms": {
+          "p50": 180.830193,
+          "p95": 305.632344,
+          "p99": 348.628206
+        },
+        "concurrency": 96,
+        "first_batch_events": 122688,
+        "last_batch_events": 122933,
+        "outcomes": {
+          "ok": 1200
+        },
+        "overlapping_spark_batches": 4,
+        "projected": 294,
+        "valid_qps": 475.8515907381022,
+        "warmup": 75
+      }
+    ]
+  },
+  "protocol": "news-hour-5",
+  "replay_checks": {
+    "final": {
+      "events": 119641,
+      "inputs": 33,
+      "items": 891,
+      "users": 1024
+    },
+    "initial": {
+      "checked": {
+        "fm": {
+          "item_values": 91800,
+          "user_values": 46080
+        },
+        "lightgbm": {
+          "item_values": 12750,
+          "user_values": 14336
+        },
+        "lr": {
+          "item_values": 91800,
+          "user_values": 46080
+        }
+      },
+      "epoch": 1684929600,
+      "items": 850,
+      "users": 1024
+    },
+    "optimized_last_hour": {
+      "cases": 116,
+      "catalog_size": 891,
+      "full_lists": 116,
+      "hits": 100,
+      "metrics": {
+        "coverage": 0.18742985409652077,
+        "diversity": 0.920498084291188,
+        "hit_rate": 0.5948275862068966,
+        "mrr": 0.3253899835796387,
+        "ndcg": 0.28592802482926116,
+        "precision": 0.08620689655172407,
+        "recall": 0.37144909688013134
+      },
+      "outcomes": {
+        "ok": 116
+      },
+      "positives": 266,
+      "unique_recommended": 167
+    }
+  },
+  "shared_logical_cpus": 22,
+  "warmup_failures": [
+    {
+      "aborted": true,
+      "concurrency": 16,
+      "ok": 70,
+      "rank_missing": 5,
+      "variant": "original_idle"
+    },
+    {
+      "aborted": false,
+      "concurrency": 64,
+      "http_500": 21,
+      "ok": 54,
+      "variant": "sweep_live"
+    }
+  ]
+}

@@ -133,7 +133,7 @@ for offset, char in enumerate(payload):
 done
 
 note "Verifying non-empty versioned indexes and active aliases"
-for algorithm in hot item-cf-i2i content-i2i user-cf-u2i item-search; do
+for algorithm in hot new item-cf-i2i content-i2i user-cf-u2i item-search; do
   expected="openrec-recall-${algorithm}-${BUSINESS_DATE//-/}-${REVISION}"
   release="$(curl --noproxy '*' -fsS "http://127.0.0.1:8095/api/recall/releases/${algorithm}")"
   python3 -c '
@@ -144,6 +144,17 @@ release = next((item for item in value.get("releases", []) if item.get("index") 
 assert release and int(release.get("documents", 0)) > 0, value
 ' "${expected}" <<<"${release}" || die "${algorithm} release verification failed"
 done
+
+if [[ "${BUSINESS_DATE}" == "$(date -u +%F)" ]]; then
+  note "Checking the published Hot and New boards through rec-console"
+  for algorithm in hot new; do
+    curl --noproxy '*' -fsS "http://127.0.0.1:8095/api/recall/preview/${algorithm}?scene=scene_0&size=10" \
+      | python3 -c 'import json, sys
+rows = json.load(sys.stdin)
+assert 0 < len(rows) <= 10 and len({r["id"] for r in rows}) == len(rows), rows' \
+      || die "${algorithm} preview is empty or invalid"
+  done
+fi
 
 embedding_index="scene_0-item-seq-emb-index-${BUSINESS_DATE//-/}-${REVISION}"
 embedding_alias="$(docker exec elasticsearch curl -sku elastic:openrec-es-password \

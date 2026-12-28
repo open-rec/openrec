@@ -125,7 +125,7 @@ openrec_prepare_init
 # Pass the same CPU list to the infrastructure and application Compose projects.
 # An explicitly empty list keeps Docker's normal scheduling even on a large host.
 if [[ -z "${OPENREC_STANDALONE_CPUSET+x}" ]]; then
-  OPENREC_STANDALONE_CPUSET="$(python3 "${WORKSPACE}/openrec/scripts/runtime/standalone-cpus.py")"
+  OPENREC_STANDALONE_CPUSET="$(python3 "${WORKSPACE}/openrec/scripts/runtime/service-cpus.py")"
 fi
 export OPENREC_STANDALONE_CPUSET
 if [[ -n "$OPENREC_STANDALONE_CPUSET" ]]; then
@@ -207,7 +207,7 @@ web_port=12345
 port_in_use "${web_port}" && die "Web Demo port 12345 is already occupied"
 
 start_jar "Web Demo" "${STATE_DIR}/web.pid" "${LOG_DIR}/web.log" \
-  "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.2.jar" \
+  "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.3.jar" \
   "--server.port=${web_port}"
 wait_for_url "Web Demo" "http://127.0.0.1:${web_port}/"
 echo "${web_port}" >"${STATE_DIR}/web.port"

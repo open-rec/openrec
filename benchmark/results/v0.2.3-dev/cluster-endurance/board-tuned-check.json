@@ -1,0 +1,75 @@
+{
+  "scene": "board5642ade00846",
+  "epoch": 1798386732,
+  "before": {
+    "hot": "openrec-recall-hot-20261227-r101",
+    "new": "openrec-recall-new-20261227-r101"
+  },
+  "standalone_push_redis_only": true,
+  "insert_wait_ms": 2148,
+  "standalone_ignores_live": true,
+  "prior_live_scene": "testd2c5dd01e27d",
+  "observation": {
+    "polls": 220,
+    "changes": 1,
+    "releases": [
+      "openrec-recall-new-20261227-r101",
+      "openrec-recall-new-20261227-r102"
+    ]
+  },
+  "after": {
+    "hot": "openrec-recall-hot-20261227-r102",
+    "new": "openrec-recall-new-20261227-r102"
+  },
+  "release_documents": {
+    "hot": 8150,
+    "new": 8195
+  },
+  "preview_matches_snapshot": true,
+  "move_wait_ms": 1228,
+  "delete_wait_ms": 3995,
+  "post_release_wait_ms": 3073,
+  "rollback_preserved_changes": true,
+  "reactivation_preserved_changes": true,
+  "disable_wait_ms": 1845,
+  "standalone_snapshot_unchanged": true,
+  "airflow": [
+    {
+      "task": "publish-hot",
+      "state": "success",
+      "start": "2026-12-27 15:52:25.555803+00",
+      "end": "2026-12-27 15:53:10.094702+00"
+    },
+    {
+      "task": "publish-new",
+      "state": "success",
+      "start": "2026-12-27 15:53:10.804044+00",
+      "end": "2026-12-27 15:53:33.208938+00"
+    },
+    {
+      "task": "verify_aliases_and_online_recall",
+      "state": "success",
+      "start": "2026-12-27 15:53:33.774446+00",
+      "end": "2026-12-27 15:53:33.912534+00"
+    }
+  ],
+  "thread_switch_seconds": 0.001,
+  "live_check": {
+    "windows": 1,
+    "window_seconds": 300,
+    "measured_seconds": 300.027,
+    "attempts": 57454,
+    "full_lists": 57454,
+    "full_lists_per_second": 191.5,
+    "worst_window_p99_ms": 85.164,
+    "outcomes": {
+      "ok": 57454
+    },
+    "graph_counter_deltas": {
+      "executions": 57454
+    },
+    "items": 300,
+    "clicks": 9600,
+    "validation_errors": []
+  }
+}

@@ -3,6 +3,10 @@ volumes:
     name: openrec-dag-config
 
 services:
+  elasticsearch:
+    cpuset: "${OPENREC_CLUSTER_ES_CPUSET:-}"
+  redis:
+    cpuset: "${OPENREC_CLUSTER_REDIS_CPUSET:-}"
   prometheus:
     volumes:
       - ${OPENREC_PLATFORM_DIR:?}/monitoring/rank-engine.yml:/etc/prometheus/scrape.d/rank-engine.yml:ro

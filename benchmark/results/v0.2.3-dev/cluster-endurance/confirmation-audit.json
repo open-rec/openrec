@@ -1,0 +1,895 @@
+{
+  "hbase": {
+    "event": 250115,
+    "item": 7832,
+    "user": 864
+  },
+  "hdfs": {
+    "user": {
+      "rows": 864,
+      "distinct_ids": 864
+    },
+    "item": {
+      "rows": 7832,
+      "distinct_ids": 7832
+    },
+    "event": {
+      "teste55474c79b94": {
+        "scene": "teste55474c79b94",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "fit46cf47aeec0": {
+        "scene": "fit46cf47aeec0",
+        "rows": 1,
+        "event_ids": 1,
+        "users": 1,
+        "items": 1,
+        "pairs": 1,
+        "with_user": 1,
+        "with_item": 0,
+        "clicks": 1,
+        "logged_in": 1
+      },
+      "test934e3b837557": {
+        "scene": "test934e3b837557",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "testda2279f961fa": {
+        "scene": "testda2279f961fa",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "testb1f5da9f0cd0": {
+        "scene": "testb1f5da9f0cd0",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "test42523c83fbba": {
+        "scene": "test42523c83fbba",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "test9cdb9b04e8e0": {
+        "scene": "test9cdb9b04e8e0",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "test1976ed867ed2": {
+        "scene": "test1976ed867ed2",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "test08de5fee60d0": {
+        "scene": "test08de5fee60d0",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "testac4017f486b4": {
+        "scene": "testac4017f486b4",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "test92cf51de42df": {
+        "scene": "test92cf51de42df",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "fit46cf47aee": {
+        "scene": "fit46cf47aee",
+        "rows": 256,
+        "event_ids": 256,
+        "users": 16,
+        "items": 16,
+        "pairs": 256,
+        "with_user": 256,
+        "with_item": 256,
+        "clicks": 86,
+        "logged_in": 256
+      },
+      "test0d43ead4ab89": {
+        "scene": "test0d43ead4ab89",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "test107322296400": {
+        "scene": "test107322296400",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "test33e713349cd0": {
+        "scene": "test33e713349cd0",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "testb7cdf516a6b4": {
+        "scene": "testb7cdf516a6b4",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "test16c7f03b3550": {
+        "scene": "test16c7f03b3550",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "testee560a092b20": {
+        "scene": "testee560a092b20",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "test8ec5a4ba0f78": {
+        "scene": "test8ec5a4ba0f78",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "testefd61eb9f4f3": {
+        "scene": "testefd61eb9f4f3",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "testb1384e6b21c9": {
+        "scene": "testb1384e6b21c9",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "testd2c5dd01e27d": {
+        "scene": "testd2c5dd01e27d",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "testafc10f11f2fc": {
+        "scene": "testafc10f11f2fc",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "fite60333e00": {
+        "scene": "fite60333e00",
+        "rows": 256,
+        "event_ids": 256,
+        "users": 16,
+        "items": 16,
+        "pairs": 256,
+        "with_user": 256,
+        "with_item": 256,
+        "clicks": 86,
+        "logged_in": 0
+      },
+      "test5a012bd66186": {
+        "scene": "test5a012bd66186",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "test690e8da8ea18": {
+        "scene": "test690e8da8ea18",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "testaa7fd96bf9a1": {
+        "scene": "testaa7fd96bf9a1",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "test643c95c06679": {
+        "scene": "test643c95c06679",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 9600
+      },
+      "test87ffa94e39a6": {
+        "scene": "test87ffa94e39a6",
+        "rows": 9600,
+        "event_ids": 9600,
+        "users": 32,
+        "items": 300,
+        "pairs": 9600,
+        "with_user": 9600,
+        "with_item": 9600,
+        "clicks": 9600,
+        "logged_in": 0
+      },
+      "fit46cf47aeec2": {
+        "scene": "fit46cf47aeec2",
+        "rows": 1,
+        "event_ids": 1,
+        "users": 1,
+        "items": 1,
+        "pairs": 1,
+        "with_user": 1,
+        "with_item": 0,
+        "clicks": 1,
+        "logged_in": 0
+      },
+      "fit46cf47aeec1": {
+        "scene": "fit46cf47aeec1",
+        "rows": 1,
+        "event_ids": 1,
+        "users": 1,
+        "items": 1,
+        "pairs": 1,
+        "with_user": 1,
+        "with_item": 0,
+        "clicks": 1,
+        "logged_in": 0
+      }
+    }
+  },
+  "spark": {
+    "start": 1798385866.5009787,
+    "end": 1798385893.6498413,
+    "clicks": 249775,
+    "click_users": 864,
+    "hot_items": 7835,
+    "score_sum": 7831.666666666666
+  },
+  "airflow": [
+    {
+      "run_id": "endurance_r001",
+      "status": "success",
+      "start": "2026-12-27 13:23:41.793389+00",
+      "end": "2026-12-27 13:24:11.91574+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r001",
+        "model_sha256": "d63024f4b0a6f538f536054f5314fe2d16369cf855f2b00ba14a9f92dbe8c303",
+        "feature_sha256": "86b51a6365934e4f22866812891485eb9320b30462795b492ccec9120e2ea449",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5096525096525096,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 3.020319302973803,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r002",
+      "status": "success",
+      "start": "2026-12-27 13:28:26.321409+00",
+      "end": "2026-12-27 13:28:58.497146+00",
+      "artifact": {
+        "model_type": "fm",
+        "revision": "r002",
+        "model_sha256": "3f85ee2eabad137982e26b94f050ee9da4cf178d2064a6e2756da2042725f402",
+        "feature_sha256": "5fb525b4c23adb7ba00cb45e2859061c88b5a12806de3dd87a998c2792f4ba94",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5193050193050193,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "factor_dim": 8,
+          "feature_dim": 4,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 4.0667924340232275,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r003",
+      "status": "success",
+      "start": "2026-12-27 13:38:57.868774+00",
+      "end": "2026-12-27 13:39:45.274709+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r003",
+        "model_sha256": "d63024f4b0a6f538f536054f5314fe2d16369cf855f2b00ba14a9f92dbe8c303",
+        "feature_sha256": "86b51a6365934e4f22866812891485eb9320b30462795b492ccec9120e2ea449",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5096525096525096,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 6.745311976992525,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r004",
+      "status": "success",
+      "start": "2026-12-27 13:49:02.087719+00",
+      "end": "2026-12-27 13:49:57.374645+00",
+      "artifact": {
+        "model_type": "fm",
+        "revision": "r004",
+        "model_sha256": "3f85ee2eabad137982e26b94f050ee9da4cf178d2064a6e2756da2042725f402",
+        "feature_sha256": "5fb525b4c23adb7ba00cb45e2859061c88b5a12806de3dd87a998c2792f4ba94",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5193050193050193,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "factor_dim": 8,
+          "feature_dim": 4,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 7.78830241097603,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r005",
+      "status": "success",
+      "start": "2026-12-27 13:59:08.104321+00",
+      "end": "2026-12-27 14:00:09.871285+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r005",
+        "model_sha256": "d63024f4b0a6f538f536054f5314fe2d16369cf855f2b00ba14a9f92dbe8c303",
+        "feature_sha256": "86b51a6365934e4f22866812891485eb9320b30462795b492ccec9120e2ea449",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5096525096525096,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 7.453007542993873,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r006",
+      "status": "success",
+      "start": "2026-12-27 14:09:18.001536+00",
+      "end": "2026-12-27 14:10:36.257707+00",
+      "artifact": {
+        "model_type": "fm",
+        "revision": "r006",
+        "model_sha256": "3f85ee2eabad137982e26b94f050ee9da4cf178d2064a6e2756da2042725f402",
+        "feature_sha256": "5fb525b4c23adb7ba00cb45e2859061c88b5a12806de3dd87a998c2792f4ba94",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5193050193050193,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "factor_dim": 8,
+          "feature_dim": 4,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 8.997842292999849,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r007",
+      "status": "success",
+      "start": "2026-12-27 14:19:28.861962+00",
+      "end": "2026-12-27 14:20:56.119867+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r007",
+        "model_sha256": "d63024f4b0a6f538f536054f5314fe2d16369cf855f2b00ba14a9f92dbe8c303",
+        "feature_sha256": "86b51a6365934e4f22866812891485eb9320b30462795b492ccec9120e2ea449",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5096525096525096,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 11.726573854044545,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r008",
+      "status": "success",
+      "start": "2026-12-27 14:29:30.311138+00",
+      "end": "2026-12-27 14:31:01.632892+00",
+      "artifact": {
+        "model_type": "fm",
+        "revision": "r008",
+        "model_sha256": "3f85ee2eabad137982e26b94f050ee9da4cf178d2064a6e2756da2042725f402",
+        "feature_sha256": "5fb525b4c23adb7ba00cb45e2859061c88b5a12806de3dd87a998c2792f4ba94",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5193050193050193,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "factor_dim": 8,
+          "feature_dim": 4,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 11.200992655009031,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r009",
+      "status": "success",
+      "start": "2026-12-27 14:40:57.763032+00",
+      "end": "2026-12-27 14:42:37.27118+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r009",
+        "model_sha256": "d63024f4b0a6f538f536054f5314fe2d16369cf855f2b00ba14a9f92dbe8c303",
+        "feature_sha256": "86b51a6365934e4f22866812891485eb9320b30462795b492ccec9120e2ea449",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5096525096525096,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 11.726211572997272,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r010",
+      "status": "success",
+      "start": "2026-12-27 14:51:05.241532+00",
+      "end": "2026-12-27 14:52:51.859494+00",
+      "artifact": {
+        "model_type": "fm",
+        "revision": "r010",
+        "model_sha256": "3f85ee2eabad137982e26b94f050ee9da4cf178d2064a6e2756da2042725f402",
+        "feature_sha256": "5fb525b4c23adb7ba00cb45e2859061c88b5a12806de3dd87a998c2792f4ba94",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5193050193050193,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "factor_dim": 8,
+          "feature_dim": 4,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 12.87260718102334,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r011",
+      "status": "success",
+      "start": "2026-12-27 15:01:07.791361+00",
+      "end": "2026-12-27 15:03:03.928326+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r011",
+        "model_sha256": "d63024f4b0a6f538f536054f5314fe2d16369cf855f2b00ba14a9f92dbe8c303",
+        "feature_sha256": "86b51a6365934e4f22866812891485eb9320b30462795b492ccec9120e2ea449",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5096525096525096,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 14.424251350981649,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r012",
+      "status": "success",
+      "start": "2026-12-27 15:11:12.895745+00",
+      "end": "2026-12-27 15:13:18.144216+00",
+      "artifact": {
+        "model_type": "fm",
+        "revision": "r012",
+        "model_sha256": "3f85ee2eabad137982e26b94f050ee9da4cf178d2064a6e2756da2042725f402",
+        "feature_sha256": "5fb525b4c23adb7ba00cb45e2859061c88b5a12806de3dd87a998c2792f4ba94",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5193050193050193,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "factor_dim": 8,
+          "feature_dim": 4,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 15.369587619032245,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r013",
+      "status": "success",
+      "start": "2026-12-27 15:21:23.219617+00",
+      "end": "2026-12-27 15:23:35.645195+00",
+      "artifact": {
+        "model_type": "lr",
+        "revision": "r013",
+        "model_sha256": "d63024f4b0a6f538f536054f5314fe2d16369cf855f2b00ba14a9f92dbe8c303",
+        "feature_sha256": "86b51a6365934e4f22866812891485eb9320b30462795b492ccec9120e2ea449",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5096525096525096,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "feature_dim": 2,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 16.581240356958006,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    },
+    {
+      "run_id": "endurance_r014",
+      "status": "success",
+      "start": "2026-12-27 15:31:27.571957+00",
+      "end": "2026-12-27 15:33:53.989591+00",
+      "artifact": {
+        "model_type": "fm",
+        "revision": "r014",
+        "model_sha256": "3f85ee2eabad137982e26b94f050ee9da4cf178d2064a6e2756da2042725f402",
+        "feature_sha256": "5fb525b4c23adb7ba00cb45e2859061c88b5a12806de3dd87a998c2792f4ba94",
+        "training_seed": 42,
+        "status": "evaluated",
+        "gate": {
+          "min_auc": 0.0,
+          "passed": true
+        },
+        "metrics": {
+          "auc": 0.5193050193050193,
+          "constructed_labels": 256,
+          "dropped_labels": 0,
+          "factor_dim": 8,
+          "feature_dim": 4,
+          "history_rows": 35,
+          "input_labels": 256,
+          "label_time_max": 1798377768,
+          "label_time_min": 1798377768,
+          "materialization_seconds": 18.426738117006607,
+          "positive_rate": 0.3359375,
+          "samples": 256,
+          "spark_materialized_labels": 256,
+          "training_samples": 205,
+          "validation_samples": 51
+        }
+      }
+    }
+  ],
+  "hdfs_files": {
+    "event": 14687,
+    "user": 77,
+    "item": 7644
+  },
+  "login_probe": {
+    "isLogin_true": 256,
+    "login_true": 1,
+    "isLogin_false": 0,
+    "missing": 0
+  }
+}

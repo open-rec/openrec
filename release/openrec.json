@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "distribution": "openrec",
-  "version": "0.2.3-dev",
-  "status": "development",
+  "version": "0.2.3",
+  "status": "released",
   "components": {
     "bigdata-platform": {
       "repository": "https://github.com/open-rec/bigdata-platform.git",
@@ -14,21 +14,21 @@
     },
     "data-processor": {
       "repository": "https://github.com/open-rec/data-processor.git",
-      "ref": "76a587247ba2a5f537a25b67a6f30cdcb632171a",
+      "ref": "40ae0212edec7e9ab949f931db28d704a874a927",
       "required_for": [
         "cluster"
       ]
     },
     "rank-engine": {
       "repository": "https://github.com/open-rec/rank-engine.git",
-      "ref": "cafb6218fc1e98057bcf6897985cd51e7ffd7e3f",
+      "ref": "78bef295670171c94187117aec931a0338ad401e",
       "required_for": [
         "cluster"
       ]
     },
     "rec-algorithm": {
       "repository": "https://github.com/open-rec/rec-algorithm.git",
-      "ref": "c8e317a350e56402891de155770b3731c0f3a85e",
+      "ref": "b54a5803007c94acbf6166b4d63a9d069f34a1f0",
       "required_for": [
         "standalone",
         "cluster"
@@ -36,7 +36,7 @@
     },
     "rec-console": {
       "repository": "https://github.com/open-rec/rec-console.git",
-      "ref": "b3d7bf392289625361d5752c3b964fc3e955243a",
+      "ref": "ff8778961c8dd9332b792c5880cc6f013c695a33",
       "required_for": [
         "standalone",
         "cluster"
@@ -44,7 +44,7 @@
     },
     "rec-server": {
       "repository": "https://github.com/open-rec/rec-server.git",
-      "ref": "eaf17af999c695b0ff0d7182cddd26e1a87b8b1a",
+      "ref": "8cc1d0569e3eb758af974891974b247ebf3133b6",
       "required_for": [
         "standalone",
         "cluster"
@@ -52,7 +52,7 @@
     },
     "sdk": {
       "repository": "https://github.com/open-rec/sdk.git",
-      "ref": "c36c47aeb9f1dbc3d01db538bb1a6a89d3da4bb0",
+      "ref": "61d3fbf486e5dea4e620dfef90f9621a7fbc8aea",
       "required_for": [
         "standalone",
         "cluster"
@@ -65,6 +65,6 @@
     "release_manifest": 1,
     "recommendation_readiness": 1,
     "recommendation_recall_diagnostics": 1,
-    "bootstrap_artifacts": 20
+    "bootstrap_artifacts": 21
   }
 }

@@ -26,7 +26,7 @@ git push origin "v$version"
 
 The release workflow revalidates version consistency, rejects floating component refs, assembles the
 distribution bundle, writes SHA-256 checksums, and creates a GitHub Release. Each component also publishes its reviewed `RELEASE_NOTES.md`, source archive and checksums.
-Version 0.2.2 is a source release: Maven Central, PyPI and versioned OCI image publication are not
+Version 0.2.3 is a source release: Maven Central, PyPI and versioned OCI image publication are not
 part of this workflow. If publishing images separately, record their immutable digests.
 
 ## After publication

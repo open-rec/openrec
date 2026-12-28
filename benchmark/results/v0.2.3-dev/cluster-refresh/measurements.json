@@ -1,0 +1,2385 @@
+{
+  "inputs": {
+    "user.csv": {
+      "rows": 10000,
+      "sha256": "ce41c960ec3e9e9bf2f7d12e9f1b3805ed33da4cb041dc7ecb5fd173b638026e"
+    },
+    "item.csv": {
+      "rows": 10000,
+      "sha256": "2a990149c7715221ba57e4408574ce38b416b86bbdce9c0c27a64cefcef8643b"
+    },
+    "event.csv": {
+      "rows": 143488,
+      "sha256": "1a87235df272c18bae51f49d1522141403954df354724a25acffc97d0d4c8eff"
+    }
+  },
+  "runs": {
+    "before-steady": {
+      "case": "steady",
+      "request_prefix": "testdd7ddec3ba43",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 5019,
+        "driver_cpu_percent_of_core": 4.41,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 5019
+        },
+        "elapsed_seconds": 30.055496,
+        "qps": 166.99,
+        "valid_qps": 166.99,
+        "valid": 5019,
+        "full_lists": 5019,
+        "valid_items": 60228,
+        "p50_ms": 45.443,
+        "p95_ms": 66.04,
+        "p99_ms": 83.123,
+        "graph_counter_deltas": {
+          "executions": 5019
+        },
+        "max_ms": 103.974
+      },
+      "operations": [],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1508.4,
+          "peak": 1514.8,
+          "end": 1514.8
+        },
+        "rank": {
+          "start": 1279.1,
+          "peak": 1279.1,
+          "end": 1279.1
+        },
+        "spark": {
+          "start": 2469.3,
+          "peak": 2486.7,
+          "end": 2486.7
+        },
+        "elasticsearch": {
+          "start": 3054.9,
+          "peak": 3055.7,
+          "end": 3055.7
+        },
+        "redis": {
+          "start": 54.2,
+          "peak": 59.4,
+          "end": 58.9
+        },
+        "kafka": {
+          "start": 1032.6,
+          "peak": 1036.8,
+          "end": 1036.8
+        }
+      },
+      "items": 9,
+      "readers": 32,
+      "clicks": 288,
+      "item_click_counts": {
+        "n": 9,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 9.0,
+        "p95": 9.0,
+        "max": 9.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 9,
+          "p50": 1819,
+          "p95": 2371,
+          "max": 2371
+        },
+        "rank": {
+          "n": 9,
+          "p50": 2135,
+          "p95": 2493,
+          "max": 2493
+        },
+        "all_clicks": {
+          "n": 9,
+          "p50": 4749,
+          "p95": 4803,
+          "max": 4803
+        }
+      },
+      "ack_ms": {
+        "n": 9,
+        "p50": 3354,
+        "p95": 3359,
+        "max": 3359
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 29,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 29,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 331,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 333
+      },
+      "validation_errors": [],
+      "linger_ms": 100,
+      "optimized_scan": false,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 5019,
+        "p99": 42,
+        "max": 63
+      }
+    },
+    "before-mixed": {
+      "case": "mixed",
+      "request_prefix": "test84aa7aad9cf6",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4163,
+        "driver_cpu_percent_of_core": 3.89,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 4163
+        },
+        "elapsed_seconds": 30.04641,
+        "qps": 138.55,
+        "valid_qps": 138.55,
+        "valid": 4163,
+        "full_lists": 4163,
+        "valid_items": 49956,
+        "p50_ms": 48.691,
+        "p95_ms": 113.124,
+        "p99_ms": 194.633,
+        "graph_counter_deltas": {
+          "executions": 4163
+        },
+        "max_ms": 307.613
+      },
+      "operations": [
+        {
+          "operation": "refresh",
+          "start_s": 3.001,
+          "end_s": 11.171
+        },
+        {
+          "operation": "fm",
+          "start_s": 3.501,
+          "end_s": 8.578,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "refresh",
+          "start_s": 18.0,
+          "end_s": 25.761
+        },
+        {
+          "operation": "lr",
+          "start_s": 18.5,
+          "end_s": 23.241,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1515.1,
+          "peak": 1524.2,
+          "end": 1524.2
+        },
+        "rank": {
+          "start": 1279.1,
+          "peak": 1350.1,
+          "end": 1342.0
+        },
+        "spark": {
+          "start": 2491.6,
+          "peak": 2507.2,
+          "end": 2501.9
+        },
+        "elasticsearch": {
+          "start": 3055.7,
+          "peak": 3056.1,
+          "end": 3056.1
+        },
+        "redis": {
+          "start": 58.9,
+          "peak": 65.7,
+          "end": 56.7
+        },
+        "kafka": {
+          "start": 1036.8,
+          "peak": 1039.8,
+          "end": 1039.8
+        }
+      },
+      "items": 9,
+      "readers": 32,
+      "clicks": 288,
+      "item_click_counts": {
+        "n": 9,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 9.0,
+        "p95": 9.0,
+        "max": 9.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 9,
+          "p50": 1839,
+          "p95": 2365,
+          "max": 2365
+        },
+        "rank": {
+          "n": 9,
+          "p50": 2382,
+          "p95": 3907,
+          "max": 3907
+        },
+        "all_clicks": {
+          "n": 9,
+          "p50": 4329,
+          "p95": 4567,
+          "max": 4567
+        }
+      },
+      "ack_ms": {
+        "n": 9,
+        "p50": 3355,
+        "p95": 3367,
+        "max": 3367
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 15,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 15,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 245,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 196
+      },
+      "validation_errors": [],
+      "linger_ms": 100,
+      "optimized_scan": false,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4163,
+        "p99": 153,
+        "max": 267
+      }
+    },
+    "after-steady": {
+      "case": "steady",
+      "request_prefix": "test3cf9fffba7f3",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 5005,
+        "driver_cpu_percent_of_core": 4.65,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 5005
+        },
+        "elapsed_seconds": 30.044405,
+        "qps": 166.59,
+        "valid_qps": 166.59,
+        "valid": 5005,
+        "full_lists": 5005,
+        "valid_items": 60060,
+        "p50_ms": 45.889,
+        "p95_ms": 63.022,
+        "p99_ms": 75.322,
+        "graph_counter_deltas": {
+          "executions": 5005
+        },
+        "max_ms": 195.278
+      },
+      "operations": [],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1246.6,
+          "peak": 1443.0,
+          "end": 1438.0
+        },
+        "rank": {
+          "start": 1194.3,
+          "peak": 1194.3,
+          "end": 1194.3
+        },
+        "spark": {
+          "start": 2502.8,
+          "peak": 2531.6,
+          "end": 2531.6
+        },
+        "elasticsearch": {
+          "start": 3056.6,
+          "peak": 3057.4,
+          "end": 3057.4
+        },
+        "redis": {
+          "start": 57.7,
+          "peak": 66.0,
+          "end": 59.9
+        },
+        "kafka": {
+          "start": 1039.9,
+          "peak": 1040.4,
+          "end": 1040.4
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 2092,
+          "p95": 2232,
+          "max": 2250
+        },
+        "rank": {
+          "n": 30,
+          "p50": 1768,
+          "p95": 2568,
+          "max": 2607
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1323,
+          "p95": 1711,
+          "max": 2711
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 32,
+        "p95": 60,
+        "max": 98
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 27,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 27,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 872,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 871
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": false,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 5005,
+        "p99": 33,
+        "max": 51
+      }
+    },
+    "second-steady": {
+      "case": "steady",
+      "request_prefix": "testd2f3c461486f",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 5047,
+        "driver_cpu_percent_of_core": 4.56,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 5047
+        },
+        "elapsed_seconds": 30.057153,
+        "qps": 167.91,
+        "valid_qps": 167.91,
+        "valid": 5047,
+        "full_lists": 5047,
+        "valid_items": 60564,
+        "p50_ms": 45.299,
+        "p95_ms": 64.188,
+        "p99_ms": 79.239,
+        "graph_counter_deltas": {
+          "executions": 5047
+        },
+        "max_ms": 104.728
+      },
+      "operations": [],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1474.7,
+          "peak": 1479.6,
+          "end": 1479.6
+        },
+        "rank": {
+          "start": 1192.6,
+          "peak": 1192.6,
+          "end": 1147.9
+        },
+        "spark": {
+          "start": 1708.1,
+          "peak": 1712.8,
+          "end": 1712.8
+        },
+        "elasticsearch": {
+          "start": 3069.5,
+          "peak": 3070.1,
+          "end": 3070.1
+        },
+        "redis": {
+          "start": 57.6,
+          "peak": 61.2,
+          "end": 59.0
+        },
+        "kafka": {
+          "start": 1050.8,
+          "peak": 1051.1,
+          "end": 1051.1
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 1479,
+          "p95": 2422,
+          "max": 2424
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2117,
+          "p95": 2731,
+          "max": 2765
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1063,
+          "p95": 1326,
+          "max": 2326
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 22,
+        "p95": 29,
+        "max": 34
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 27,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 27,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 888,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 878
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": false,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 5047,
+        "p99": 39,
+        "max": 57
+      }
+    },
+    "after-refresh": {
+      "case": "refresh",
+      "request_prefix": "test163d50370912",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4384,
+        "driver_cpu_percent_of_core": 4.24,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 4384
+        },
+        "elapsed_seconds": 30.035323,
+        "qps": 145.96,
+        "valid_qps": 145.96,
+        "valid": 4384,
+        "full_lists": 4384,
+        "valid_items": 52608,
+        "p50_ms": 48.259,
+        "p95_ms": 88.843,
+        "p99_ms": 170.764,
+        "graph_counter_deltas": {
+          "executions": 4384
+        },
+        "max_ms": 318.915
+      },
+      "operations": [
+        {
+          "operation": "refresh",
+          "start_s": 3.0,
+          "end_s": 8.425
+        },
+        {
+          "operation": "refresh",
+          "start_s": 18.0,
+          "end_s": 23.356
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1472.5,
+          "peak": 1474.4,
+          "end": 1474.4
+        },
+        "rank": {
+          "start": 1235.1,
+          "peak": 1255.3,
+          "end": 1192.6
+        },
+        "spark": {
+          "start": 2538.1,
+          "peak": 2553.1,
+          "end": 1708.0
+        },
+        "elasticsearch": {
+          "start": 3058.2,
+          "peak": 3069.4,
+          "end": 3069.4
+        },
+        "redis": {
+          "start": 60.1,
+          "peak": 61.1,
+          "end": 57.5
+        },
+        "kafka": {
+          "start": 1044.8,
+          "peak": 1056.7,
+          "end": 1050.7
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 1454,
+          "p95": 2510,
+          "max": 2512
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2071,
+          "p95": 4570,
+          "max": 4813
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1306,
+          "p95": 1455,
+          "max": 2287
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 20,
+        "p95": 31,
+        "max": 39
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 18,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 18,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 585,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 577
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": false,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4384,
+        "p99": 125,
+        "max": 250
+      }
+    },
+    "after-mixed": {
+      "case": "mixed",
+      "request_prefix": "testc69188d58e7b",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4003,
+        "driver_cpu_percent_of_core": 3.93,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 4001,
+          "rank_missing": 2
+        },
+        "elapsed_seconds": 30.032885,
+        "qps": 133.29,
+        "valid_qps": 133.22,
+        "valid": 4001,
+        "full_lists": 4001,
+        "valid_items": 48012,
+        "p50_ms": 50.241,
+        "p95_ms": 120.385,
+        "p99_ms": 206.501,
+        "graph_counter_deltas": {
+          "TIMED_OUT RankNode": 2,
+          "executions": 4003
+        },
+        "max_ms": 344.069
+      },
+      "operations": [
+        {
+          "operation": "refresh",
+          "start_s": 3.0,
+          "end_s": 11.115
+        },
+        {
+          "operation": "fm",
+          "start_s": 3.501,
+          "end_s": 8.529,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "refresh",
+          "start_s": 18.0,
+          "end_s": 26.309
+        },
+        {
+          "operation": "lr",
+          "start_s": 18.5,
+          "end_s": 23.686,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1439.2,
+          "peak": 1471.3,
+          "end": 1471.3
+        },
+        "rank": {
+          "start": 1194.3,
+          "peak": 1235.1,
+          "end": 1235.1
+        },
+        "spark": {
+          "start": 2531.8,
+          "peak": 2538.1,
+          "end": 2538.1
+        },
+        "elasticsearch": {
+          "start": 3057.3,
+          "peak": 3058.1,
+          "end": 3058.1
+        },
+        "redis": {
+          "start": 59.9,
+          "peak": 66.6,
+          "end": 60.1
+        },
+        "kafka": {
+          "start": 1040.4,
+          "peak": 1047.3,
+          "end": 1041.9
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 2268,
+          "p95": 2419,
+          "max": 2451
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2669,
+          "p95": 4787,
+          "max": 5395
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1284,
+          "p95": 1438,
+          "max": 2270
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 21,
+        "p95": 38,
+        "max": 41
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 12,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 12,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 412,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 402
+      },
+      "validation_errors": [
+        "incomplete or unranked recommendations",
+        "graph counts differ or nodes degraded"
+      ],
+      "linger_ms": 0,
+      "optimized_scan": false,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4003,
+        "p99": 163,
+        "max": 300
+      }
+    },
+    "second-mixed": {
+      "case": "mixed",
+      "request_prefix": "testfd23a7bb3f80",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4091,
+        "driver_cpu_percent_of_core": 3.83,
+        "mean_in_flight": 7.99,
+        "outcomes": {
+          "ok": 4090,
+          "rank_missing": 1
+        },
+        "elapsed_seconds": 30.029198,
+        "qps": 136.23,
+        "valid_qps": 136.2,
+        "valid": 4090,
+        "full_lists": 4090,
+        "valid_items": 49080,
+        "p50_ms": 49.209,
+        "p95_ms": 122.544,
+        "p99_ms": 202.137,
+        "graph_counter_deltas": {
+          "TIMED_OUT RankNode": 1,
+          "executions": 4091
+        },
+        "max_ms": 338.63
+      },
+      "operations": [
+        {
+          "operation": "refresh",
+          "start_s": 3.0,
+          "end_s": 11.132
+        },
+        {
+          "operation": "fm",
+          "start_s": 3.501,
+          "end_s": 8.55,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "refresh",
+          "start_s": 18.0,
+          "end_s": 26.422
+        },
+        {
+          "operation": "lr",
+          "start_s": 18.5,
+          "end_s": 23.566,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1479.8,
+          "peak": 1484.0,
+          "end": 1484.0
+        },
+        "rank": {
+          "start": 1147.9,
+          "peak": 1384.4,
+          "end": 1364.0
+        },
+        "spark": {
+          "start": 1712.9,
+          "peak": 1732.2,
+          "end": 1732.2
+        },
+        "elasticsearch": {
+          "start": 3070.1,
+          "peak": 3070.9,
+          "end": 3070.9
+        },
+        "redis": {
+          "start": 59.0,
+          "peak": 60.6,
+          "end": 59.0
+        },
+        "kafka": {
+          "start": 1051.1,
+          "peak": 1055.8,
+          "end": 1051.1
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 2320,
+          "p95": 2506,
+          "max": 3417
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2810,
+          "p95": 6322,
+          "max": 7322
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1278,
+          "p95": 1592,
+          "max": 2274
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 21,
+        "p95": 30,
+        "max": 46
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 3,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 3,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 11,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 11,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 380,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 373
+      },
+      "validation_errors": [
+        "incomplete or unranked recommendations",
+        "graph counts differ or nodes degraded"
+      ],
+      "linger_ms": 0,
+      "optimized_scan": false,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4091,
+        "p99": 159,
+        "max": 300
+      }
+    },
+    "opt-steady": {
+      "case": "steady",
+      "request_prefix": "test5280f009ce29",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4909,
+        "driver_cpu_percent_of_core": 4.52,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 4909
+        },
+        "elapsed_seconds": 30.01014,
+        "qps": 163.58,
+        "valid_qps": 163.58,
+        "valid": 4909,
+        "full_lists": 4909,
+        "valid_items": 58908,
+        "p50_ms": 46.454,
+        "p95_ms": 64.84,
+        "p99_ms": 85.002,
+        "graph_counter_deltas": {
+          "executions": 4909
+        },
+        "max_ms": 175.277
+      },
+      "operations": [],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1282.8,
+          "peak": 1388.2,
+          "end": 1385.6
+        },
+        "rank": {
+          "start": 990.2,
+          "peak": 991.6,
+          "end": 991.6
+        },
+        "spark": {
+          "start": 1732.2,
+          "peak": 1734.2,
+          "end": 1734.2
+        },
+        "elasticsearch": {
+          "start": 3071.0,
+          "peak": 3071.9,
+          "end": 3071.9
+        },
+        "redis": {
+          "start": 63.5,
+          "peak": 64.2,
+          "end": 59.0
+        },
+        "kafka": {
+          "start": 1055.7,
+          "peak": 1060.7,
+          "end": 1060.7
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 1458,
+          "p95": 2462,
+          "max": 2466
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2007,
+          "p95": 2321,
+          "max": 2447
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1333,
+          "p95": 1788,
+          "max": 2722
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 29,
+        "p95": 56,
+        "max": 73
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 26,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 26,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 833,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 832
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4909,
+        "p99": 35,
+        "max": 56
+      }
+    },
+    "opt2-steady": {
+      "case": "steady",
+      "request_prefix": "testf54eaf1b9ab6",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 5093,
+        "driver_cpu_percent_of_core": 4.68,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 5093
+        },
+        "elapsed_seconds": 30.035511,
+        "qps": 169.57,
+        "valid_qps": 169.57,
+        "valid": 5093,
+        "full_lists": 5093,
+        "valid_items": 61116,
+        "p50_ms": 44.964,
+        "p95_ms": 62.789,
+        "p99_ms": 78.199,
+        "graph_counter_deltas": {
+          "executions": 5093
+        },
+        "max_ms": 101.986
+      },
+      "operations": [],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1432.1,
+          "peak": 1445.9,
+          "end": 1445.9
+        },
+        "rank": {
+          "start": 1145.7,
+          "peak": 1145.9,
+          "end": 1145.9
+        },
+        "spark": {
+          "start": 1758.1,
+          "peak": 1759.1,
+          "end": 1759.1
+        },
+        "elasticsearch": {
+          "start": 3074.4,
+          "peak": 3075.0,
+          "end": 3075.0
+        },
+        "redis": {
+          "start": 59.2,
+          "peak": 67.1,
+          "end": 61.7
+        },
+        "kafka": {
+          "start": 1061.5,
+          "peak": 1061.6,
+          "end": 1061.6
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 2363,
+          "p95": 2525,
+          "max": 2556
+        },
+        "rank": {
+          "n": 30,
+          "p50": 1954,
+          "p95": 2597,
+          "max": 2667
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1320,
+          "p95": 1850,
+          "max": 2270
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 18,
+        "p95": 25,
+        "max": 36
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 27,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 27,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 867,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 856
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 5093,
+        "p99": 36,
+        "max": 59
+      }
+    },
+    "opt-refresh": {
+      "case": "refresh",
+      "request_prefix": "testbf95d755b32e",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4631,
+        "driver_cpu_percent_of_core": 4.31,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 4631
+        },
+        "elapsed_seconds": 30.034359,
+        "qps": 154.19,
+        "valid_qps": 154.19,
+        "valid": 4631,
+        "full_lists": 4631,
+        "valid_items": 55572,
+        "p50_ms": 47.401,
+        "p95_ms": 77.547,
+        "p99_ms": 135.884,
+        "graph_counter_deltas": {
+          "executions": 4631
+        },
+        "max_ms": 229.727
+      },
+      "operations": [
+        {
+          "operation": "refresh",
+          "start_s": 3.0,
+          "end_s": 6.621
+        },
+        {
+          "operation": "refresh",
+          "start_s": 18.0,
+          "end_s": 21.386
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1414.4,
+          "peak": 1432.0,
+          "end": 1432.0
+        },
+        "rank": {
+          "start": 1171.4,
+          "peak": 1218.8,
+          "end": 1198.2
+        },
+        "spark": {
+          "start": 1754.3,
+          "peak": 1758.1,
+          "end": 1758.1
+        },
+        "elasticsearch": {
+          "start": 3072.7,
+          "peak": 3074.4,
+          "end": 3074.4
+        },
+        "redis": {
+          "start": 60.4,
+          "peak": 66.5,
+          "end": 59.2
+        },
+        "kafka": {
+          "start": 1061.3,
+          "peak": 1061.5,
+          "end": 1061.5
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 1353,
+          "p95": 2321,
+          "max": 2354
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2146,
+          "p95": 3310,
+          "max": 4310
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1300,
+          "p95": 1451,
+          "max": 2291
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 18,
+        "p95": 26,
+        "max": 28
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 20,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 20,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 671,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 665
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4631,
+        "p99": 91,
+        "max": 166
+      }
+    },
+    "opt-mixed": {
+      "case": "mixed",
+      "request_prefix": "test89d3b33f0d88",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4408,
+        "driver_cpu_percent_of_core": 4.13,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 4408
+        },
+        "elapsed_seconds": 30.041894,
+        "qps": 146.73,
+        "valid_qps": 146.73,
+        "valid": 4408,
+        "full_lists": 4408,
+        "valid_items": 52896,
+        "p50_ms": 48.133,
+        "p95_ms": 94.971,
+        "p99_ms": 150.279,
+        "graph_counter_deltas": {
+          "executions": 4408
+        },
+        "max_ms": 217.212
+      },
+      "operations": [
+        {
+          "operation": "refresh",
+          "start_s": 3.0,
+          "end_s": 8.382
+        },
+        {
+          "operation": "fm",
+          "start_s": 3.501,
+          "end_s": 7.195,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "refresh",
+          "start_s": 18.0,
+          "end_s": 23.655
+        },
+        {
+          "operation": "lr",
+          "start_s": 18.5,
+          "end_s": 22.464,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1386.2,
+          "peak": 1414.3,
+          "end": 1414.3
+        },
+        "rank": {
+          "start": 991.6,
+          "peak": 1171.4,
+          "end": 1171.4
+        },
+        "spark": {
+          "start": 1734.3,
+          "peak": 1759.0,
+          "end": 1753.5
+        },
+        "elasticsearch": {
+          "start": 3071.9,
+          "peak": 3072.7,
+          "end": 3072.7
+        },
+        "redis": {
+          "start": 59.0,
+          "peak": 64.9,
+          "end": 60.4
+        },
+        "kafka": {
+          "start": 1060.7,
+          "peak": 1061.4,
+          "end": 1061.4
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 1476,
+          "p95": 2507,
+          "max": 2549
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2271,
+          "p95": 4491,
+          "max": 4509
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1301,
+          "p95": 1521,
+          "max": 2273
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 19,
+        "p95": 27,
+        "max": 29
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 16,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 16,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 540,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 532
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4408,
+        "p99": 108,
+        "max": 173
+      }
+    },
+    "opt2-mixed": {
+      "case": "mixed",
+      "request_prefix": "test685e9bf11f25",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 4435,
+        "driver_cpu_percent_of_core": 4.21,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 4435
+        },
+        "elapsed_seconds": 30.037476,
+        "qps": 147.65,
+        "valid_qps": 147.65,
+        "valid": 4435,
+        "full_lists": 4435,
+        "valid_items": 53220,
+        "p50_ms": 47.521,
+        "p95_ms": 91.142,
+        "p99_ms": 159.398,
+        "graph_counter_deltas": {
+          "executions": 4435
+        },
+        "max_ms": 227.165
+      },
+      "operations": [
+        {
+          "operation": "refresh",
+          "start_s": 3.0,
+          "end_s": 8.541
+        },
+        {
+          "operation": "fm",
+          "start_s": 3.501,
+          "end_s": 7.369,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "refresh",
+          "start_s": 18.0,
+          "end_s": 23.745
+        },
+        {
+          "operation": "lr",
+          "start_s": 18.5,
+          "end_s": 22.548,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1446.0,
+          "peak": 1447.6,
+          "end": 1447.6
+        },
+        "rank": {
+          "start": 1145.9,
+          "peak": 1371.8,
+          "end": 1294.8
+        },
+        "spark": {
+          "start": 1759.1,
+          "peak": 1768.8,
+          "end": 1762.8
+        },
+        "elasticsearch": {
+          "start": 3075.0,
+          "peak": 3075.7,
+          "end": 3075.7
+        },
+        "redis": {
+          "start": 61.9,
+          "peak": 67.2,
+          "end": 62.1
+        },
+        "kafka": {
+          "start": 1061.6,
+          "peak": 1064.6,
+          "end": 1064.6
+        }
+      },
+      "items": 30,
+      "readers": 32,
+      "clicks": 960,
+      "item_click_counts": {
+        "n": 30,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 30.0,
+        "p95": 30.0,
+        "max": 30.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 30,
+          "p50": 2142,
+          "p95": 2295,
+          "max": 2338
+        },
+        "rank": {
+          "n": 30,
+          "p50": 2252,
+          "p95": 4340,
+          "max": 4655
+        },
+        "all_clicks": {
+          "n": 30,
+          "p50": 1281,
+          "p95": 1459,
+          "max": 2269
+        }
+      },
+      "ack_ms": {
+        "n": 30,
+        "p50": 17,
+        "p95": 25,
+        "max": 39
+      },
+      "rank_metrics": {
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 17,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 17,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 555,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 548
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 300,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 4435,
+        "p99": 121,
+        "max": 186
+      }
+    },
+    "scheduled": {
+      "case": "scheduled",
+      "request_prefix": "test82d7a17d4121",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 8954,
+        "driver_cpu_percent_of_core": 4.14,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "empty": 7,
+          "http_500": 6,
+          "ok": 8934,
+          "rank_missing": 7
+        },
+        "elapsed_seconds": 60.033988,
+        "qps": 149.15,
+        "valid_qps": 148.82,
+        "valid": 8934,
+        "full_lists": 8934,
+        "valid_items": 107208,
+        "p50_ms": 47.008,
+        "p95_ms": 80.873,
+        "p99_ms": 191.083,
+        "graph_counter_deltas": {
+          "FAILED CollectorNode": 3,
+          "FAILED OperationNode": 2,
+          "FAILED RankNode": 2,
+          "TIMED_OUT CollectorNode": 3,
+          "TIMED_OUT CombineNode": 2,
+          "TIMED_OUT EmbeddingNode": 8,
+          "TIMED_OUT HotNode": 9,
+          "TIMED_OUT I2iNode": 24,
+          "TIMED_OUT NewNode": 9,
+          "TIMED_OUT OperationNode": 4,
+          "TIMED_OUT RankNode": 10,
+          "TIMED_OUT SearchNode": 8,
+          "TIMED_OUT U2iNode": 12,
+          "executions": 8954
+        },
+        "max_ms": 526.716
+      },
+      "operations": [
+        {
+          "operation": "fm",
+          "start_s": 3.5,
+          "end_s": 6.208,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "lr",
+          "start_s": 33.5,
+          "end_s": 35.681,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1400.7,
+          "peak": 1556.5,
+          "end": 1556.5
+        },
+        "rank": {
+          "start": 1036.6,
+          "peak": 1267.7,
+          "end": 1267.7
+        },
+        "spark": {
+          "start": 1762.7,
+          "peak": 1779.9,
+          "end": 1779.9
+        },
+        "elasticsearch": {
+          "start": 3075.9,
+          "peak": 3077.4,
+          "end": 3077.3
+        },
+        "redis": {
+          "start": 62.3,
+          "peak": 69.1,
+          "end": 64.0
+        },
+        "kafka": {
+          "start": 1065.0,
+          "peak": 1068.5,
+          "end": 1068.5
+        }
+      },
+      "items": 60,
+      "readers": 32,
+      "clicks": 1920,
+      "item_click_counts": {
+        "n": 60,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 60.0,
+        "p95": 60.0,
+        "max": 60.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 60,
+          "p50": 2159,
+          "p95": 3031,
+          "max": 3206
+        },
+        "rank": {
+          "n": 60,
+          "p50": 2200,
+          "p95": 3412,
+          "max": 4283
+        },
+        "all_clicks": {
+          "n": 60,
+          "p50": 1301,
+          "p95": 1656,
+          "max": 2735
+        }
+      },
+      "ack_ms": {
+        "n": 60,
+        "p50": 22,
+        "p95": 37,
+        "max": 128
+      },
+      "rank_metrics": {
+        "openrec_rank_background_refresh_total{result=\"success\",target_type=\"item\"}": 4,
+        "openrec_rank_background_refresh_total{result=\"skipped\",target_type=\"item\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 45,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 45,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 1476,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 1480
+      },
+      "validation_errors": [
+        "incomplete or unranked recommendations",
+        "graph counts differ or nodes degraded"
+      ],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 8,
+      "gc_threshold": 0,
+      "rank_node_ms": {
+        "samples": 8954,
+        "p99": 124,
+        "max": 300
+      }
+    },
+    "scheduled2": {
+      "case": "scheduled",
+      "request_prefix": "testa5564cb37fd1",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 8664,
+        "driver_cpu_percent_of_core": 4.08,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "http_500": 1,
+          "ok": 8607,
+          "rank_missing": 56
+        },
+        "elapsed_seconds": 60.036088,
+        "qps": 144.31,
+        "valid_qps": 143.36,
+        "valid": 8607,
+        "full_lists": 8607,
+        "valid_items": 103284,
+        "p50_ms": 47.333,
+        "p95_ms": 90.605,
+        "p99_ms": 205.401,
+        "graph_counter_deltas": {
+          "FAILED CollectorNode": 1,
+          "FAILED CombineNode": 1,
+          "FAILED OperationNode": 1,
+          "FAILED RankNode": 1,
+          "TIMED_OUT BlackNode": 1,
+          "TIMED_OUT RankNode": 56,
+          "executions": 8664
+        },
+        "max_ms": 362.65
+      },
+      "operations": [
+        {
+          "operation": "fm",
+          "start_s": 3.5,
+          "end_s": 6.892,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "lr",
+          "start_s": 33.5,
+          "end_s": 35.982,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1551.6,
+          "peak": 1583.5,
+          "end": 1581.9
+        },
+        "rank": {
+          "start": 1317.4,
+          "peak": 1401.6,
+          "end": 1401.5
+        },
+        "spark": {
+          "start": 1780.0,
+          "peak": 1781.6,
+          "end": 1777.0
+        },
+        "elasticsearch": {
+          "start": 3077.7,
+          "peak": 3090.4,
+          "end": 3079.2
+        },
+        "redis": {
+          "start": 59.6,
+          "peak": 72.9,
+          "end": 62.3
+        },
+        "kafka": {
+          "start": 1068.5,
+          "peak": 1071.7,
+          "end": 1071.7
+        }
+      },
+      "items": 60,
+      "readers": 32,
+      "clicks": 1920,
+      "item_click_counts": {
+        "n": 60,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 60.0,
+        "p95": 60.0,
+        "max": 60.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 60,
+          "p50": 2394,
+          "p95": 2596,
+          "max": 3674
+        },
+        "rank": {
+          "n": 60,
+          "p50": 2224,
+          "p95": 3512,
+          "max": 3980
+        },
+        "all_clicks": {
+          "n": 60,
+          "p50": 1280,
+          "p95": 1479,
+          "max": 2470
+        }
+      },
+      "ack_ms": {
+        "n": 60,
+        "p50": 19,
+        "p95": 27,
+        "max": 30
+      },
+      "rank_metrics": {
+        "openrec_rank_background_refresh_total{result=\"success\",target_type=\"item\"}": 5,
+        "openrec_rank_background_refresh_total{result=\"skipped\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 43,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 43,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 1442,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 1449
+      },
+      "validation_errors": [
+        "incomplete or unranked recommendations",
+        "graph counts differ or nodes degraded"
+      ],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 8,
+      "gc_threshold": 0,
+      "rank_node_ms": {
+        "samples": 8664,
+        "p99": 159,
+        "max": 300
+      }
+    },
+    "scheduled7000": {
+      "case": "scheduled",
+      "request_prefix": "teste9d1a9cc3db3",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 9037,
+        "driver_cpu_percent_of_core": 4.25,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 9037
+        },
+        "elapsed_seconds": 60.034912,
+        "qps": 150.53,
+        "valid_qps": 150.53,
+        "valid": 9037,
+        "full_lists": 9037,
+        "valid_items": 108444,
+        "p50_ms": 47.846,
+        "p95_ms": 81.959,
+        "p99_ms": 150.855,
+        "graph_counter_deltas": {
+          "executions": 9037
+        },
+        "max_ms": 247.103
+      },
+      "operations": [
+        {
+          "operation": "fm",
+          "start_s": 3.5,
+          "end_s": 5.712,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "lr",
+          "start_s": 33.5,
+          "end_s": 35.781,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1241.5,
+          "peak": 1405.8,
+          "end": 1401.6
+        },
+        "rank": {
+          "start": 1043.9,
+          "peak": 1337.1,
+          "end": 1337.1
+        },
+        "spark": {
+          "start": 1776.9,
+          "peak": 1812.5,
+          "end": 1812.5
+        },
+        "elasticsearch": {
+          "start": 3079.5,
+          "peak": 3098.0,
+          "end": 3091.6
+        },
+        "redis": {
+          "start": 63.0,
+          "peak": 64.6,
+          "end": 64.1
+        },
+        "kafka": {
+          "start": 1071.7,
+          "peak": 1075.5,
+          "end": 1075.5
+        }
+      },
+      "items": 60,
+      "readers": 32,
+      "clicks": 1920,
+      "item_click_counts": {
+        "n": 60,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 60.0,
+        "p95": 60.0,
+        "max": 60.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 60,
+          "p50": 2395,
+          "p95": 2593,
+          "max": 2643
+        },
+        "rank": {
+          "n": 60,
+          "p50": 2094,
+          "p95": 3524,
+          "max": 4361
+        },
+        "all_clicks": {
+          "n": 60,
+          "p50": 1323,
+          "p95": 1465,
+          "max": 2284
+        }
+      },
+      "ack_ms": {
+        "n": 60,
+        "p50": 23,
+        "p95": 45,
+        "max": 107
+      },
+      "rank_metrics": {
+        "openrec_rank_background_refresh_total{result=\"success\",target_type=\"item\"}": 4,
+        "openrec_rank_background_refresh_total{result=\"skipped\",target_type=\"item\"}": 2,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 45,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 45,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 1480,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 1469
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 8,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 9037,
+        "p99": 99,
+        "max": 198
+      }
+    },
+    "scheduled7000b": {
+      "case": "scheduled",
+      "request_prefix": "testabc6dd4fc2d2",
+      "recommendations": {
+        "concurrency": 8,
+        "attempts": 8989,
+        "driver_cpu_percent_of_core": 4.23,
+        "mean_in_flight": 7.98,
+        "outcomes": {
+          "ok": 8989
+        },
+        "elapsed_seconds": 60.031258,
+        "qps": 149.74,
+        "valid_qps": 149.74,
+        "valid": 8989,
+        "full_lists": 8989,
+        "valid_items": 107868,
+        "p50_ms": 47.489,
+        "p95_ms": 85.4,
+        "p99_ms": 158.734,
+        "graph_counter_deltas": {
+          "executions": 8989
+        },
+        "max_ms": 295.66
+      },
+      "operations": [
+        {
+          "operation": "fm",
+          "start_s": 3.5,
+          "end_s": 5.95,
+          "scores": {
+            "item_75": 0.5389364957809448,
+            "item_1": 0.4175996482372284,
+            "item_2": 0.030698679387569427
+          }
+        },
+        {
+          "operation": "lr",
+          "start_s": 33.5,
+          "end_s": 35.868,
+          "scores": {
+            "item_75": 0.6395293474197388,
+            "item_1": 0.4878774583339691,
+            "item_2": 0.04170498251914978
+          }
+        }
+      ],
+      "initial": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "final": {
+        "item_75": 0.6395293474197388,
+        "item_1": 0.4878774583339691,
+        "item_2": 0.04170498251914978
+      },
+      "rss_mib": {
+        "app": {
+          "start": 1402.6,
+          "peak": 1415.8,
+          "end": 1415.8
+        },
+        "rank": {
+          "start": 1337.1,
+          "peak": 1474.4,
+          "end": 1402.9
+        },
+        "spark": {
+          "start": 1812.4,
+          "peak": 1814.8,
+          "end": 1814.8
+        },
+        "elasticsearch": {
+          "start": 3105.7,
+          "peak": 3107.0,
+          "end": 3106.9
+        },
+        "redis": {
+          "start": 64.1,
+          "peak": 70.3,
+          "end": 63.3
+        },
+        "kafka": {
+          "start": 1075.5,
+          "peak": 1075.7,
+          "end": 1075.7
+        }
+      },
+      "items": 60,
+      "readers": 32,
+      "clicks": 1920,
+      "item_click_counts": {
+        "n": 60,
+        "p50": 32.0,
+        "p95": 32.0,
+        "max": 32.0
+      },
+      "user_click_counts": {
+        "n": 32,
+        "p50": 60.0,
+        "p95": 60.0,
+        "max": 60.0
+      },
+      "totals_match": true,
+      "visibility_ms": {
+        "new": {
+          "n": 60,
+          "p50": 1893,
+          "p95": 2933,
+          "max": 3003
+        },
+        "rank": {
+          "n": 60,
+          "p50": 2351,
+          "p95": 4038,
+          "max": 4986
+        },
+        "all_clicks": {
+          "n": 60,
+          "p50": 1311,
+          "p95": 1461,
+          "max": 2177
+        }
+      },
+      "ack_ms": {
+        "n": 60,
+        "p50": 18,
+        "p95": 24,
+        "max": 28
+      },
+      "rank_metrics": {
+        "openrec_rank_background_refresh_total{result=\"success\",target_type=\"item\"}": 5,
+        "openrec_rank_background_refresh_total{result=\"skipped\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"item\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"idle\",target_type=\"user\"}": 1,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"item\"}": 42,
+        "openrec_rank_delta_batches_total{result=\"published\",target_type=\"user\"}": 42,
+        "openrec_rank_delta_entities_total{target_type=\"item\"}": 1373,
+        "openrec_rank_delta_entities_total{target_type=\"user\"}": 1383
+      },
+      "validation_errors": [],
+      "linger_ms": 0,
+      "optimized_scan": true,
+      "refresh_seconds": 8,
+      "gc_threshold": 7000,
+      "rank_node_ms": {
+        "samples": 8989,
+        "p99": 116,
+        "max": 248
+      }
+    }
+  }
+}

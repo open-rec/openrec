@@ -1,5 +1,6 @@
-"""Select a shared set of physical cores for the two local Standalone JVMs."""
+"""Select physical cores for local serving containers on a large NUMA host."""
 
+import argparse
 import os
 from pathlib import Path
 import subprocess
@@ -31,8 +32,11 @@ def choose_cpus(system, allowed):
     selected = max(nodes, key=len)
     if len(selected) < CORES:
         return ""
-    cpus = selected[:CORES]
-    if cpus[-1] - cpus[0] == CORES - 1:
+    return format_cpus(selected[:CORES])
+
+
+def format_cpus(cpus):
+    if cpus[-1] - cpus[0] == len(cpus) - 1:
         return f"{cpus[0]}-{cpus[-1]}"
     return ",".join(map(str, cpus))
 
@@ -59,5 +63,26 @@ def local_cpus(system=Path("/sys/devices/system")):
         return ""
 
 
+def cluster_sets(layout, selected):
+    """Return CPU lists in rec-server, rank-engine, ES and Redis order."""
+    if not selected:
+        return ()
+    if layout == "shared":
+        return (selected,) * 4
+    cpus = list(cpu_ids(selected))
+    if layout != "split" or len(cpus) != CORES:
+        raise ValueError("split placement requires 24 physical cores")
+    return tuple(format_cpus(part) for part in (
+        cpus[:8], cpus[8:12], cpus[12:22], cpus[22:],
+    ))
+
+
 if __name__ == "__main__":
-    print(local_cpus())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cluster", choices=("shared", "split"))
+    args = parser.parse_args()
+    selected = local_cpus()
+    if args.cluster:
+        print(" ".join(cluster_sets(args.cluster, selected)))
+    else:
+        print(selected)

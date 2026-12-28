@@ -4,6 +4,7 @@ set -Eeuo pipefail
 SUFFIX="$(date -u +%Y%m%dT%H%M%SZ)"
 USER_ID="delete_accept_user_${SUFFIX}"
 ITEM_ID="delete_accept_item_${SUFFIX}"
+SCENE="delete_accept_${SUFFIX}"
 TODAY="$(date -u +%F)"
 NOW="$(date -u +%s)"
 
@@ -18,30 +19,44 @@ push() {
 }
 redis_exists() { docker exec redis redis-cli EXISTS "$1" | tr -d '\r'; }
 
+new_board_has_item() {
+  curl --noproxy '*' -fsS -H "X-OpenRec-Token: ${SERVING_GRAPH_TOKEN:-openrec-serving-graph-token-change-me}" \
+    "http://127.0.0.1:13579/internal/serving-graph/recall/new?scene=${SCENE}&size=10" \
+    | python3 -c 'import json,sys
+rows = json.load(sys.stdin)["data"]
+assert isinstance(rows, list)
+print(int(any(row["id"] == sys.argv[1] for row in rows)))' "${ITEM_ID}"
+}
+
 note "Insert deterministic user and item"
+started=$(date +%s%3N)
 push user "{\"requestId\":\"${SUFFIX}-user-insert\",\"body\":{\"cmd\":\"INSERT\",\"data\":[{\"id\":\"${USER_ID}\",\"name\":\"delete acceptance\",\"registerTime\":\"${NOW}\"}]}}"
-push item "{\"requestId\":\"${SUFFIX}-item-insert\",\"body\":{\"cmd\":\"INSERT\",\"data\":[{\"id\":\"${ITEM_ID}\",\"scene\":\"scene_0\",\"title\":\"delete acceptance\",\"pubTime\":\"${NOW}\",\"modifyTime\":\"${NOW}\",\"status\":1}]}}"
+push item "{\"requestId\":\"${SUFFIX}-item-insert\",\"body\":{\"cmd\":\"INSERT\",\"data\":[{\"id\":\"${ITEM_ID}\",\"scene\":\"${SCENE}\",\"title\":\"delete acceptance\",\"pubTime\":\"${NOW}\",\"modifyTime\":\"${NOW}\",\"status\":1}]}}"
 
 for attempt in {1..60}; do
-  [[ "$(redis_exists "user:{${USER_ID}}")" == 1 && "$(redis_exists "item:{${ITEM_ID}}")" == 1 ]] && break
-  [[ "${attempt}" -lt 60 ]] || die "insert projection did not reach Redis within 60 seconds"
+  [[ "$(redis_exists "user:{${USER_ID}}")" == 1 && "$(redis_exists "item:{${ITEM_ID}}")" == 1 \
+      && "$(new_board_has_item)" == 1 ]] && break
+  [[ "${attempt}" -lt 60 ]] || die "insert projection did not reach Redis and the ES New board within 60 seconds"
   sleep 1
 done
 
+note "Insert visible in $(( $(date +%s%3N) - started )) ms including polling"
 note "Delete with ID-only v1 mutations"
+started=$(date +%s%3N)
 push user "{\"requestId\":\"${SUFFIX}-user-delete\",\"body\":{\"cmd\":\"DELETE\",\"data\":[{\"id\":\"${USER_ID}\"}]}}"
 push item "{\"requestId\":\"${SUFFIX}-item-delete\",\"body\":{\"cmd\":\"DELETE\",\"data\":[{\"id\":\"${ITEM_ID}\"}]}}"
 
 for attempt in {1..60}; do
   if [[ "$(redis_exists "user:{${USER_ID}}")" == 0 \
       && "$(redis_exists "item:{${ITEM_ID}}")" == 0 \
-      && "$(docker exec redis redis-cli ZSCORE 'new:{scene_0}' "${ITEM_ID}" | tr -d '\r')" == "" ]]; then
+      && "$(new_board_has_item)" == 0 ]]; then
     break
   fi
-  [[ "${attempt}" -lt 60 ]] || die "delete projection did not reach Redis within 60 seconds"
+  [[ "${attempt}" -lt 60 ]] || die "delete projection did not reach Redis and the ES New board within 60 seconds"
   sleep 1
 done
 
+note "Delete visible in $(( $(date +%s%3N) - started )) ms including polling"
 note "Verify immutable Hive tombstones"
 for type in user item; do
   id_var="${USER_ID}"; [[ "${type}" == item ]] && id_var="${ITEM_ID}"
@@ -62,5 +77,5 @@ cat <<EOF
 Entity delete acceptance passed.
 User: ${USER_ID}
 Item: ${ITEM_ID}
-Verified: v1 Kafka mutation -> Redis delete/new cleanup -> immutable Hive tombstone
+Verified: v1 Kafka mutation -> Redis entity and Elasticsearch New board cleanup -> immutable Hive tombstone
 EOF

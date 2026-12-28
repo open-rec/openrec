@@ -1,3 +1,4 @@
-# Only the public source readers need these packages.
+# Public dataset readers and the optional hourly projection check.
+redis>=5,<9
 pandas>=2.1,<4
 pyarrow>=14,<24

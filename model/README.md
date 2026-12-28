@@ -9,13 +9,13 @@ the shared model volume.
 
 ## Event time and checkpoint compatibility
 
-Bootstrap build 20 records the event-time policy in `default.manifest.json`.
+Bootstrap build 21 uses catalog 19 and records the event-time policy in `default.manifest.json`.
 The default is `absolute`. For a controlled replay set `OPENREC_DEFAULT_EVENT_TIME=relative`
 or `OPENREC_DEFAULT_EVENT_TIME=drop-item-first` before preparing the bundle. Use a separate
 model root for each policy. The [rolling evaluation](../evaluation/README.md#rolling-event-time-evaluation)
 explains why the default remains unchanged. The fitted feature space stores the encoder
 kinds in schema 3. Deploy the matching rec-algorithm and rank-engine together. New readers
-can still load individual schema 1 and 2 checkpoints. Startup rebuilds stale build 19
+can still load individual schema 1 and 2 checkpoints. Startup rebuilds older bootstrap
 bundles, reusing verified recall files where possible. Keep backups of custom models.
 
 ## Build and reuse

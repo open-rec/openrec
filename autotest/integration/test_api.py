@@ -23,7 +23,7 @@ def test_mode_capabilities(clients, mode):
     assert enabled == ({"entities", "serving", "monitor"} if mode == "standalone" else
         {"recall", "entities", "serving", "dag", "monitor", "analytics", "airflow", "model"})
     if mode == "standalone":
-        for path in ["/api/recall/releases/hot", "/api/dag-configs/openrec_daily_recall",
+        for path in ["/api/recall/releases/hot", "/api/recall/preview/new", "/api/dag-configs/openrec_daily_recall",
                      "/api/analytics/business", "/api/airflow/dags", "/api/models/features"]:
             clients["console"].request(path, expected=404)
 
@@ -164,25 +164,53 @@ def test_dag_config_roundtrip(clients, dag):
 def test_recall_catalog(clients, algorithm):
     data = clients["console"].request("/api/recall/releases/" + algorithm)
     assert data["active_indexes"] and data["releases"], data
+    assert not any(name.endswith("-live") for name in data["indexes"])
+
+
+@pytest.fixture
+def verify_live_item(algorithm, unique_id, clients, push, poll):
+    if algorithm != "new":
+        yield lambda: None
+        return
+
+    def candidates():
+        rows = clients["console"].request("/api/recall/preview/new", params={"scene": unique_id})
+        return [row["id"] for row in rows]
+
+    def verify():
+        assert candidates() == [unique_id]
+
+    try:
+        push("item", "INSERT", [{"id": unique_id, "scene": unique_id, "title": "live",
+                                  "pubTime": str(int(time.time()) - 5), "status": 1}])
+        poll(candidates, lambda ids: ids == [unique_id])
+        yield verify
+    finally:
+        with cleanup_guard():
+            push("item", "DELETE", [{"id": unique_id}])
+            poll(candidates, lambda ids: not ids)
 
 
 @pytest.mark.cluster
-def test_recall_switch_rollback(clients):
+@pytest.mark.parametrize("algorithm", ["hot", "new"])
+def test_recall_switch_rollback(clients, algorithm, verify_live_item):
     api = clients["console"]
-    path = "/api/recall/releases/hot"
+    path = "/api/recall/releases/" + algorithm
     before = api.request(path)
     assert len(before["active_indexes"]) == 1, before
     current = before["active_indexes"][0]
     candidates = [r["index"] for r in before["releases"] if r["published"] and not r["active"]]
-    assert candidates, "requires two published hot releases; run daily-recall first"
+    assert candidates, f"requires two published {algorithm} releases; run daily-recall first"
     try:
-        api.request("/api/recall/releases/switch", {"algorithm": "hot", "target_index": candidates[0]})
+        api.request("/api/recall/releases/switch", {"algorithm": algorithm, "target_index": candidates[0]})
         assert api.request(path)["active_indexes"] == [candidates[0]]
-        api.request("/api/recall/releases/rollback", {"algorithm": "hot", "target_index": current})
+        verify_live_item()
+        api.request("/api/recall/releases/rollback", {"algorithm": algorithm, "target_index": current})
         assert api.request(path)["active_indexes"] == [current]
+        verify_live_item()
     finally:
         with cleanup_guard():
-            api.request("/api/recall/releases/switch", {"algorithm": "hot", "target_index": current})
+            api.request("/api/recall/releases/switch", {"algorithm": algorithm, "target_index": current})
             assert api.request(path)["active_indexes"] == [current]
 
 

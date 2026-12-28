@@ -1,0 +1,3 @@
+services:
+  rec-server:
+    cpuset: "${OPENREC_CLUSTER_REC_CPUSET:-}"

@@ -1,0 +1,209 @@
+{
+  "s1": {
+    "mode": "standalone",
+    "version": "0.2.3",
+    "started_utc": "2026-12-28T00:56:42.238689+00:00",
+    "blocking_threads": 20,
+    "live_index": "n/a",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "ok": 200
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  },
+  "bases1": {
+    "mode": "standalone",
+    "version": "0.2.2",
+    "started_utc": "2026-12-28T01:01:36.599170+00:00",
+    "blocking_threads": 20,
+    "live_index": "n/a",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "http_500": 34,
+      "ok": 166
+    },
+    "outcomes": {
+      "http_500": 1,
+      "ok": 1999
+    },
+    "full_lists": 1999,
+    "graph_counter_deltas": {
+      "FAILED CollectorNode": 1,
+      "TIMED_OUT OperationNode": 1,
+      "executions": 2000
+    }
+  },
+  "c1": {
+    "mode": "cluster",
+    "version": "0.2.3",
+    "started_utc": "2026-12-28T01:07:04.498442+00:00",
+    "blocking_threads": 20,
+    "live_index": "absent",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "http_500": 4,
+      "ok": 196
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  },
+  "basec1": {
+    "mode": "cluster",
+    "version": "0.2.2",
+    "started_utc": "2026-12-28T01:13:24.502309+00:00",
+    "blocking_threads": 20,
+    "live_index": "n/a",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "http_500": 12,
+      "ok": 188
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  },
+  "s32": {
+    "mode": "standalone",
+    "version": "0.2.3",
+    "started_utc": "2026-12-28T01:24:13.047810+00:00",
+    "blocking_threads": 32,
+    "live_index": "n/a",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "ok": 200
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  },
+  "bases32": {
+    "mode": "standalone",
+    "version": "0.2.2",
+    "started_utc": "2026-12-28T01:19:20.375731+00:00",
+    "blocking_threads": 32,
+    "live_index": "n/a",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "http_500": 25,
+      "ok": 175
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  },
+  "c32": {
+    "mode": "cluster",
+    "version": "0.2.3",
+    "started_utc": "2026-12-28T01:35:24.913479+00:00",
+    "blocking_threads": 32,
+    "live_index": "absent",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "http_500": 2,
+      "ok": 198
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  },
+  "basec32": {
+    "mode": "cluster",
+    "version": "0.2.2",
+    "started_utc": "2026-12-28T01:29:21.436306+00:00",
+    "blocking_threads": 32,
+    "live_index": "n/a",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "http_500": 24,
+      "ok": 176
+    },
+    "outcomes": {
+      "http_500": 3,
+      "ok": 1997
+    },
+    "full_lists": 1997,
+    "graph_counter_deltas": {
+      "FAILED CollectorNode": 3,
+      "FAILED CombineNode": 3,
+      "FAILED OperationNode": 3,
+      "FAILED RankNode": 3,
+      "TIMED_OUT BlackNode": 3,
+      "executions": 2000
+    }
+  },
+  "livec1": {
+    "mode": "cluster",
+    "version": "0.2.3",
+    "started_utc": "2026-12-28T01:41:44.308329+00:00",
+    "blocking_threads": 20,
+    "live_index": "initialized",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "ok": 200
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  },
+  "coldc1": {
+    "mode": "cluster",
+    "version": "0.2.3",
+    "started_utc": "2026-12-28T01:47:56.732616+00:00",
+    "blocking_threads": 20,
+    "live_index": "absent",
+    "concurrency": 8,
+    "attempts": 2000,
+    "warmup_outcomes": {
+      "empty": 40,
+      "http_500": 3,
+      "ok": 157
+    },
+    "outcomes": {
+      "ok": 2000
+    },
+    "full_lists": 2000,
+    "graph_counter_deltas": {
+      "executions": 2000
+    }
+  }
+}

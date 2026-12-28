@@ -1,0 +1,18 @@
+{
+  "windows": 12,
+  "window_seconds": 300,
+  "measured_seconds": 3600.419,
+  "attempts": 554411,
+  "full_lists": 554411,
+  "full_lists_per_second": 153.99,
+  "worst_window_p99_ms": 92.519,
+  "outcomes": {
+    "ok": 554411
+  },
+  "graph_counter_deltas": {
+    "executions": 554411
+  },
+  "items": 3600,
+  "clicks": 115200,
+  "validation_errors": []
+}

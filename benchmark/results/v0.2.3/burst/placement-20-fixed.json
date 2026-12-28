@@ -1,0 +1,982 @@
+{
+  "protocol": "item-v1",
+  "mode": "cluster",
+  "started_utc": "2026-12-28T02:52:06.863532+00:00",
+  "distribution": "0.2.3",
+  "rec_server_ref": "v0.2.3",
+  "driver": {
+    "python": "3.13.13",
+    "os": "Linux",
+    "architecture": "x86_64",
+    "logical_cpus": 192
+  },
+  "fixture": {
+    "user.csv": {
+      "rows": 10000,
+      "sha256": "ce41c960ec3e9e9bf2f7d12e9f1b3805ed33da4cb041dc7ecb5fd173b638026e"
+    },
+    "item.csv": {
+      "rows": 10000,
+      "sha256": "2a990149c7715221ba57e4408574ce38b416b86bbdce9c0c27a64cefcef8643b"
+    },
+    "event.csv": {
+      "rows": 143488,
+      "sha256": "1a87235df272c18bae51f49d1522141403954df354724a25acffc97d0d4c8eff"
+    }
+  },
+  "scene": "scene_0",
+  "top_k": 12,
+  "user_pool": 3401,
+  "schedule": [
+    8,
+    16,
+    24,
+    32,
+    64,
+    128,
+    256
+  ],
+  "fixed": true,
+  "min_valid_rate": 0.99,
+  "max_p99_ms": null,
+  "requests_per_level": 8000,
+  "warmup_per_level": 100,
+  "socket_timeout_seconds": 5,
+  "levels": [
+    {
+      "concurrency": 8,
+      "attempts": 8000,
+      "driver_cpu_percent_of_core": 4.26,
+      "mean_in_flight": 7.98,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "http_500": 5,
+        "ok": 7995
+      },
+      "elapsed_seconds": 43.290824,
+      "qps": 184.8,
+      "valid_qps": 184.68,
+      "valid": 7995,
+      "full_lists": 7995,
+      "valid_items": 95940,
+      "p50_ms": 41.237,
+      "p95_ms": 56.2,
+      "p99_ms": 64.271,
+      "graph_counter_deltas": {
+        "FAILED CollectorNode": 5,
+        "FAILED OperationNode": 5,
+        "FAILED RankNode": 5,
+        "TIMED_OUT CombineNode": 5,
+        "executions": 8000
+      },
+      "warmup_graph_counter_deltas": {
+        "executions": 100
+      },
+      "rec_server": {
+        "cpu_seconds": 174.56,
+        "heap_before_mib": 459.886,
+        "heap_after_mib": 613.335,
+        "gc_pauses": 172.0,
+        "gc_pause_ms": 342.0,
+        "nodes": {
+          "com.openrec.graph.node.item.BlackNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.1923,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0004
+          },
+          "com.openrec.graph.node.item.CollectorNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.CombineNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 6.705,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.EmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 18.4624,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.001
+          },
+          "com.openrec.graph.node.item.FilterNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0993,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0006
+          },
+          "com.openrec.graph.node.item.HotNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 9.1125,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0008
+          },
+          "com.openrec.graph.node.item.I2iNode": {
+            "execution_count": 16000,
+            "execution_mean_ms": 1.4057,
+            "queue_count": 16000,
+            "queue_mean_ms": 0.0007
+          },
+          "com.openrec.graph.node.item.ItemFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.NewNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.2704,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0003
+          },
+          "com.openrec.graph.node.item.OperationNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0041,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0003
+          },
+          "com.openrec.graph.node.item.QueryEmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0055
+          },
+          "com.openrec.graph.node.item.RankNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 5.6885,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0001
+          },
+          "com.openrec.graph.node.item.SearchNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 3.711,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0039
+          },
+          "com.openrec.graph.node.item.TriggerNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.1026,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0003
+          },
+          "com.openrec.graph.node.item.U2iNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.264,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0054
+          },
+          "com.openrec.graph.node.item.UserFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "concurrency": 16,
+      "attempts": 8000,
+      "driver_cpu_percent_of_core": 6.61,
+      "mean_in_flight": 15.97,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 8000
+      },
+      "elapsed_seconds": 27.490022,
+      "qps": 291.01,
+      "valid_qps": 291.01,
+      "valid": 8000,
+      "full_lists": 8000,
+      "valid_items": 96000,
+      "p50_ms": 51.299,
+      "p95_ms": 79.096,
+      "p99_ms": 123.711,
+      "graph_counter_deltas": {
+        "executions": 8000
+      },
+      "warmup_graph_counter_deltas": {
+        "executions": 100
+      },
+      "rec_server": {
+        "cpu_seconds": 168.69,
+        "heap_before_mib": 96.969,
+        "heap_after_mib": 187.601,
+        "gc_pauses": 174.0,
+        "gc_pause_ms": 488.0,
+        "nodes": {
+          "com.openrec.graph.node.item.BlackNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.1671,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0069
+          },
+          "com.openrec.graph.node.item.CollectorNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0008,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0016
+          },
+          "com.openrec.graph.node.item.CombineNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 8.8119,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0004
+          },
+          "com.openrec.graph.node.item.EmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 20.1998,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.019
+          },
+          "com.openrec.graph.node.item.FilterNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.5701,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.008
+          },
+          "com.openrec.graph.node.item.HotNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 9.8334,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0045
+          },
+          "com.openrec.graph.node.item.I2iNode": {
+            "execution_count": 16000,
+            "execution_mean_ms": 2.3589,
+            "queue_count": 16000,
+            "queue_mean_ms": 0.0075
+          },
+          "com.openrec.graph.node.item.ItemFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.NewNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 3.4035,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0014
+          },
+          "com.openrec.graph.node.item.OperationNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0075,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.001
+          },
+          "com.openrec.graph.node.item.QueryEmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0001,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0437
+          },
+          "com.openrec.graph.node.item.RankNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 11.0684,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.001
+          },
+          "com.openrec.graph.node.item.SearchNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 4.7367,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0293
+          },
+          "com.openrec.graph.node.item.TriggerNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.5938,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0015
+          },
+          "com.openrec.graph.node.item.U2iNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.1019,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0441
+          },
+          "com.openrec.graph.node.item.UserFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "concurrency": 24,
+      "attempts": 8000,
+      "driver_cpu_percent_of_core": 7.7,
+      "mean_in_flight": 23.94,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 8000
+      },
+      "elapsed_seconds": 24.133296,
+      "qps": 331.49,
+      "valid_qps": 331.49,
+      "valid": 8000,
+      "full_lists": 8000,
+      "valid_items": 96000,
+      "p50_ms": 69.35,
+      "p95_ms": 98.92,
+      "p99_ms": 132.912,
+      "graph_counter_deltas": {
+        "executions": 8000
+      },
+      "warmup_graph_counter_deltas": {
+        "executions": 100
+      },
+      "rec_server": {
+        "cpu_seconds": 167.45,
+        "heap_before_mib": 270.311,
+        "heap_after_mib": 501.353,
+        "gc_pauses": 175.0,
+        "gc_pause_ms": 628.0,
+        "nodes": {
+          "com.openrec.graph.node.item.BlackNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.1322,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0139
+          },
+          "com.openrec.graph.node.item.CollectorNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0013,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0037
+          },
+          "com.openrec.graph.node.item.CombineNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 9.7651,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0003
+          },
+          "com.openrec.graph.node.item.EmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 21.8885,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0241
+          },
+          "com.openrec.graph.node.item.FilterNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.0331,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0139
+          },
+          "com.openrec.graph.node.item.HotNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 10.72,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.006
+          },
+          "com.openrec.graph.node.item.I2iNode": {
+            "execution_count": 16000,
+            "execution_mean_ms": 3.0465,
+            "queue_count": 16000,
+            "queue_mean_ms": 0.0097
+          },
+          "com.openrec.graph.node.item.ItemFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.NewNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 4.6716,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0031
+          },
+          "com.openrec.graph.node.item.OperationNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0125,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0037
+          },
+          "com.openrec.graph.node.item.QueryEmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0004,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0542
+          },
+          "com.openrec.graph.node.item.RankNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 12.895,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0025
+          },
+          "com.openrec.graph.node.item.SearchNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 5.4725,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0365
+          },
+          "com.openrec.graph.node.item.TriggerNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.041,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0025
+          },
+          "com.openrec.graph.node.item.U2iNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.7535,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0527
+          },
+          "com.openrec.graph.node.item.UserFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "concurrency": 32,
+      "attempts": 8000,
+      "driver_cpu_percent_of_core": 7.7,
+      "mean_in_flight": 31.93,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 8000
+      },
+      "elapsed_seconds": 24.36481,
+      "qps": 328.34,
+      "valid_qps": 328.34,
+      "valid": 8000,
+      "full_lists": 8000,
+      "valid_items": 96000,
+      "p50_ms": 93.04,
+      "p95_ms": 132.673,
+      "p99_ms": 170.633,
+      "graph_counter_deltas": {
+        "executions": 8000
+      },
+      "warmup_graph_counter_deltas": {
+        "executions": 100
+      },
+      "rec_server": {
+        "cpu_seconds": 168.65,
+        "heap_before_mib": 595.921,
+        "heap_after_mib": 227.828,
+        "gc_pauses": 176.0,
+        "gc_pause_ms": 608.0,
+        "nodes": {
+          "com.openrec.graph.node.item.BlackNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.1713,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0147
+          },
+          "com.openrec.graph.node.item.CollectorNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0025
+          },
+          "com.openrec.graph.node.item.CombineNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 10.2491,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0005
+          },
+          "com.openrec.graph.node.item.EmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 21.7584,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0296
+          },
+          "com.openrec.graph.node.item.FilterNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.0568,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0154
+          },
+          "com.openrec.graph.node.item.HotNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 10.7746,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0101
+          },
+          "com.openrec.graph.node.item.I2iNode": {
+            "execution_count": 16000,
+            "execution_mean_ms": 2.9903,
+            "queue_count": 16000,
+            "queue_mean_ms": 0.0108
+          },
+          "com.openrec.graph.node.item.ItemFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.NewNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 4.6552,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0043
+          },
+          "com.openrec.graph.node.item.OperationNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0155,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0045
+          },
+          "com.openrec.graph.node.item.QueryEmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0025,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0629
+          },
+          "com.openrec.graph.node.item.RankNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 13.2378,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0037
+          },
+          "com.openrec.graph.node.item.SearchNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 5.3896,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0429
+          },
+          "com.openrec.graph.node.item.TriggerNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.0771,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0043
+          },
+          "com.openrec.graph.node.item.U2iNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.6646,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0604
+          },
+          "com.openrec.graph.node.item.UserFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0001,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "concurrency": 64,
+      "attempts": 8000,
+      "driver_cpu_percent_of_core": 7.65,
+      "mean_in_flight": 63.57,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 8000
+      },
+      "elapsed_seconds": 24.353584,
+      "qps": 328.49,
+      "valid_qps": 328.49,
+      "valid": 8000,
+      "full_lists": 8000,
+      "valid_items": 96000,
+      "p50_ms": 187.319,
+      "p95_ms": 243.269,
+      "p99_ms": 314.165,
+      "graph_counter_deltas": {
+        "executions": 8000
+      },
+      "warmup_graph_counter_deltas": {
+        "executions": 100
+      },
+      "rec_server": {
+        "cpu_seconds": 167.35,
+        "heap_before_mib": 323.962,
+        "heap_after_mib": 590.355,
+        "gc_pauses": 175.0,
+        "gc_pause_ms": 598.0,
+        "nodes": {
+          "com.openrec.graph.node.item.BlackNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.226,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0176
+          },
+          "com.openrec.graph.node.item.CollectorNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0014,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0034
+          },
+          "com.openrec.graph.node.item.CombineNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 9.9041,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0006
+          },
+          "com.openrec.graph.node.item.EmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 21.7177,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0294
+          },
+          "com.openrec.graph.node.item.FilterNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.0987,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0195
+          },
+          "com.openrec.graph.node.item.HotNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 10.7646,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.01
+          },
+          "com.openrec.graph.node.item.I2iNode": {
+            "execution_count": 16000,
+            "execution_mean_ms": 2.9254,
+            "queue_count": 16000,
+            "queue_mean_ms": 0.0107
+          },
+          "com.openrec.graph.node.item.ItemFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.NewNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 4.6276,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0054
+          },
+          "com.openrec.graph.node.item.OperationNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0131,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0034
+          },
+          "com.openrec.graph.node.item.QueryEmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0014,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0599
+          },
+          "com.openrec.graph.node.item.RankNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 13.4506,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.005
+          },
+          "com.openrec.graph.node.item.SearchNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 5.335,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0439
+          },
+          "com.openrec.graph.node.item.TriggerNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.1151,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0036
+          },
+          "com.openrec.graph.node.item.U2iNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.5745,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0592
+          },
+          "com.openrec.graph.node.item.UserFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0004,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "concurrency": 128,
+      "attempts": 8000,
+      "driver_cpu_percent_of_core": 7.93,
+      "mean_in_flight": 127.05,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 8000
+      },
+      "elapsed_seconds": 24.162371,
+      "qps": 331.09,
+      "valid_qps": 331.09,
+      "valid": 8000,
+      "full_lists": 8000,
+      "valid_items": 96000,
+      "p50_ms": 377.203,
+      "p95_ms": 458.631,
+      "p99_ms": 545.24,
+      "graph_counter_deltas": {
+        "executions": 8000
+      },
+      "warmup_graph_counter_deltas": {
+        "executions": 100
+      },
+      "rec_server": {
+        "cpu_seconds": 170.08,
+        "heap_before_mib": 87.506,
+        "heap_after_mib": 494.011,
+        "gc_pauses": 175.0,
+        "gc_pause_ms": 603.0,
+        "nodes": {
+          "com.openrec.graph.node.item.BlackNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.0966,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0206
+          },
+          "com.openrec.graph.node.item.CollectorNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0009,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0039
+          },
+          "com.openrec.graph.node.item.CombineNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 9.7095,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0016
+          },
+          "com.openrec.graph.node.item.EmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 21.9656,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0405
+          },
+          "com.openrec.graph.node.item.FilterNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.0333,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0216
+          },
+          "com.openrec.graph.node.item.HotNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 10.8119,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0127
+          },
+          "com.openrec.graph.node.item.I2iNode": {
+            "execution_count": 16000,
+            "execution_mean_ms": 3.153,
+            "queue_count": 16000,
+            "queue_mean_ms": 0.0146
+          },
+          "com.openrec.graph.node.item.ItemFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.NewNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 4.722,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0047
+          },
+          "com.openrec.graph.node.item.OperationNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0109,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.003
+          },
+          "com.openrec.graph.node.item.QueryEmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0006,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0887
+          },
+          "com.openrec.graph.node.item.RankNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 13.0098,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0034
+          },
+          "com.openrec.graph.node.item.SearchNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 5.5225,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0602
+          },
+          "com.openrec.graph.node.item.TriggerNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.0355,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0049
+          },
+          "com.openrec.graph.node.item.U2iNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.8687,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0861
+          },
+          "com.openrec.graph.node.item.UserFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          }
+        }
+      }
+    },
+    {
+      "concurrency": 256,
+      "attempts": 8000,
+      "driver_cpu_percent_of_core": 8.03,
+      "mean_in_flight": 252.15,
+      "warmup_outcomes": {
+        "ok": 100
+      },
+      "outcomes": {
+        "ok": 8000
+      },
+      "elapsed_seconds": 24.600681,
+      "qps": 325.19,
+      "valid_qps": 325.19,
+      "valid": 8000,
+      "full_lists": 8000,
+      "valid_items": 96000,
+      "p50_ms": 764.005,
+      "p95_ms": 881.23,
+      "p99_ms": 1570.371,
+      "graph_counter_deltas": {
+        "executions": 8000
+      },
+      "warmup_graph_counter_deltas": {
+        "executions": 100
+      },
+      "rec_server": {
+        "cpu_seconds": 170.75,
+        "heap_before_mib": 578.717,
+        "heap_after_mib": 672.596,
+        "gc_pauses": 176.0,
+        "gc_pause_ms": 626.0,
+        "nodes": {
+          "com.openrec.graph.node.item.BlackNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.1799,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0265
+          },
+          "com.openrec.graph.node.item.CollectorNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0003,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0039
+          },
+          "com.openrec.graph.node.item.CombineNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 9.8392,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0019
+          },
+          "com.openrec.graph.node.item.EmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 22.3876,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0681
+          },
+          "com.openrec.graph.node.item.FilterNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.056,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0279
+          },
+          "com.openrec.graph.node.item.HotNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 10.9842,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0169
+          },
+          "com.openrec.graph.node.item.I2iNode": {
+            "execution_count": 16000,
+            "execution_mean_ms": 3.2941,
+            "queue_count": 16000,
+            "queue_mean_ms": 0.0285
+          },
+          "com.openrec.graph.node.item.ItemFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          },
+          "com.openrec.graph.node.item.NewNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 4.9435,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0071
+          },
+          "com.openrec.graph.node.item.OperationNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0114,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.006
+          },
+          "com.openrec.graph.node.item.QueryEmbeddingNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.001,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.1369
+          },
+          "com.openrec.graph.node.item.RankNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 13.2824,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0041
+          },
+          "com.openrec.graph.node.item.SearchNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 5.7271,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.101
+          },
+          "com.openrec.graph.node.item.TriggerNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 1.0735,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0071
+          },
+          "com.openrec.graph.node.item.U2iNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 2.8925,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.1358
+          },
+          "com.openrec.graph.node.item.UserFeatureNode": {
+            "execution_count": 8000,
+            "execution_mean_ms": 0.0008,
+            "queue_count": 8000,
+            "queue_mean_ms": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "rank_engine_ref": "v0.2.3",
+  "assessment": {
+    "stop": "fixed_complete",
+    "peak_valid_qps_clients": 24,
+    "best_passing_clients": 24
+  }
+}

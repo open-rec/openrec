@@ -1,0 +1,36 @@
+{
+  "windows": 2,
+  "window_seconds": 300,
+  "measured_seconds": 600.058,
+  "attempts": 95010,
+  "full_lists": 94999,
+  "full_lists_per_second": 158.32,
+  "worst_window_p99_ms": 103.621,
+  "outcomes": {
+    "http_500": 11,
+    "ok": 94999
+  },
+  "graph_counter_deltas": {
+    "FAILED CollectorNode": 11,
+    "FAILED CombineNode": 7,
+    "FAILED OperationNode": 7,
+    "FAILED RankNode": 7,
+    "TIMED_OUT BlackNode": 7,
+    "TIMED_OUT OperationNode": 4,
+    "executions": 95010
+  },
+  "items": 600,
+  "clicks": 19200,
+  "validation_errors": [
+    "window 1: incomplete or unranked recommendations",
+    "window 1: graph counts differ or nodes degraded",
+    "window 1: request failures",
+    "window 2: incomplete or unranked recommendations",
+    "window 2: graph counts differ or nodes degraded",
+    "window 2: inconsistent user or item click counts",
+    "window 2: request failures"
+  ],
+  "item_delta_batches": 504,
+  "scheduled_item_refreshes": 13,
+  "first_read_mismatches": []
+}

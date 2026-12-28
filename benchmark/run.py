@@ -23,6 +23,7 @@ from report import (
     assess,
     findings,
     graph_counts,
+    graph_delta,
     qualifies,
     summarize,
     write_report,
@@ -90,6 +91,24 @@ def preflight(args):
         raise RuntimeError("rec-server has not warmed item:default")
 
 
+def send_sample(client, index, data, mode):
+    start = time.perf_counter_ns()
+    try:
+        client.request("POST", "/api/recommend", data, {"Content-Type": "application/json"})
+        response = client.getresponse()
+        raw = response.read()
+        end = time.perf_counter_ns()
+        outcome, size = classify(response.status, raw, mode)
+    except (http.client.HTTPException, OSError) as exc:
+        end = time.perf_counter_ns()
+        client.close()
+        outcome = (
+            "timeout" if isinstance(exc, (TimeoutError, socket.timeout)) else "transport_error"
+        )
+        size = 0
+    return Sample(index, start, end, outcome, size)
+
+
 def measure(pool, clients, jobs, mode):
     # A worker owns its connection. Faster workers take more requests without
     # changing the user set or waiting for a slow worker between requests.
@@ -104,21 +123,7 @@ def measure(pool, clients, jobs, mode):
                 index, data = pending.get_nowait()
             except queue.Empty:
                 return samples
-            start = time.perf_counter_ns()
-            try:
-                client.request("POST", "/api/recommend", data, {"Content-Type": "application/json"})
-                response = client.getresponse()
-                raw = response.read()
-                end = time.perf_counter_ns()
-                outcome, size = classify(response.status, raw, mode)
-            except (http.client.HTTPException, OSError) as exc:
-                end = time.perf_counter_ns()
-                client.close()
-                outcome = (
-                    "timeout" if isinstance(exc, (TimeoutError, socket.timeout)) else "transport_error"
-                )
-                size = 0
-            samples.append(Sample(index, start, end, outcome, size))
+            samples.append(send_sample(client, index, data, mode))
 
     return sorted((s for batch in pool.map(worker, clients) for s in batch), key=lambda s: s.index)
 
@@ -200,6 +205,8 @@ def run(args):
                     for _ in range(concurrency)
                 ]
                 pool = stack.enter_context(ThreadPoolExecutor(max_workers=concurrency))
+                if args.warmup:
+                    warm_start, _ = counters(args)
                 warm = measure(pool, clients, jobs[: args.warmup], args.mode)
                 if not report["levels"] and warm and not any(s.outcome == "ok" for s in warm):
                     raise RuntimeError("No valid warmup responses, first outcome: " + warm[0].outcome)
@@ -212,6 +219,8 @@ def run(args):
                 writer.writerows((concurrency, phase, *sample) for sample in rows)
             stream.flush()
             level = summarize(concurrency, warm, samples, before, after, cpu_seconds)
+            if args.warmup:
+                level["warmup_graph_counter_deltas"] = graph_delta(warm_start, before)
             level["rec_server"] = costs(initial, final)
             report["levels"].append(level)
             result = assess(report["levels"], args.min_valid_rate, args.fixed, schedule[-1], args.max_p99_ms)

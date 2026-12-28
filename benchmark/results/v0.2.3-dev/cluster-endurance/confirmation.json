@@ -1,0 +1,27 @@
+{
+  "windows": 12,
+  "window_seconds": 300,
+  "measured_seconds": 3600.399,
+  "attempts": 577250,
+  "full_lists": 577248,
+  "full_lists_per_second": 160.33,
+  "worst_window_p99_ms": 165.266,
+  "outcomes": {
+    "ok": 577248,
+    "rank_missing": 2
+  },
+  "graph_counter_deltas": {
+    "executions": 577250,
+    "TIMED_OUT RankNode": 2
+  },
+  "items": 3600,
+  "clicks": 115200,
+  "validation_errors": [
+    "window 12: incomplete or unranked recommendations",
+    "window 12: graph counts differ or nodes degraded",
+    "window 12: request failures"
+  ],
+  "item_delta_batches": 2739,
+  "scheduled_item_refreshes": 72,
+  "first_read_mismatches": []
+}

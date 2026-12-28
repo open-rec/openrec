@@ -11,15 +11,19 @@ from scripts.lib.item_api import connection, get
 FAMILIES = ("lr", "fm", "lightgbm")
 
 
-def graph_status(args):
-    path = "/internal/serving-graph?" + urlencode({"experiment": args.experiment})
+def serving_data(args, path):
     token = os.environ.get("SERVING_GRAPH_TOKEN", "openrec-serving-graph-token-change-me")
     with closing(connection(args.server, args.timeout)) as client:
         client.request("GET", path, headers={"X-OpenRec-Token": token})
         response = client.getresponse()
         if response.status != 200:
             raise ValueError("cannot verify serving graph, check SERVING_GRAPH_TOKEN")
-        status = json.loads(response.read())["data"]
+        return json.loads(response.read())["data"]
+
+
+def graph_status(args):
+    path = "/internal/serving-graph?" + urlencode({"experiment": args.experiment})
+    status = serving_data(args, path)
     return {key: status[key] for key in ("experiment", "version", "checksum")}
 
 

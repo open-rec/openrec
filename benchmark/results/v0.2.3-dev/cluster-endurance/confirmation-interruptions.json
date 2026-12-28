@@ -1,0 +1,78 @@
+{
+  "requests": 2,
+  "groups": [
+    {
+      "first": "2026-12-27T15:35:25.377000+00:00",
+      "last": "2026-12-27T15:35:25.379000+00:00",
+      "requests": 2,
+      "timeouts": {
+        "rank": 2
+      },
+      "rank_timeouts_near_gc": 0,
+      "nearest_gc_ms": null,
+      "first_minus_nearest_gc_ms": null,
+      "rank_nodes": [
+        {
+          "request_id": "benchmark-test8ec5a4ba0f78-38253",
+          "execution_ms": 300,
+          "queued_ms": 0,
+          "graph_ms": 338
+        },
+        {
+          "request_id": "benchmark-test8ec5a4ba0f78-38207",
+          "execution_ms": 300,
+          "queued_ms": 0,
+          "graph_ms": 340
+        }
+      ],
+      "rank_slow_http": [
+        {
+          "utc": "2026-12-27T15:35:25.387462239Z",
+          "path": "/model/score/static",
+          "status": 200,
+          "seconds": 0.301
+        },
+        {
+          "utc": "2026-12-27T15:35:25.413594374Z",
+          "path": "/model/score/static",
+          "status": 200,
+          "seconds": 0.301
+        }
+      ],
+      "heartbeat": {
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "sleep_ms": 10,
+        "threshold_ms": 50,
+        "within_seconds_of_first": 2,
+        "late": []
+      }
+    }
+  ],
+  "rank_timeouts_near_gc": 0,
+  "app_safepoints_above_50ms": []
+}

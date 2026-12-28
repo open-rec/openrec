@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from xml.etree import ElementTree
 
 from compare import comparison, comparison_svg
-from report import Sample, assess, graph_counts, summarize
+from report import Sample, assess, findings, graph_counts, graph_delta, summarize
 from run import ROOT, classify, levels, payload, workload
 
 
@@ -66,6 +66,22 @@ class ProtocolTest(unittest.TestCase):
         self.assertEqual(row["warmup_outcomes"], {"empty": 1})
         self.assertIsNone(row["graph_counter_deltas"])
 
+    def test_findings_surface_warmup_and_graph_issues_even_with_full_lists(self):
+        warm = [Sample(0, 0, 1, "http_500", 0)]
+        samples = [Sample(i, 1, 1000001, "ok", 12) for i in (1, 2)]
+        row = summarize(2, warm, samples, None, None, 0.0001)
+        report = {"levels": [row], "min_valid_rate": 0.99,
+                  "assessment": assess([row], 0.99, True, 2)}
+        messages = list(findings(report))
+        self.assertIn("Warmup failures at 2 clients — http_500 × 1", messages)
+        self.assertIn("Graph counters unavailable at 2 clients", messages)
+        row["graph_counter_deltas"] = {"executions": 3, "TIMED_OUT NewNode": 1}
+        messages = list(findings(report))
+        self.assertIn("Graph events at 2 clients — TIMED_OUT NewNode × 1", messages)
+        self.assertIn("Graph count mismatch at 2 clients — 3 executions for 2 attempts", messages)
+        self.assertEqual(report["assessment"]["best_passing_clients"], 2)
+        self.assertEqual(row["full_lists"], 2)
+
     def test_graph_metrics_exclude_warmup_and_user_routes(self):
         metrics = graph_counts("""
 openrec_graph_executions_total{ab="warmup",target="item"} 42
@@ -76,6 +92,16 @@ openrec_graph_node_executions_total{node="x.RankNode",target="user",status="TIME
 """)
         self.assertEqual(metrics, {"executions": 13, "deadline_exceeded": 1, "TIMED_OUT RankNode": 3})
         self.assertIsNone(graph_counts("# a different exporter"))
+
+    def test_first_burst_after_only_readiness_probes(self):
+        probe = 'openrec_graph_executions_total{target="item",ab="warmup"} 4.0'
+        first = 'openrec_graph_executions_total{target="item",ab="default"} 100.0'
+        baseline = graph_counts(probe)
+        current = graph_counts(first + "\n" + probe)
+        self.assertEqual(graph_delta(baseline, current), {"executions": 100})
+        self.assertIsNone(graph_delta(current, baseline))  # counter reset
+        self.assertIsNone(graph_counts(probe.replace("item", "user")))
+        self.assertIsNone(graph_counts(probe.replace("warmup", "experimental")))
 
 
 class DiscoveryTest(unittest.TestCase):
@@ -230,6 +256,11 @@ class LocalHandler(BaseHTTPRequestHandler):
             self.send(b'{"status":"ok","mode":"cluster","rec_server":"ready"}')
         elif self.path == "/ready":
             self.send(b'{"ready":true,"warmedRoutes":["item:default"]}')
+        elif self.path == "/actuator/prometheus":
+            n = len(self.server.requests)
+            self.send((f'openrec_graph_executions_total{{target="item",ab="default"}} {n}\n'
+                       f'openrec_graph_node_executions_total{{target="item",node="NewNode",'
+                       f'status="TIMED_OUT"}} {int(n > 0)}\n').encode())
         else:
             self.send(b"")
 
@@ -297,6 +328,11 @@ class ShellTest(unittest.TestCase):
                 self.assertEqual(report["assessment"]["stop"], "fixed_complete")
                 self.assertEqual(report["levels"][0]["outcomes"], {"ok": 3, "rank_missing": 1})
                 self.assertEqual(report["levels"][1]["outcomes"], {"ok": 4})
+                self.assertEqual(report["levels"][0]["warmup_graph_counter_deltas"],
+                                 {"executions": 1, "TIMED_OUT NewNode": 1})
+                self.assertEqual(report["levels"][0]["graph_counter_deltas"], {"executions": 4})
+                self.assertEqual(report["levels"][1]["warmup_graph_counter_deltas"], {"executions": 1})
+                self.assertIn("Warmup graph events", result.stdout)
                 self.assertIn("Best at >= 99% valid", result.stdout)
                 self.assertIn("rank_missing × 1", (out / "report.md").read_text(encoding="utf-8"))
                 points = ElementTree.parse(out / "curve.svg").findall(".//{*}circle")

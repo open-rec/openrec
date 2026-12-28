@@ -1,0 +1,11 @@
+run,scope,events,sum_ms,max_ms,decode,prepare,nested_jar,jdk_zip_file
+discover,all,5029,77253.874,40.346,2929,2064,4993,3
+discover,es,4993,76767.459,40.346,2929,2064,4993,3
+discover,es_provider,4993,76767.459,40.346,2929,2064,4993,3
+discover,new,1063,16301.538,39.667,641,422,1063,0
+discover,new_provider,1063,16301.538,39.667,641,422,1063,0
+explicit,all,20,300.959,27.87,0,0,0,0
+explicit,es,0,0,0,0,0,0,0
+explicit,es_provider,0,0,0,0,0,0,0
+explicit,new,0,0,0,0,0,0,0
+explicit,new_provider,0,0,0,0,0,0,0

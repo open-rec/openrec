@@ -9,11 +9,11 @@ import unittest
 from unittest.mock import patch
 
 
-MODULE = Path(__file__).resolve().parents[1] / "runtime" / "standalone-cpus.py"
+MODULE = Path(__file__).resolve().parents[1] / "runtime" / "service-cpus.py"
 cpus = runpy.run_path(str(MODULE))
 
 
-class StandaloneCpusTest(unittest.TestCase):
+class ServiceCpusTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -46,6 +46,18 @@ class StandaloneCpusTest(unittest.TestCase):
         self.node(1, range(1, 48, 2))
         selected = cpus["choose_cpus"](self.system, set(range(48)))
         self.assertEqual(list(cpus["cpu_ids"](selected)), list(range(0, 48, 2)))
+
+    def test_cluster_placement_preserves_whole_physical_cores(self):
+        self.node(0, range(0, 48, 2))
+        self.node(1, range(1, 48, 2))
+        selected = cpus["choose_cpus"](self.system, set(range(48)))
+        self.assertEqual(cpus["cluster_sets"]("shared", selected), (selected,) * 4)
+        groups = [list(cpus["cpu_ids"](spec)) for spec in cpus["cluster_sets"]("split", selected)]
+        self.assertEqual(list(map(len, groups)), [8, 4, 10, 2])
+        self.assertEqual(sum(groups, []), list(range(0, 48, 2)))
+        self.assertEqual(cpus["cluster_sets"]("split", "0-23"), ("0-7", "8-11", "12-21", "22-23"))
+        for mode in ("shared", "split"):
+            self.assertEqual(cpus["cluster_sets"](mode, ""), ())
 
     def test_small_single_node_or_restricted_host_keeps_default(self):
         self.node(0, range(48))

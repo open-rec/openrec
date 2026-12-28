@@ -1,0 +1,215 @@
+{
+  "requests": 79,
+  "groups": [
+    {
+      "first": "2026-12-27T13:41:59.556000+00:00",
+      "last": "2026-12-27T13:41:59.599000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "rank": 8
+      },
+      "rank_timeouts_near_gc": 8,
+      "nearest_gc_ms": 162,
+      "first_minus_nearest_gc_ms": 93
+    },
+    {
+      "first": "2026-12-27T13:43:06.016000+00:00",
+      "last": "2026-12-27T13:43:06.016000+00:00",
+      "requests": 2,
+      "timeouts": {
+        "rank": 2
+      },
+      "rank_timeouts_near_gc": 2,
+      "nearest_gc_ms": 124,
+      "first_minus_nearest_gc_ms": 87
+    },
+    {
+      "first": "2026-12-27T13:44:39.658000+00:00",
+      "last": "2026-12-27T13:44:39.659000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "rank": 7,
+        "collector": 2,
+        "combine": 3
+      },
+      "rank_timeouts_near_gc": 0,
+      "nearest_gc_ms": 122,
+      "first_minus_nearest_gc_ms": -17228
+    },
+    {
+      "first": "2026-12-27T13:46:11.761000+00:00",
+      "last": "2026-12-27T13:46:11.761000+00:00",
+      "requests": 1,
+      "timeouts": {
+        "rank": 1
+      },
+      "rank_timeouts_near_gc": 1,
+      "nearest_gc_ms": 161,
+      "first_minus_nearest_gc_ms": 150
+    },
+    {
+      "first": "2026-12-27T13:47:19.088000+00:00",
+      "last": "2026-12-27T13:47:19.099000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "rank": 8
+      },
+      "rank_timeouts_near_gc": 8,
+      "nearest_gc_ms": 164,
+      "first_minus_nearest_gc_ms": 147
+    },
+    {
+      "first": "2026-12-27T13:51:14.658000+00:00",
+      "last": "2026-12-27T13:51:14.666000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "rank": 8
+      },
+      "rank_timeouts_near_gc": 8,
+      "nearest_gc_ms": 158,
+      "first_minus_nearest_gc_ms": -28
+    },
+    {
+      "first": "2026-12-27T13:52:55.701000+00:00",
+      "last": "2026-12-27T13:52:55.722000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "rank": 8
+      },
+      "rank_timeouts_near_gc": 8,
+      "nearest_gc_ms": 159,
+      "first_minus_nearest_gc_ms": 73
+    },
+    {
+      "first": "2026-12-27T14:01:40.405000+00:00",
+      "last": "2026-12-27T14:01:40.414000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "rank": 8
+      },
+      "rank_timeouts_near_gc": 8,
+      "nearest_gc_ms": 140,
+      "first_minus_nearest_gc_ms": 102
+    },
+    {
+      "first": "2026-12-27T14:02:30.628000+00:00",
+      "last": "2026-12-27T14:02:30.628000+00:00",
+      "requests": 2,
+      "timeouts": {
+        "rank": 2
+      },
+      "rank_timeouts_near_gc": 2,
+      "nearest_gc_ms": 178,
+      "first_minus_nearest_gc_ms": 23
+    },
+    {
+      "first": "2026-12-27T14:03:20.545000+00:00",
+      "last": "2026-12-27T14:03:20.587000+00:00",
+      "requests": 3,
+      "timeouts": {
+        "rank": 3
+      },
+      "rank_timeouts_near_gc": 3,
+      "nearest_gc_ms": 179,
+      "first_minus_nearest_gc_ms": -54
+    },
+    {
+      "first": "2026-12-27T14:05:59.388000+00:00",
+      "last": "2026-12-27T14:05:59.433000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "operation": 8,
+        "collector": 8
+      },
+      "rank_timeouts_near_gc": 0,
+      "nearest_gc_ms": 150,
+      "first_minus_nearest_gc_ms": 7252
+    },
+    {
+      "first": "2026-12-27T14:07:34.021000+00:00",
+      "last": "2026-12-27T14:07:34.021000+00:00",
+      "requests": 1,
+      "timeouts": {
+        "rank": 1
+      },
+      "rank_timeouts_near_gc": 0,
+      "nearest_gc_ms": 157,
+      "first_minus_nearest_gc_ms": 1821
+    },
+    {
+      "first": "2026-12-27T14:08:07.228000+00:00",
+      "last": "2026-12-27T14:08:07.228000+00:00",
+      "requests": 1,
+      "timeouts": {
+        "rank": 1
+      },
+      "rank_timeouts_near_gc": 0,
+      "nearest_gc_ms": 147,
+      "first_minus_nearest_gc_ms": -14889
+    },
+    {
+      "first": "2026-12-27T14:13:27.789000+00:00",
+      "last": "2026-12-27T14:13:27.811000+00:00",
+      "requests": 8,
+      "timeouts": {
+        "rank": 8
+      },
+      "rank_timeouts_near_gc": 8,
+      "nearest_gc_ms": 161,
+      "first_minus_nearest_gc_ms": 48
+    },
+    {
+      "first": "2026-12-27T14:14:20.130000+00:00",
+      "last": "2026-12-27T14:14:20.130000+00:00",
+      "requests": 1,
+      "timeouts": {
+        "rank": 1
+      },
+      "rank_timeouts_near_gc": 0,
+      "nearest_gc_ms": 117,
+      "first_minus_nearest_gc_ms": -32394
+    },
+    {
+      "first": "2026-12-27T14:24:07.732000+00:00",
+      "last": "2026-12-27T14:24:07.732000+00:00",
+      "requests": 1,
+      "timeouts": {
+        "rank": 1
+      },
+      "rank_timeouts_near_gc": 1,
+      "nearest_gc_ms": 113,
+      "first_minus_nearest_gc_ms": 6
+    },
+    {
+      "first": "2026-12-27T14:26:57.401000+00:00",
+      "last": "2026-12-27T14:26:57.487000+00:00",
+      "requests": 2,
+      "timeouts": {
+        "rank": 2
+      },
+      "rank_timeouts_near_gc": 2,
+      "nearest_gc_ms": 127,
+      "first_minus_nearest_gc_ms": 82
+    },
+    {
+      "first": "2026-12-27T14:33:40.548000+00:00",
+      "last": "2026-12-27T14:33:40.548000+00:00",
+      "requests": 1,
+      "timeouts": {
+        "rank": 1
+      },
+      "rank_timeouts_near_gc": 0,
+      "nearest_gc_ms": 125,
+      "first_minus_nearest_gc_ms": 838
+    }
+  ],
+  "rank_timeouts_near_gc": 59,
+  "app_safepoints_above_50ms": [
+    {
+      "utc": "2026-12-27T13:44:39.658",
+      "reaching_ms": 775.226,
+      "at_ms": 2.819,
+      "total_ms": 778.078
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "base": {
+    "default.manifest.json": "e26330791a25c1ccb846d5a1c801b0fe61d0fb8e010225eb14507395260a02eb",
+    "rank/item/lr/lr.pth": "68e7d6cc06e5e094dd889d376d107b4329076c5336ea17a74bc1d7d532bdbf67",
+    "rank/item/lr/lr.features.json": "a8adb145a7615aa2c6ed1015ae7e76496da5015271d0cc4f2676dca828c01f2a",
+    "recall/item/content_i2i.csv": "ca2f2c9d6a50906f58ab751900d03361d644ff0dda81b071cec8933c16ba5ed4",
+    "recall/item/hot.csv": "ede0c073f505f24284f7ec066fb5c67cf8722edb468669f2437032b6f70f053d",
+    "recall/item/item_cf_i2i.csv": "34389825639d36d11eff94a9f7afc06323674ea5d31b51abbede11641001af0f",
+    "recall/item/item_seq_emb.csv": "569932cbbcbe98ab44aa8ed873f48107defa864b66c5c54473b8b87c3db75bc0",
+    "recall/item/item_title_emb.csv": "7af2c0f4673d598f2e5690a4cc6410beb3d18e1e4cca5428cd12614bb30918b0",
+    "recall/item/new.csv": "48469326183255e14f73c69bea6a4d16b8dab9eda75b5716743f33afbe371842",
+    "recall/item/text_search.csv": "d95b24877c402185afe93bf4d1bab1d2a3a7d3febebad9a8899653771d1dd400",
+    "recall/item/user_cf_u2i.csv": "e273bef66ea7a7a94c2bd877456b259f5868d8da4e56a0724d00b89772c1b255",
+    "item_graph.json": "196f8f5e1a55064408592fc48bd114e4957e08bfbf68119226719ea1cdaef3c1",
+    "server.jar": "b801c462514d730b4c3922bf0082ba355c8475faf23e6f779e9f41e2d9587463"
+  },
+  "dev": {
+    "default.manifest.json": "b9631b5df669b018593559c0db1030bbf8b5c3be2fde2d3405754ec62343e6db",
+    "rank/item/lr/lr.pth": "6b2032499d177b4cfeafbd0e4a2ee20b3cc0a139da7083692fa44190e39b9436",
+    "rank/item/lr/lr.features.json": "c68f06fa1ab2735330fb2b12e9df84267479c2d40d0fcd50ee71b66fd1055385",
+    "recall/item/content_i2i.csv": "195c62518e1a4f99a03f050441072ef16df96234604b5151b1e9854ed81c9c00",
+    "recall/item/hot.csv": "5078fc08e6c1f8bd36ef9179f0cd629acdfe98d1bccd6567eda92ab3e7fd80c3",
+    "recall/item/item_cf_i2i.csv": "34389825639d36d11eff94a9f7afc06323674ea5d31b51abbede11641001af0f",
+    "recall/item/item_seq_emb.csv": "569932cbbcbe98ab44aa8ed873f48107defa864b66c5c54473b8b87c3db75bc0",
+    "recall/item/new.csv": "48469326183255e14f73c69bea6a4d16b8dab9eda75b5716743f33afbe371842",
+    "recall/item/text_search.csv": "d95b24877c402185afe93bf4d1bab1d2a3a7d3febebad9a8899653771d1dd400",
+    "recall/item/user_cf_u2i.csv": "f6b5534acd62f6930865f61d286b232530acbc554f50a6db03158b3b161bcc59",
+    "item_graph.json": "cc055e2eea53b391f8dad53df42302ab2852693989cad1c695955cb9cea3bcfc",
+    "server.jar": "0d1d83cb67b4091f5ed942515b3443f291b9699c19df4bc785cd5ee88a83fb7a"
+  }
+}

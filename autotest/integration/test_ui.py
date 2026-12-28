@@ -178,6 +178,25 @@ def test_console_airflow_task_logs(page, clients):
 
 
 @pytest.mark.cluster
+@pytest.mark.parametrize("channel,label", [("hot", "热门召回"), ("new", "新品召回")])
+def test_console_recall_preview(page, clients, channel, label):
+    console(page, clients, "召回索引")
+    page.locator(".tab").filter(has_text=label).click()
+    panel = page.locator(".recall-preview")
+    expect(panel).to_contain_text(label)
+    panel.get_by_label("场景").fill("scene_0")
+    with page.expect_response(lambda r: f"/api/recall/preview/{channel}?" in r.url) as pending:
+        panel.get_by_role("button", name="查询榜单").click()
+    assert pending.value.ok
+    rows = pending.value.json()
+    assert isinstance(rows, list) and len(rows) <= 10
+    if rows:
+        expect(panel.locator("tbody tr td:nth-child(2)")).to_have_text([row["id"] for row in rows])
+    else:
+        expect(panel.locator(".empty")).to_be_visible()
+
+
+@pytest.mark.cluster
 def test_console_recall_switch_rollback(page, clients):
     api = clients["console"]
     before = api.request("/api/recall/releases/hot")["active_indexes"]

@@ -380,6 +380,15 @@ and still missing. They refer to observed events, independent of publication tim
 Micro recall divides cohort hits by cohort targets. A cohort with no targets has
 no defined recall. Main Recall@K continues to average over evaluation cases.
 
+## Hourly news replay
+
+See the [EB-NeRD API comparison and mixed workload](results/v0.2.3-dev/news/README.md)
+for the hourly protocol, Elasticsearch item updates, freshness features and profile
+recommendations. The [incremental refresh study](results/v0.2.3-dev/news/delta.md)
+compares three live rankers on the same inserts and tests the optional `news-live`
+timeouts under concurrent writes. The independent New and Hot tab results use a
+separate protocol.
+
 ## Cluster strategy replays
 
 The [strategy report](results/v0.2.3-dev/strategies/README.md) uses For you

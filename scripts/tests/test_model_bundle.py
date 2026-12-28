@@ -27,7 +27,7 @@ class ModelBundleTest(unittest.TestCase):
         catalog = ROOT / "model/feature/catalog/feature.catalog.json"
         identity = {"catalog_version": json.loads(catalog.read_text())["catalog_version"],
                     "catalog_sha256": bundle.sha256(catalog)}
-        manifest = dict(identity, schema_version=1, build_version=20, outputs={},
+        manifest = dict(identity, schema_version=1, build_version=21, outputs={},
                         inputs={name: bundle.sha256(ROOT / "data/test" / name)
                                 for name in ("user.csv", "item.csv", "event.csv")})
         for name in bundle.REQUIRED:

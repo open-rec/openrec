@@ -1,0 +1,126 @@
+[
+  {
+    "mode": "standalone",
+    "version": "0.2.2",
+    "threads": 20,
+    "preheat": {
+      "ok": 2000
+    },
+    "preheat_warmup": {
+      "http_500": 16,
+      "ok": 184
+    },
+    "warmup": {
+      "ok": 699,
+      "http_500": 1
+    }
+  },
+  {
+    "mode": "standalone",
+    "version": "0.2.3-dev",
+    "threads": 20,
+    "preheat": {
+      "ok": 2000
+    },
+    "preheat_warmup": {
+      "ok": 200
+    },
+    "warmup": {
+      "ok": 700
+    }
+  },
+  {
+    "mode": "cluster",
+    "version": "0.2.2",
+    "threads": 20,
+    "preheat": {
+      "http_500": 3,
+      "ok": 1997
+    },
+    "preheat_warmup": {
+      "http_500": 12,
+      "ok": 188
+    },
+    "warmup": {
+      "ok": 648,
+      "http_500": 52
+    }
+  },
+  {
+    "mode": "cluster",
+    "version": "0.2.3-dev",
+    "threads": 20,
+    "preheat": {
+      "ok": 2000
+    },
+    "preheat_warmup": {
+      "empty": 1,
+      "http_500": 6,
+      "ok": 193
+    },
+    "warmup": {
+      "ok": 700
+    }
+  },
+  {
+    "mode": "standalone",
+    "version": "0.2.2",
+    "threads": 32,
+    "preheat": {
+      "http_500": 2,
+      "ok": 1998
+    },
+    "preheat_warmup": {
+      "http_500": 7,
+      "ok": 193
+    },
+    "warmup": {
+      "ok": 681,
+      "http_500": 19
+    }
+  },
+  {
+    "mode": "standalone",
+    "version": "0.2.3-dev",
+    "threads": 32,
+    "preheat": {
+      "ok": 2000
+    },
+    "preheat_warmup": {
+      "ok": 200
+    },
+    "warmup": {
+      "ok": 700
+    }
+  },
+  {
+    "mode": "cluster",
+    "version": "0.2.2",
+    "threads": 32,
+    "preheat": {
+      "ok": 2000
+    },
+    "preheat_warmup": {
+      "http_500": 16,
+      "ok": 184
+    },
+    "warmup": {
+      "ok": 641,
+      "http_500": 59
+    }
+  },
+  {
+    "mode": "cluster",
+    "version": "0.2.3-dev",
+    "threads": 32,
+    "preheat": {
+      "ok": 2000
+    },
+    "preheat_warmup": {
+      "ok": 200
+    },
+    "warmup": {
+      "ok": 700
+    }
+  }
+]

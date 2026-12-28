@@ -14,7 +14,8 @@ CHECK_TOPICS = runpy.run_path(str(ROOT / "platform/check_topics.py"))["check"]
 def configuration(mode=None, **overrides):
     env = dict(os.environ)
     for key in ("KAFKA_TOPICS", "COMPOSE_FILE", "OPENREC_MODEL_ROOT", "AIRFLOW_DAGS_PATH",
-                "OPENREC_STANDALONE_CPUSET"):
+                "OPENREC_STANDALONE_CPUSET", "OPENREC_CLUSTER_REC_CPUSET", "OPENREC_CLUSTER_RANK_CPUSET",
+                "OPENREC_CLUSTER_ES_CPUSET", "OPENREC_CLUSTER_REDIS_CPUSET"):
         env.pop(key, None)
     env.update(SERVING_GRAPH_TOKEN="test-injection", **overrides)
     cmd = ([ROOT / "platform/platform.sh", mode] if mode else [PLATFORM / "platform.sh"])
@@ -42,6 +43,24 @@ class PlatformOverridesTest(unittest.TestCase):
                 self.assertEqual(apps["rec-server"].get("cpuset", ""), expected)
                 self.assertFalse(platform["redis"].get("cpuset"))
                 self.assertFalse(apps["rec-console"].get("cpuset"))
+
+    def test_cluster_placement_does_not_restrict_offline_or_standalone_services(self):
+        cpus = dict(OPENREC_CLUSTER_REC_CPUSET="0-7", OPENREC_CLUSTER_RANK_CPUSET="8-11",
+                    OPENREC_CLUSTER_ES_CPUSET="12-21", OPENREC_CLUSTER_REDIS_CPUSET="22-23")
+        for mode in ("cluster", "standalone"):
+            for enabled in (False, True):
+                settings = cpus if enabled else dict.fromkeys(cpus, "")
+                env = dict(os.environ, OPENREC_STANDALONE_CPUSET="", **settings)
+                apps = json.loads(subprocess.check_output(
+                    ["docker", "compose", "-f", ROOT / mode / "docker-compose.yml",
+                     "config", "--format", "json"], env=env,
+                ))["services"]
+                services = {**configuration(mode, **settings), **apps}
+                assigned = {name: service["cpuset"] for name, service in services.items()
+                            if service.get("cpuset")}
+                expected = {"rec-server": "0-7", "rank-engine": "8-11", "elasticsearch": "12-21",
+                            "redis": "22-23"} if enabled and mode == "cluster" else {}
+                self.assertEqual(assigned, expected)
 
     def test_generic_platform_is_usable_without_an_application(self):
         base = configuration()

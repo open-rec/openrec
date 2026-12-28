@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_version": 18,
+  "catalog_version": 19,
   "description": "Canonical, implementation-independent features available to OpenRec rank models.",
   "policies": {
     "entity_profile_v1": {
@@ -1951,7 +1951,7 @@
     },
     {
       "id": "temporal.candidate_age_hours_log",
-      "definition_version": 1,
+      "definition_version": 2,
       "entity": "context",
       "group": "request_candidate",
       "name": "candidate_age_hours_log",
@@ -1969,11 +1969,11 @@
       "policy": "request_context_v1",
       "default": 0,
       "materialization": {
-        "online": false,
+        "online": true,
         "offline": true,
         "backfillable": true
       },
-      "status": "experimental",
+      "status": "stable",
       "family": "temporal",
       "scenes": [
         "all",
@@ -1985,7 +1985,7 @@
     },
     {
       "id": "temporal.freshness_rank_ratio",
-      "definition_version": 1,
+      "definition_version": 2,
       "entity": "context",
       "group": "request_candidate",
       "name": "freshness_rank_ratio",
@@ -2003,11 +2003,11 @@
       "policy": "request_context_v1",
       "default": 0,
       "materialization": {
-        "online": false,
+        "online": true,
         "offline": true,
         "backfillable": true
       },
-      "status": "experimental",
+      "status": "stable",
       "family": "temporal",
       "scenes": [
         "all",
@@ -2019,7 +2019,7 @@
     },
     {
       "id": "temporal.hours_from_freshest_log",
-      "definition_version": 1,
+      "definition_version": 2,
       "entity": "context",
       "group": "request_candidate",
       "name": "hours_from_freshest_log",
@@ -2037,11 +2037,11 @@
       "policy": "request_context_v1",
       "default": 0,
       "materialization": {
-        "online": false,
+        "online": true,
         "offline": true,
         "backfillable": true
       },
-      "status": "experimental",
+      "status": "stable",
       "family": "temporal",
       "scenes": [
         "all",
@@ -2053,7 +2053,7 @@
     },
     {
       "id": "temporal.published_within_24h",
-      "definition_version": 1,
+      "definition_version": 2,
       "entity": "context",
       "group": "request_candidate",
       "name": "published_within_24h",
@@ -2071,11 +2071,11 @@
       "policy": "request_context_v1",
       "default": false,
       "materialization": {
-        "online": false,
+        "online": true,
         "offline": true,
         "backfillable": true
       },
-      "status": "experimental",
+      "status": "stable",
       "family": "temporal",
       "scenes": [
         "all",

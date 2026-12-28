@@ -31,7 +31,11 @@ def graph_counts(text):
             continue
         count = int(float(value.split()[0]))
         if series.startswith("openrec_graph_executions_total{"):
-            if labels.get("ab") == "default":
+            # Micrometer creates the default series on its first request. A
+            # warmup-only item route is a real baseline before the first burst.
+            if labels.get("ab") == "warmup":
+                counts.setdefault("executions", 0)
+            elif labels.get("ab") == "default":
                 counts["executions"] += count
                 if labels.get("deadline") == "true":
                     counts["deadline_exceeded"] += count
@@ -40,15 +44,17 @@ def graph_counts(text):
     return counts if "executions" in counts else None
 
 
+def graph_delta(before, after):
+    if before is None or after is None or any(after[k] < v for k, v in before.items()):
+        return None
+    return {k: after[k] - before[k] for k in sorted(after)
+            if k == "executions" or after[k] != before[k]}
+
+
 def summarize(concurrency, warm, samples, before, after, cpu_seconds):
     elapsed = (max(s.end_ns for s in samples) - min(s.start_ns for s in samples)) / 1e9
     latencies = sorted((s.end_ns - s.start_ns) / 1e6 for s in samples)
     counts = Counter(s.outcome for s in samples)
-    graph = None
-    if before is not None and after is not None and all(after[k] >= v for k, v in before.items()):
-        graph = {
-            k: after[k] - before[k] for k in sorted(after) if k == "executions" or after[k] != before[k]
-        }
     return {
         "concurrency": concurrency,
         "attempts": len(samples),
@@ -63,7 +69,7 @@ def summarize(concurrency, warm, samples, before, after, cpu_seconds):
         "full_lists": sum(s.outcome == "ok" and s.items == TOP_K for s in samples),
         "valid_items": sum(s.items for s in samples if s.outcome == "ok"),
         **{f"p{p}_ms": round(latencies[math.ceil(p * len(samples) / 100) - 1], 3) for p in (50, 95, 99)},
-        "graph_counter_deltas": graph,
+        "graph_counter_deltas": graph_delta(before, after),
     }
 
 
@@ -172,6 +178,31 @@ def findings(report):
             )
         else:
             yield f"{label} — no qualifying level"
+
+    # A fallback can return a complete list. Surface these observations separately
+    # from response validity, since multiple node events can affect one request.
+    for row in report["levels"]:
+        clients = row["concurrency"]
+        warm = [f"{key} × {count}" for key, count in row["warmup_outcomes"].items()
+                if key != "ok" and count]
+        if warm:
+            yield f"Warmup failures at {clients} clients — {', '.join(warm)}"
+        if "warmup_graph_counter_deltas" in row:
+            yield from graph_findings(row["warmup_graph_counter_deltas"], clients,
+                                      sum(row["warmup_outcomes"].values()), "Warmup graph")
+        yield from graph_findings(row["graph_counter_deltas"], clients, row["attempts"], "Graph")
+
+
+def graph_findings(graph, clients, attempts, label):
+    if graph is None:
+        yield f"{label} counters unavailable at {clients} clients"
+        return
+    if graph["executions"] != attempts:
+        yield (f"{label} count mismatch at {clients} clients — "
+               f"{graph['executions']} executions for {attempts} attempts")
+    events = [f"{key} × {count}" for key, count in graph.items() if key != "executions" and count]
+    if events:
+        yield f"{label} events at {clients} clients — {', '.join(events)}"
 
 
 def write_report(out, report):

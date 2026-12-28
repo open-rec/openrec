@@ -1,0 +1,1511 @@
+{
+  "cutoff": 1684929600,
+  "lag": 300,
+  "paired_delta_95": {
+    "balanced-pit-binary": {
+      "ndcg": [
+        -0.17158202098121889,
+        -0.12213104040984785
+      ],
+      "recall": [
+        -0.26003350654513446,
+        -0.19358300852962776
+      ]
+    },
+    "balanced-pit-lambdarank": {
+      "ndcg": [
+        -0.16698516751509188,
+        -0.11862073932574271
+      ],
+      "recall": [
+        -0.2533040639423618,
+        -0.18508775549503453
+      ]
+    },
+    "balanced-standalone": {
+      "ndcg": [
+        -0.2081689371653871,
+        -0.16073573708839722
+      ],
+      "recall": [
+        -0.2977066132933033,
+        -0.22462373550456452
+      ]
+    },
+    "news-fresh-binary": {
+      "ndcg": [
+        -0.037838835986522816,
+        -0.006829917277221647
+      ],
+      "recall": [
+        -0.0606541172425649,
+        -0.0036399451867077763
+      ]
+    },
+    "news-pit-binary": {
+      "ndcg": [
+        -0.042614437752754884,
+        -0.010809606341391843
+      ],
+      "recall": [
+        -0.0681664124724623,
+        -0.016465895922602204
+      ]
+    },
+    "news-pit-lambdarank": {
+      "ndcg": [
+        -0.025517175348571976,
+        -0.0007570607834376095
+      ],
+      "recall": [
+        -0.04719728705366048,
+        -0.007071036824236094
+      ]
+    },
+    "news-standalone": {
+      "ndcg": [
+        -0.1452847415788176,
+        -0.09139950060851668
+      ],
+      "recall": [
+        -0.17368442998915853,
+        -0.08188942840105631
+      ]
+    }
+  },
+  "reference": "news-fresh-lambdarank",
+  "users": 433,
+  "variants": {
+    "balanced-pit-binary": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 571,
+        "hits": 190,
+        "metrics": {
+          "coverage": 0.43434343434343436,
+          "diversity": 0.9202957773885951,
+          "hit_rate": 0.26970227670753066,
+          "mrr": 0.11804339365635347,
+          "ndcg": 0.10520957645885715,
+          "precision": 0.03327495621716286,
+          "recall": 0.16391946737831142
+        },
+        "outcomes": {
+          "ok": 571
+        },
+        "positives": 1169,
+        "unique_recommended": 387
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 519,
+        "hits": 190,
+        "metrics": {
+          "coverage": 0.4175084175084175,
+          "diversity": 0.9206593877114088,
+          "hit_rate": 0.29672447013487474,
+          "mrr": 0.12987047741383012,
+          "ndcg": 0.12007366950928328,
+          "precision": 0.03660886319845856,
+          "recall": 0.19063063889653478
+        },
+        "outcomes": {
+          "ok": 519
+        },
+        "positives": 1019,
+        "unique_recommended": 372
+      },
+      "graph": {
+        "checksum": "sha256:6291d3d85bcfdca86cae7be6900106caf701ce76b7b4cccd9530136f37b60784",
+        "experiment": "default",
+        "version": "balanced"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 79,
+          "metrics": {
+            "coverage": 0.1976470588235294,
+            "diversity": 0.9111111111111111,
+            "hit_rate": 0.61,
+            "mrr": 0.28048809523809526,
+            "ndcg": 0.268901900860583,
+            "precision": 0.07899999999999992,
+            "recall": 0.4186944444444444
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 168
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 46,
+          "metrics": {
+            "coverage": 0.18128654970760233,
+            "diversity": 0.9157181571815718,
+            "hit_rate": 0.4268292682926829,
+            "mrr": 0.1640147115756872,
+            "ndcg": 0.17847991075456504,
+            "precision": 0.05609756097560977,
+            "recall": 0.32215447154471544
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 155
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 33,
+          "metrics": {
+            "coverage": 0.18981481481481483,
+            "diversity": 0.9280764635603345,
+            "hit_rate": 0.3225806451612903,
+            "mrr": 0.14805427547363031,
+            "ndcg": 0.11359825545552563,
+            "precision": 0.03548387096774195,
+            "recall": 0.1636200716845878
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 164
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 15,
+          "metrics": {
+            "coverage": 0.18835616438356165,
+            "diversity": 0.9267399267399267,
+            "hit_rate": 0.14285714285714285,
+            "mrr": 0.07144165358451073,
+            "ndcg": 0.04854708591998019,
+            "precision": 0.016483516483516487,
+            "recall": 0.06025641025641025
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 165
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 12,
+          "metrics": {
+            "coverage": 0.18192090395480226,
+            "diversity": 0.9233458177278401,
+            "hit_rate": 0.12359550561797752,
+            "mrr": 0.03990101658640985,
+            "ndcg": 0.02531099440304593,
+            "precision": 0.01348314606741573,
+            "recall": 0.03459069020866774
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 161
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 116,
+          "hits": 5,
+          "metrics": {
+            "coverage": 0.20202020202020202,
+            "diversity": 0.917816091954023,
+            "hit_rate": 0.034482758620689655,
+            "mrr": 0.017959770114942528,
+            "ndcg": 0.01132779579415249,
+            "precision": 0.004310344827586207,
+            "recall": 0.013218390804597701
+          },
+          "outcomes": {
+            "ok": 116
+          },
+          "positives": 266,
+          "unique_recommended": 180
+        }
+      ],
+      "mode": "cluster",
+      "ranker": {
+        "device": "cpu",
+        "family": "lightgbm",
+        "feature_cutoff_time": 1684907950,
+        "feature_sha256": "1b5bedd0186ae3fe4b24db9302db237f75cb5f74b909f86421f074212bf3dff6",
+        "minimum_auc": 0.0,
+        "model_sha256": "102d4e4c5aa295cd744c25d56b6ca901562b9ca4b9234c149c12e5ba8e5e8757",
+        "objective": "binary",
+        "sampling": "unseen-catalog-v1",
+        "validation_auc": 0.9718558114926457
+      }
+    },
+    "balanced-pit-lambdarank": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 571,
+        "hits": 201,
+        "metrics": {
+          "coverage": 0.44107744107744107,
+          "diversity": 0.9206071220081693,
+          "hit_rate": 0.28546409807355516,
+          "mrr": 0.12148277875072978,
+          "ndcg": 0.10902039838456022,
+          "precision": 0.03520140105078811,
+          "recall": 0.1724765796569649
+        },
+        "outcomes": {
+          "ok": 571
+        },
+        "positives": 1169,
+        "unique_recommended": 393
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 519,
+        "hits": 201,
+        "metrics": {
+          "coverage": 0.43097643097643096,
+          "diversity": 0.9206165703275495,
+          "hit_rate": 0.3140655105973025,
+          "mrr": 0.13365446371226725,
+          "ndcg": 0.1258719363043186,
+          "precision": 0.03872832369942199,
+          "recall": 0.20174480839220724
+        },
+        "outcomes": {
+          "ok": 519
+        },
+        "positives": 1019,
+        "unique_recommended": 384
+      },
+      "graph": {
+        "checksum": "sha256:6291d3d85bcfdca86cae7be6900106caf701ce76b7b4cccd9530136f37b60784",
+        "experiment": "default",
+        "version": "balanced"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 81,
+          "metrics": {
+            "coverage": 0.17411764705882352,
+            "diversity": 0.9153333333333334,
+            "hit_rate": 0.62,
+            "mrr": 0.2973214285714285,
+            "ndcg": 0.2858440850568194,
+            "precision": 0.08099999999999992,
+            "recall": 0.4272222222222222
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 148
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 46,
+          "metrics": {
+            "coverage": 0.1871345029239766,
+            "diversity": 0.9203252032520324,
+            "hit_rate": 0.43902439024390244,
+            "mrr": 0.16055458768873404,
+            "ndcg": 0.1711682566028941,
+            "precision": 0.05609756097560977,
+            "recall": 0.32012195121951215
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 160
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 37,
+          "metrics": {
+            "coverage": 0.18518518518518517,
+            "diversity": 0.9237753882915175,
+            "hit_rate": 0.34408602150537637,
+            "mrr": 0.1625832053251408,
+            "ndcg": 0.11910500741247172,
+            "precision": 0.039784946236559156,
+            "recall": 0.17078853046594983
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 160
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 19,
+          "metrics": {
+            "coverage": 0.18378995433789955,
+            "diversity": 0.9203907203907202,
+            "hit_rate": 0.1978021978021978,
+            "mrr": 0.05846415489272632,
+            "ndcg": 0.05127857003984584,
+            "precision": 0.020879120879120885,
+            "recall": 0.08992673992673991
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 161
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 13,
+          "metrics": {
+            "coverage": 0.17627118644067796,
+            "diversity": 0.9198501872659172,
+            "hit_rate": 0.12359550561797752,
+            "mrr": 0.04767255216693419,
+            "ndcg": 0.03090013012908717,
+            "precision": 0.014606741573033709,
+            "recall": 0.04395398608881755
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 156
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 116,
+          "hits": 5,
+          "metrics": {
+            "coverage": 0.2053872053872054,
+            "diversity": 0.9235632183908045,
+            "hit_rate": 0.034482758620689655,
+            "mrr": 0.015394088669950737,
+            "ndcg": 0.009803575741293827,
+            "precision": 0.004310344827586207,
+            "recall": 0.013218390804597701
+          },
+          "outcomes": {
+            "ok": 116
+          },
+          "positives": 266,
+          "unique_recommended": 183
+        }
+      ],
+      "mode": "cluster",
+      "ranker": {
+        "device": "cpu",
+        "family": "lightgbm",
+        "feature_cutoff_time": 1684907950,
+        "feature_sha256": "1b5bedd0186ae3fe4b24db9302db237f75cb5f74b909f86421f074212bf3dff6",
+        "minimum_auc": 0.0,
+        "model_sha256": "5867d38313bbcbed9b50bbb3e1b2da4361a402d39abd4b7a077b0d3479ce2a01",
+        "objective": "lambdarank",
+        "sampling": "unseen-catalog-v1",
+        "validation_auc": 0.9702402283697706
+      }
+    },
+    "balanced-standalone": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 571,
+        "hits": 152,
+        "metrics": {
+          "coverage": 0.31986531986531985,
+          "diversity": 0.9128624245962195,
+          "hit_rate": 0.21891418563922943,
+          "mrr": 0.059922024851972296,
+          "ndcg": 0.06708463148402165,
+          "precision": 0.02661996497373025,
+          "recall": 0.12985781002418478
+        },
+        "outcomes": {
+          "ok": 571
+        },
+        "positives": 1169,
+        "unique_recommended": 285
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 519,
+        "hits": 152,
+        "metrics": {
+          "coverage": 0.3108866442199775,
+          "diversity": 0.9129094412331346,
+          "hit_rate": 0.24084778420038536,
+          "mrr": 0.06592577300669784,
+          "ndcg": 0.07602619776417392,
+          "precision": 0.029287090558766805,
+          "recall": 0.14892650701899252
+        },
+        "outcomes": {
+          "ok": 519
+        },
+        "positives": 1019,
+        "unique_recommended": 277
+      },
+      "graph": {
+        "checksum": "sha256:6291d3d85bcfdca86cae7be6900106caf701ce76b7b4cccd9530136f37b60784",
+        "experiment": "default",
+        "version": "balanced"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 67,
+          "metrics": {
+            "coverage": 0.17294117647058824,
+            "diversity": 0.9128888888888889,
+            "hit_rate": 0.52,
+            "mrr": 0.1274047619047619,
+            "ndcg": 0.16587827194296223,
+            "precision": 0.06699999999999996,
+            "recall": 0.3340833333333333
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 147
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 33,
+          "metrics": {
+            "coverage": 0.1695906432748538,
+            "diversity": 0.9121951219512193,
+            "hit_rate": 0.35365853658536583,
+            "mrr": 0.08313008130081304,
+            "ndcg": 0.11364447067484866,
+            "precision": 0.04024390243902441,
+            "recall": 0.2545005807200929
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 145
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 24,
+          "metrics": {
+            "coverage": 0.1724537037037037,
+            "diversity": 0.9127837514934288,
+            "hit_rate": 0.23655913978494625,
+            "mrr": 0.08284690220174093,
+            "ndcg": 0.0717246927869068,
+            "precision": 0.025806451612903233,
+            "recall": 0.11684587813620072
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 149
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 15,
+          "metrics": {
+            "coverage": 0.1678082191780822,
+            "diversity": 0.9115995115995115,
+            "hit_rate": 0.13186813186813187,
+            "mrr": 0.04196755625327054,
+            "ndcg": 0.03894408620489583,
+            "precision": 0.016483516483516487,
+            "recall": 0.062192569335426474
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 147
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 10,
+          "metrics": {
+            "coverage": 0.1694915254237288,
+            "diversity": 0.9136079900124843,
+            "hit_rate": 0.0898876404494382,
+            "mrr": 0.0319422150882825,
+            "ndcg": 0.020086140704308777,
+            "precision": 0.011235955056179773,
+            "recall": 0.028223649010165865
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 150
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 116,
+          "hits": 3,
+          "metrics": {
+            "coverage": 0.2053872053872054,
+            "diversity": 0.913793103448276,
+            "hit_rate": 0.017241379310344827,
+            "mrr": 0.0025143678160919536,
+            "ndcg": 0.0034196206140624926,
+            "precision": 0.0025862068965517245,
+            "recall": 0.0071839080459770105
+          },
+          "outcomes": {
+            "ok": 116
+          },
+          "positives": 266,
+          "unique_recommended": 183
+        }
+      ],
+      "mode": "standalone",
+      "ranker": null
+    },
+    "news-fresh-binary": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 571,
+        "hits": 401,
+        "metrics": {
+          "coverage": 0.48148148148148145,
+          "diversity": 0.91609262502432,
+          "hit_rate": 0.5359019264448336,
+          "mrr": 0.23919884357712734,
+          "ndcg": 0.22930522288489874,
+          "precision": 0.07022767075306513,
+          "recall": 0.35871903927945953
+        },
+        "outcomes": {
+          "ok": 571
+        },
+        "positives": 1169,
+        "unique_recommended": 429
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 519,
+        "hits": 401,
+        "metrics": {
+          "coverage": 0.468013468013468,
+          "diversity": 0.9161635624063333,
+          "hit_rate": 0.5895953757225434,
+          "mrr": 0.2631648163440071,
+          "ndcg": 0.2650169907883327,
+          "precision": 0.07726396917148398,
+          "recall": 0.4246077621800165
+        },
+        "outcomes": {
+          "ok": 519
+        },
+        "positives": 1019,
+        "unique_recommended": 417
+      },
+      "graph": {
+        "checksum": "sha256:d33cc813a6826c7f3779ddae4e752ef4c4b196184ac56b242c0947f3c5063a0a",
+        "experiment": "default",
+        "version": "news"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 94,
+          "metrics": {
+            "coverage": 0.18705882352941178,
+            "diversity": 0.9171111111111111,
+            "hit_rate": 0.66,
+            "mrr": 0.2929047619047619,
+            "ndcg": 0.29851016600880587,
+            "precision": 0.0939999999999999,
+            "recall": 0.4864999999999998
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 159
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 54,
+          "metrics": {
+            "coverage": 0.17076023391812867,
+            "diversity": 0.9146341463414632,
+            "hit_rate": 0.5487804878048781,
+            "mrr": 0.18940185830429734,
+            "ndcg": 0.21861011695151641,
+            "precision": 0.06585365853658535,
+            "recall": 0.40345528455284546
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 146
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 77,
+          "metrics": {
+            "coverage": 0.17708333333333334,
+            "diversity": 0.9125448028673835,
+            "hit_rate": 0.5698924731182796,
+            "mrr": 0.24960317460317452,
+            "ndcg": 0.24643820468484703,
+            "precision": 0.08279569892473114,
+            "recall": 0.39068100358422947
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 153
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 49,
+          "metrics": {
+            "coverage": 0.1769406392694064,
+            "diversity": 0.9196581196581197,
+            "hit_rate": 0.46153846153846156,
+            "mrr": 0.18842229199372054,
+            "ndcg": 0.19032482378732593,
+            "precision": 0.05384615384615384,
+            "recall": 0.31904761904761897
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 155
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 47,
+          "metrics": {
+            "coverage": 0.1694915254237288,
+            "diversity": 0.9086142322097378,
+            "hit_rate": 0.43820224719101125,
+            "mrr": 0.21477171392901728,
+            "ndcg": 0.1877824132512854,
+            "precision": 0.05280898876404495,
+            "recall": 0.26682718031032643
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 150
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 116,
+          "hits": 80,
+          "metrics": {
+            "coverage": 0.21997755331088664,
+            "diversity": 0.9220306513409963,
+            "hit_rate": 0.5258620689655172,
+            "mrr": 0.2783353858784893,
+            "ndcg": 0.22590766635060763,
+            "precision": 0.06896551724137927,
+            "recall": 0.29293924466338256
+          },
+          "outcomes": {
+            "ok": 116
+          },
+          "positives": 266,
+          "unique_recommended": 196
+        }
+      ],
+      "mode": "cluster",
+      "ranker": {
+        "device": "cpu",
+        "family": "lightgbm",
+        "feature_cutoff_time": 1684907950,
+        "feature_sha256": "426a8782c74657cf623d7d7f76214b65c5106c736d303bbd43d66c4afc572946",
+        "minimum_auc": 0.0,
+        "model_sha256": "95e4af16667c3bd7d97865ca73893f080958f9936847bcd0e03f5498f419c87b",
+        "objective": "binary",
+        "sampling": "unseen-catalog-v1",
+        "validation_auc": 0.9742508653928372
+      }
+    },
+    "news-fresh-lambdarank": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 570,
+        "hits": 437,
+        "metrics": {
+          "coverage": 0.45342312008978675,
+          "diversity": 0.9158591165596385,
+          "hit_rate": 0.574430823117338,
+          "mrr": 0.25492591665971703,
+          "ndcg": 0.25137660993207467,
+          "precision": 0.07653239929947496,
+          "recall": 0.39161245934450856
+        },
+        "outcomes": {
+          "http_500": 1,
+          "ok": 570
+        },
+        "positives": 1169,
+        "unique_recommended": 404
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 518,
+        "hits": 437,
+        "metrics": {
+          "coverage": 0.4388327721661055,
+          "diversity": 0.9153072147291763,
+          "hit_rate": 0.6319845857418112,
+          "mrr": 0.28046762699941896,
+          "ndcg": 0.2882303064556504,
+          "precision": 0.0842003853564551,
+          "recall": 0.4591430406459309
+        },
+        "outcomes": {
+          "http_500": 1,
+          "ok": 518
+        },
+        "positives": 1019,
+        "unique_recommended": 391
+      },
+      "graph": {
+        "checksum": "sha256:d33cc813a6826c7f3779ddae4e752ef4c4b196184ac56b242c0947f3c5063a0a",
+        "experiment": "default",
+        "version": "news"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 87,
+          "metrics": {
+            "coverage": 0.17529411764705882,
+            "diversity": 0.9106666666666666,
+            "hit_rate": 0.65,
+            "mrr": 0.28590873015873014,
+            "ndcg": 0.28945533118734706,
+            "precision": 0.08699999999999992,
+            "recall": 0.4640833333333333
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 149
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 54,
+          "metrics": {
+            "coverage": 0.17660818713450294,
+            "diversity": 0.9200542005420054,
+            "hit_rate": 0.5365853658536586,
+            "mrr": 0.18600464576074333,
+            "ndcg": 0.20927353907405047,
+            "precision": 0.06585365853658535,
+            "recall": 0.3808072009291521
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 151
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 92,
+          "metrics": {
+            "coverage": 0.16203703703703703,
+            "diversity": 0.9187574671445637,
+            "hit_rate": 0.6666666666666666,
+            "mrr": 0.2921146953405017,
+            "ndcg": 0.30548841687056383,
+            "precision": 0.09892473118279566,
+            "recall": 0.49444444444444435
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 140
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 53,
+          "metrics": {
+            "coverage": 0.1632420091324201,
+            "diversity": 0.9228327228327227,
+            "hit_rate": 0.4945054945054945,
+            "mrr": 0.2237441130298273,
+            "ndcg": 0.2172409725170572,
+            "precision": 0.05824175824175822,
+            "recall": 0.34084249084249074
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 143
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 52,
+          "metrics": {
+            "coverage": 0.16497175141242937,
+            "diversity": 0.9118601747815229,
+            "hit_rate": 0.4943820224719101,
+            "mrr": 0.1870429819868022,
+            "ndcg": 0.18337389340413568,
+            "precision": 0.05842696629213482,
+            "recall": 0.29649545211342965
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 146
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 115,
+          "hits": 99,
+          "metrics": {
+            "coverage": 0.186307519640853,
+            "diversity": 0.9126436781609197,
+            "hit_rate": 0.5862068965517241,
+            "mrr": 0.32366584564860423,
+            "ndcg": 0.28388321696056035,
+            "precision": 0.08534482758620686,
+            "recall": 0.36713875205254515
+          },
+          "outcomes": {
+            "http_500": 1,
+            "ok": 115
+          },
+          "positives": 266,
+          "unique_recommended": 166
+        }
+      ],
+      "mode": "cluster",
+      "ranker": {
+        "device": "cpu",
+        "family": "lightgbm",
+        "feature_cutoff_time": 1684907950,
+        "feature_sha256": "426a8782c74657cf623d7d7f76214b65c5106c736d303bbd43d66c4afc572946",
+        "minimum_auc": 0.0,
+        "model_sha256": "c120663110a5c16fdef14c4473d194022e0bdfe322c04b264845218834679997",
+        "objective": "lambdarank",
+        "sampling": "unseen-catalog-v1",
+        "validation_auc": 0.9719379699932917
+      }
+    },
+    "news-pit-binary": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 571,
+        "hits": 381,
+        "metrics": {
+          "coverage": 0.4500561167227834,
+          "diversity": 0.9148472465460168,
+          "hit_rate": 0.5236427320490368,
+          "mrr": 0.24017040558196415,
+          "ndcg": 0.22489001664534497,
+          "precision": 0.06672504378283745,
+          "recall": 0.3491625663692214
+        },
+        "outcomes": {
+          "ok": 571
+        },
+        "positives": 1169,
+        "unique_recommended": 401
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 519,
+        "hits": 381,
+        "metrics": {
+          "coverage": 0.4388327721661055,
+          "diversity": 0.9146221365874507,
+          "hit_rate": 0.5761078998073218,
+          "mrr": 0.2642337217481725,
+          "ndcg": 0.2584255887288019,
+          "precision": 0.07341040462427781,
+          "recall": 0.409517692754687
+        },
+        "outcomes": {
+          "ok": 519
+        },
+        "positives": 1019,
+        "unique_recommended": 391
+      },
+      "graph": {
+        "checksum": "sha256:d33cc813a6826c7f3779ddae4e752ef4c4b196184ac56b242c0947f3c5063a0a",
+        "experiment": "default",
+        "version": "news"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 79,
+          "metrics": {
+            "coverage": 0.1976470588235294,
+            "diversity": 0.9111111111111111,
+            "hit_rate": 0.61,
+            "mrr": 0.28048809523809526,
+            "ndcg": 0.268901900860583,
+            "precision": 0.07899999999999992,
+            "recall": 0.4186944444444444
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 168
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 51,
+          "metrics": {
+            "coverage": 0.16842105263157894,
+            "diversity": 0.9124661246612464,
+            "hit_rate": 0.4878048780487805,
+            "mrr": 0.1801538908246225,
+            "ndcg": 0.2009399822435656,
+            "precision": 0.062195121951219505,
+            "recall": 0.366869918699187
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 144
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 75,
+          "metrics": {
+            "coverage": 0.1886574074074074,
+            "diversity": 0.9163679808841094,
+            "hit_rate": 0.5913978494623656,
+            "mrr": 0.27297747055811566,
+            "ndcg": 0.26634707323600076,
+            "precision": 0.08064516129032254,
+            "recall": 0.41899641577060937
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 163
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 47,
+          "metrics": {
+            "coverage": 0.1495433789954338,
+            "diversity": 0.918192918192918,
+            "hit_rate": 0.43956043956043955,
+            "mrr": 0.22034275248560964,
+            "ndcg": 0.19088463955086532,
+            "precision": 0.05164835164835165,
+            "recall": 0.28644688644688643
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 131
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 41,
+          "metrics": {
+            "coverage": 0.17627118644067796,
+            "diversity": 0.9066167290886388,
+            "hit_rate": 0.4157303370786517,
+            "mrr": 0.20738808632067052,
+            "ndcg": 0.1688916168562797,
+            "precision": 0.0460674157303371,
+            "recall": 0.24060995184590694
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 156
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 116,
+          "hits": 88,
+          "metrics": {
+            "coverage": 0.20650953984287318,
+            "diversity": 0.9222222222222222,
+            "hit_rate": 0.5689655172413793,
+            "mrr": 0.2622434318555008,
+            "ndcg": 0.2402827324497905,
+            "precision": 0.07586206896551718,
+            "recall": 0.3532019704433497
+          },
+          "outcomes": {
+            "ok": 116
+          },
+          "positives": 266,
+          "unique_recommended": 184
+        }
+      ],
+      "mode": "cluster",
+      "ranker": {
+        "device": "cpu",
+        "family": "lightgbm",
+        "feature_cutoff_time": 1684907950,
+        "feature_sha256": "1b5bedd0186ae3fe4b24db9302db237f75cb5f74b909f86421f074212bf3dff6",
+        "minimum_auc": 0.0,
+        "model_sha256": "102d4e4c5aa295cd744c25d56b6ca901562b9ca4b9234c149c12e5ba8e5e8757",
+        "objective": "binary",
+        "sampling": "unseen-catalog-v1",
+        "validation_auc": 0.9718558114926457
+      }
+    },
+    "news-pit-lambdarank": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 571,
+        "hits": 409,
+        "metrics": {
+          "coverage": 0.4657687991021324,
+          "diversity": 0.9168709865732595,
+          "hit_rate": 0.553415061295972,
+          "mrr": 0.2505754315736804,
+          "ndcg": 0.23857967789294265,
+          "precision": 0.07162872154115622,
+          "recall": 0.36557140077280187
+        },
+        "outcomes": {
+          "ok": 571
+        },
+        "positives": 1169,
+        "unique_recommended": 415
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 519,
+        "hits": 409,
+        "metrics": {
+          "coverage": 0.45342312008978675,
+          "diversity": 0.9168914579319173,
+          "hit_rate": 0.6088631984585742,
+          "mrr": 0.2756812551610241,
+          "ndcg": 0.2757921668918185,
+          "precision": 0.07880539499036648,
+          "recall": 0.431297978407805
+        },
+        "outcomes": {
+          "ok": 519
+        },
+        "positives": 1019,
+        "unique_recommended": 404
+      },
+      "graph": {
+        "checksum": "sha256:d33cc813a6826c7f3779ddae4e752ef4c4b196184ac56b242c0947f3c5063a0a",
+        "experiment": "default",
+        "version": "news"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 81,
+          "metrics": {
+            "coverage": 0.17411764705882352,
+            "diversity": 0.9153333333333334,
+            "hit_rate": 0.62,
+            "mrr": 0.2973214285714285,
+            "ndcg": 0.2858440850568194,
+            "precision": 0.08099999999999992,
+            "recall": 0.4272222222222222
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 148
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 53,
+          "metrics": {
+            "coverage": 0.17894736842105263,
+            "diversity": 0.9192411924119239,
+            "hit_rate": 0.5121951219512195,
+            "mrr": 0.18056039488966316,
+            "ndcg": 0.19981386529771836,
+            "precision": 0.0646341463414634,
+            "recall": 0.37703252032520324
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 153
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 82,
+          "metrics": {
+            "coverage": 0.15393518518518517,
+            "diversity": 0.917801672640382,
+            "hit_rate": 0.6236559139784946,
+            "mrr": 0.27660010240655397,
+            "ndcg": 0.27132506458839073,
+            "precision": 0.08817204301075264,
+            "recall": 0.4267025089605735
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 133
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 51,
+          "metrics": {
+            "coverage": 0.17465753424657535,
+            "diversity": 0.9184371184371182,
+            "hit_rate": 0.4725274725274725,
+            "mrr": 0.219178440607012,
+            "ndcg": 0.21100547097827937,
+            "precision": 0.05604395604395604,
+            "recall": 0.3263736263736263
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 153
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 43,
+          "metrics": {
+            "coverage": 0.16610169491525423,
+            "diversity": 0.9073657927590509,
+            "hit_rate": 0.449438202247191,
+            "mrr": 0.17417067950775814,
+            "ndcg": 0.16193400255041862,
+            "precision": 0.04831460674157304,
+            "recall": 0.26158373461744244
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 147
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 116,
+          "hits": 99,
+          "metrics": {
+            "coverage": 0.18967452300785634,
+            "diversity": 0.9218390804597704,
+            "hit_rate": 0.6120689655172413,
+            "mrr": 0.322157224958949,
+            "ndcg": 0.2794223752072789,
+            "precision": 0.08534482758620685,
+            "recall": 0.3658456486042693
+          },
+          "outcomes": {
+            "ok": 116
+          },
+          "positives": 266,
+          "unique_recommended": 169
+        }
+      ],
+      "mode": "cluster",
+      "ranker": {
+        "device": "cpu",
+        "family": "lightgbm",
+        "feature_cutoff_time": 1684907950,
+        "feature_sha256": "1b5bedd0186ae3fe4b24db9302db237f75cb5f74b909f86421f074212bf3dff6",
+        "minimum_auc": 0.0,
+        "model_sha256": "5867d38313bbcbed9b50bbb3e1b2da4361a402d39abd4b7a077b0d3479ce2a01",
+        "objective": "lambdarank",
+        "sampling": "unseen-catalog-v1",
+        "validation_auc": 0.9702402283697706
+      }
+    },
+    "news-standalone": {
+      "all": {
+        "cases": 571,
+        "catalog_size": 891,
+        "full_lists": 571,
+        "hits": 293,
+        "metrics": {
+          "coverage": 0.4208754208754209,
+          "diversity": 0.9187390542907151,
+          "hit_rate": 0.4220665499124343,
+          "mrr": 0.1082582770411144,
+          "ndcg": 0.13271001252478645,
+          "precision": 0.051313485113835544,
+          "recall": 0.26427945959469606
+        },
+        "outcomes": {
+          "ok": 571
+        },
+        "positives": 1169,
+        "unique_recommended": 375
+      },
+      "available": {
+        "cases": 519,
+        "catalog_size": 891,
+        "full_lists": 519,
+        "hits": 293,
+        "metrics": {
+          "coverage": 0.4051627384960718,
+          "diversity": 0.9183472489830841,
+          "hit_rate": 0.464354527938343,
+          "mrr": 0.11910496375814321,
+          "ndcg": 0.1547986416279827,
+          "precision": 0.05645472061657052,
+          "recall": 0.3161941462519497
+        },
+        "outcomes": {
+          "ok": 519
+        },
+        "positives": 1019,
+        "unique_recommended": 361
+      },
+      "graph": {
+        "checksum": "sha256:d33cc813a6826c7f3779ddae4e752ef4c4b196184ac56b242c0947f3c5063a0a",
+        "experiment": "default",
+        "version": "news"
+      },
+      "hourly": [
+        {
+          "cases": 100,
+          "catalog_size": 850,
+          "full_lists": 100,
+          "hits": 67,
+          "metrics": {
+            "coverage": 0.17294117647058824,
+            "diversity": 0.9128888888888889,
+            "hit_rate": 0.52,
+            "mrr": 0.1274047619047619,
+            "ndcg": 0.16587827194296223,
+            "precision": 0.06699999999999996,
+            "recall": 0.3340833333333333
+          },
+          "outcomes": {
+            "ok": 100
+          },
+          "positives": 205,
+          "unique_recommended": 147
+        },
+        {
+          "cases": 82,
+          "catalog_size": 855,
+          "full_lists": 82,
+          "hits": 32,
+          "metrics": {
+            "coverage": 0.16374269005847952,
+            "diversity": 0.9224932249322492,
+            "hit_rate": 0.3780487804878049,
+            "mrr": 0.09382500967866823,
+            "ndcg": 0.1204769566594343,
+            "precision": 0.03902439024390246,
+            "recall": 0.2527584204413473
+          },
+          "outcomes": {
+            "ok": 82
+          },
+          "positives": 147,
+          "unique_recommended": 140
+        },
+        {
+          "cases": 93,
+          "catalog_size": 864,
+          "full_lists": 93,
+          "hits": 56,
+          "metrics": {
+            "coverage": 0.14351851851851852,
+            "diversity": 0.9115890083632017,
+            "hit_rate": 0.41935483870967744,
+            "mrr": 0.1259643283836832,
+            "ndcg": 0.1511843169782763,
+            "precision": 0.06021505376344086,
+            "recall": 0.2775985663082437
+          },
+          "outcomes": {
+            "ok": 93
+          },
+          "positives": 188,
+          "unique_recommended": 124
+        },
+        {
+          "cases": 91,
+          "catalog_size": 876,
+          "full_lists": 91,
+          "hits": 42,
+          "metrics": {
+            "coverage": 0.13470319634703196,
+            "diversity": 0.9089133089133085,
+            "hit_rate": 0.4065934065934066,
+            "mrr": 0.09831240188383047,
+            "ndcg": 0.13078059976244333,
+            "precision": 0.04615384615384616,
+            "recall": 0.27757718472004184
+          },
+          "outcomes": {
+            "ok": 91
+          },
+          "positives": 181,
+          "unique_recommended": 118
+        },
+        {
+          "cases": 89,
+          "catalog_size": 885,
+          "full_lists": 89,
+          "hits": 46,
+          "metrics": {
+            "coverage": 0.14350282485875707,
+            "diversity": 0.9368289637952556,
+            "hit_rate": 0.43820224719101125,
+            "mrr": 0.10799892990904231,
+            "ndcg": 0.13694785188030065,
+            "precision": 0.05168539325842697,
+            "recall": 0.28376136971642585
+          },
+          "outcomes": {
+            "ok": 89
+          },
+          "positives": 182,
+          "unique_recommended": 127
+        },
+        {
+          "cases": 116,
+          "catalog_size": 891,
+          "full_lists": 116,
+          "hits": 50,
+          "metrics": {
+            "coverage": 0.19640852974186307,
+            "diversity": 0.9206896551724142,
+            "hit_rate": 0.3706896551724138,
+            "mrr": 0.09576149425287356,
+            "ndcg": 0.09621503997046901,
+            "precision": 0.04310344827586207,
+            "recall": 0.17619047619047618
+          },
+          "outcomes": {
+            "ok": 116
+          },
+          "positives": 266,
+          "unique_recommended": 175
+        }
+      ],
+      "mode": "standalone",
+      "ranker": null
+    }
+  }
+}

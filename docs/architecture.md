@@ -31,7 +31,7 @@ flowchart TD
 | `rec-console` | Operator control plane | Recall/model/graph release APIs, Airflow integration |
 | `rec-algorithm` | Offline computation and artifact publication | Recall rows, features, model metadata |
 | `rank-engine` | Model loading and online inference | Model artifact and inference API |
-| `data-processor` | Streaming mutation projections | Kafka envelope, Redis/HBase/Hive schemas |
+| `data-processor` | Streaming mutation projections | Kafka envelope, Elasticsearch/Redis/HBase/Hive schemas |
 | `bigdata-platform` | Dependency lifecycle and observability | Service names, ports, volumes, health checks |
 | `sdk` | Application integration | Recommendation and push client contract |
 
@@ -39,6 +39,8 @@ flowchart TD
 
 1. The loader imports users, items, and events to Redis.
 2. Recall tables are loaded into versioned Elasticsearch indexes behind stable active aliases.
+   User, item and event pushes write to Redis. Hot and New read only the published
+   Elasticsearch aliases. The local loader controls when snapshots change.
 3. rec-server warms a representative graph with an independent budget and verifies consecutive
    normal-budget successes before `/ready` admits recommendation requests.
 4. The Web Demo or SDK calls `rec-server`; the DAG recalls, filters and combines candidates,
@@ -67,16 +69,23 @@ sequenceDiagram
     O->>K: versioned mutation envelope
     K->>P: ordered partition stream
     P->>D: online projection and historical retention
+    P->>E: latest New mutation per item including deletes
     A->>D: read cumulative training data
     A->>E: publish staged recall/model artifact
     M->>E: validate and activate recall aliases
     M->>R: validate and activate model release
     C->>O: recommend
     O->>D: online entities and filters
-    O->>E: active recall aliases
+    O->>E: active recall aliases plus live changes for New
     O->>R: rank candidates with active model
     O-->>C: ranked response
 ```
+
+Hot and New share the scheduled Spark publication path. The New stream writer lives
+in data-processor. It stores one mutable document per item in a separate Elasticsearch
+index so immutable releases remain safe to validate, switch and roll back. The serving
+reader applies moves, deletions and changes to visibility across releases. The console
+previews this same reader without running ranking or recording exposure.
 
 The control plane does not execute recommendation traffic. It validates and changes versioned
 configuration or artifact pointers; online instances continue reading stable contracts.

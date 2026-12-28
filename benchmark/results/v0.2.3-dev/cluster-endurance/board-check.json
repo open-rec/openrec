@@ -1,0 +1,143 @@
+{
+  "scene": "board1238c52a104a",
+  "epoch": 1798386179,
+  "before": {
+    "hot": "openrec-recall-hot-20261227-r0001798377714232",
+    "new": "openrec-recall-new-20261227-r0001798377715084"
+  },
+  "standalone_push_redis_only": true,
+  "insert_wait_ms": 2150,
+  "standalone_ignores_live": true,
+  "prior_live_scene": "testd2c5dd01e27d",
+  "observation": {
+    "polls": 228,
+    "changes": 1,
+    "releases": [
+      "openrec-recall-new-20261227-r0001798377715084",
+      "openrec-recall-new-20261227-r101"
+    ]
+  },
+  "after": {
+    "hot": "openrec-recall-hot-20261227-r101",
+    "new": "openrec-recall-new-20261227-r101"
+  },
+  "release_documents": {
+    "hot": 7848,
+    "new": 7895
+  },
+  "preview_matches_snapshot": true,
+  "move_wait_ms": 1840,
+  "delete_wait_ms": 1846,
+  "post_release_wait_ms": 3084,
+  "rollback_preserved_changes": true,
+  "reactivation_preserved_changes": true,
+  "disable_wait_ms": 1847,
+  "standalone_snapshot_unchanged": true,
+  "airflow": [
+    {
+      "task": "publish-hot",
+      "state": "success",
+      "start": "2026-12-27 15:43:11.359955+00",
+      "end": "2026-12-27 15:43:55.560823+00"
+    },
+    {
+      "task": "publish-new",
+      "state": "success",
+      "start": "2026-12-27 15:43:56.402767+00",
+      "end": "2026-12-27 15:44:21.36525+00"
+    },
+    {
+      "task": "verify_aliases_and_online_recall",
+      "state": "success",
+      "start": "2026-12-27 15:44:22.253455+00",
+      "end": "2026-12-27 15:44:22.393713+00"
+    }
+  ],
+  "sha256": {
+    "rec-server": "708c73a0cadb3b30d74eae1b7236713422b8da17405f277873b9e622ff137b8e",
+    "spark": "08a595728a42bf6d9624f9c7d115ba68434049129e1f521124f38790eefd39d4"
+  },
+  "api_browser": {
+    "standalone": 18,
+    "cluster": 18,
+    "cluster_recall": 12
+  },
+  "console_es_tests": 2,
+  "tombstones_verified": true,
+  "request_smoke": {
+    "standalone": {
+      "concurrency": 8,
+      "attempts": 2400,
+      "driver_cpu_percent_of_core": 3.96,
+      "mean_in_flight": 7.98,
+      "warmup_outcomes": {
+        "ok": 1000
+      },
+      "outcomes": {
+        "ok": 2400
+      },
+      "elapsed_seconds": 11.933768,
+      "qps": 201.11,
+      "valid_qps": 201.11,
+      "valid": 2400,
+      "full_lists": 2400,
+      "valid_items": 28800,
+      "p50_ms": 39.006,
+      "p95_ms": 47.023,
+      "p99_ms": 52.081,
+      "graph_counter_deltas": {
+        "executions": 2400
+      }
+    },
+    "cluster": {
+      "concurrency": 8,
+      "attempts": 2400,
+      "driver_cpu_percent_of_core": 3.61,
+      "mean_in_flight": 7.97,
+      "warmup_outcomes": {
+        "ok": 1000
+      },
+      "outcomes": {
+        "ok": 2400
+      },
+      "elapsed_seconds": 13.938094,
+      "qps": 172.19,
+      "valid_qps": 172.19,
+      "valid": 2400,
+      "full_lists": 2400,
+      "valid_items": 28800,
+      "p50_ms": 44.363,
+      "p95_ms": 60.641,
+      "p99_ms": 66.201,
+      "graph_counter_deltas": {
+        "executions": 2400
+      }
+    }
+  },
+  "live_check": {
+    "windows": 1,
+    "window_seconds": 300,
+    "measured_seconds": 300.025,
+    "attempts": 54209,
+    "full_lists": 54205,
+    "full_lists_per_second": 180.67,
+    "worst_window_p99_ms": 165.865,
+    "outcomes": {
+      "ok": 54205,
+      "rank_missing": 4
+    },
+    "graph_counter_deltas": {
+      "TIMED_OUT RankNode": 4,
+      "executions": 54209
+    },
+    "items": 300,
+    "clicks": 9600,
+    "validation_errors": [
+      "window 1: incomplete or unranked recommendations",
+      "window 1: graph counts differ or nodes degraded",
+      "window 1: LR probe scores changed",
+      "window 1: model switch or rollback probe failed",
+      "window 1: request failures"
+    ]
+  }
+}

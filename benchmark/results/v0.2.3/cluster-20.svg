@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 455" width="744" height="455">
+<title>Cluster · valid QPS and P99 by version at matched concurrency</title>
+<rect width="100%" height="100%" rx="12" fill="#f6f8fa"/>
+<g font-family="Arial, DejaVu Sans, sans-serif" font-size="13" fill="#1b3043">
+<text x="25" y="32" font-weight="bold" font-size="18">OpenRec · Cluster</text>
+<text x="704" y="32" text-anchor="end">Open circles indicate &lt; 99.00% valid</text>
+<circle cx="29" cy="57" r="5" fill="#5e6687"/>
+<text x="42" y="62" fill="#5e6687" font-weight="bold">0.2.2</text>
+<circle cx="229" cy="57" r="5" fill="#00745b"/>
+<text x="242" y="62" fill="#00745b" font-weight="bold">0.2.3</text>
+<text x="25" y="90" font-weight="bold">Valid requests/s</text>
+<line x1="82" x2="704" y1="220" y2="220" stroke="#d6dfe6"/>
+<text x="70" y="224" text-anchor="end">0</text>
+<line x1="82" x2="704" y1="181" y2="181" stroke="#d6dfe6"/>
+<text x="70" y="185" text-anchor="end">90</text>
+<line x1="82" x2="704" y1="142" y2="142" stroke="#d6dfe6"/>
+<text x="70" y="146" text-anchor="end">180</text>
+<line x1="82" x2="704" y1="103" y2="103" stroke="#d6dfe6"/>
+<text x="70" y="107" text-anchor="end">270</text>
+<polyline points="121.4,151.9 210.3,119.4 299.1,113.6 388.0,113.1 476.9,111.1 565.7,112.6 654.6,114.5" fill="none" stroke="#5e6687" stroke-width="2.5"/>
+<circle cx="121.4" cy="151.9" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 8 clients, 157.08, 100.000% valid</title></circle>
+<circle cx="210.3" cy="119.4" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 16 clients, 232.11, 99.862% valid</title></circle>
+<circle cx="299.1" cy="113.6" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 24 clients, 245.61, 99.562% valid</title></circle>
+<circle cx="388.0" cy="113.1" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 32 clients, 246.62, 99.800% valid</title></circle>
+<circle cx="476.9" cy="111.1" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 64 clients, 251.22, 99.763% valid</title></circle>
+<circle cx="565.7" cy="112.6" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 128 clients, 247.90, 99.638% valid</title></circle>
+<circle cx="654.6" cy="114.5" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 256 clients, 243.45, 99.275% valid</title></circle>
+<polyline points="131.4,148.9 220.3,114.6 309.1,107.8 398.0,108.5 486.9,110.5 575.7,111.9 664.6,112.9" fill="none" stroke="#00745b" stroke-width="2.5"/>
+<circle cx="131.4" cy="148.9" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 8 clients, 164.00, 100.000% valid</title></circle>
+<circle cx="220.3" cy="114.6" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 16 clients, 243.21, 100.000% valid</title></circle>
+<circle cx="309.1" cy="107.8" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 24 clients, 258.98, 100.000% valid</title></circle>
+<circle cx="398.0" cy="108.5" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 32 clients, 257.41, 100.000% valid</title></circle>
+<circle cx="486.9" cy="110.5" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 64 clients, 252.77, 100.000% valid</title></circle>
+<circle cx="575.7" cy="111.9" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 128 clients, 249.46, 100.000% valid</title></circle>
+<circle cx="664.6" cy="112.9" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 256 clients, 247.17, 100.000% valid</title></circle>
+<text x="25" y="256" font-weight="bold">P99 (ms)</text>
+<line x1="82" x2="704" y1="386" y2="386" stroke="#d6dfe6"/>
+<text x="70" y="390" text-anchor="end">0</text>
+<line x1="82" x2="704" y1="347" y2="347" stroke="#d6dfe6"/>
+<text x="70" y="351" text-anchor="end">470</text>
+<line x1="82" x2="704" y1="308" y2="308" stroke="#d6dfe6"/>
+<text x="70" y="312" text-anchor="end">940</text>
+<line x1="82" x2="704" y1="269" y2="269" stroke="#d6dfe6"/>
+<text x="70" y="273" text-anchor="end">1410</text>
+<polyline points="121.4,380.1 210.3,376.5 299.1,372.2 388.0,366.2 476.9,354.2 565.7,333.0 654.6,287.5" fill="none" stroke="#5e6687" stroke-width="2.5"/>
+<circle cx="121.4" cy="380.1" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 8 clients, 71.33, 100.000% valid</title></circle>
+<circle cx="210.3" cy="376.5" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 16 clients, 114.63, 99.862% valid</title></circle>
+<circle cx="299.1" cy="372.2" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 24 clients, 166.35, 99.562% valid</title></circle>
+<circle cx="388.0" cy="366.2" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 32 clients, 238.73, 99.800% valid</title></circle>
+<circle cx="476.9" cy="354.2" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 64 clients, 383.62, 99.763% valid</title></circle>
+<circle cx="565.7" cy="333.0" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 128 clients, 638.78, 99.638% valid</title></circle>
+<circle cx="654.6" cy="287.5" r="4.5" fill="#5e6687" stroke="#5e6687" stroke-width="2"><title>0.2.2, 256 clients, 1187.26, 99.275% valid</title></circle>
+<polyline points="131.4,380.2 220.3,376.4 309.1,372.6 398.0,367.4 486.9,354.2 575.7,331.9 664.6,271.2" fill="none" stroke="#00745b" stroke-width="2.5"/>
+<circle cx="131.4" cy="380.2" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 8 clients, 70.21, 100.000% valid</title></circle>
+<circle cx="220.3" cy="376.4" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 16 clients, 115.32, 100.000% valid</title></circle>
+<circle cx="309.1" cy="372.6" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 24 clients, 161.81, 100.000% valid</title></circle>
+<circle cx="398.0" cy="367.4" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 32 clients, 223.62, 100.000% valid</title></circle>
+<circle cx="486.9" cy="354.2" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 64 clients, 383.49, 100.000% valid</title></circle>
+<circle cx="575.7" cy="331.9" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 128 clients, 651.89, 100.000% valid</title></circle>
+<circle cx="664.6" cy="271.2" r="4.5" fill="#00745b" stroke="#00745b" stroke-width="2"><title>0.2.3, 256 clients, 1383.71, 100.000% valid</title></circle>
+<text x="126.4" y="410" text-anchor="middle">8</text>
+<text x="215.3" y="410" text-anchor="middle">16</text>
+<text x="304.1" y="410" text-anchor="middle">24</text>
+<text x="393.0" y="410" text-anchor="middle">32</text>
+<text x="481.9" y="410" text-anchor="middle">64</text>
+<text x="570.7" y="410" text-anchor="middle">128</text>
+<text x="659.6" y="410" text-anchor="middle">256</text>
+<text x="372.0" y="437" text-anchor="middle">Concurrent clients</text>
+</g></svg>

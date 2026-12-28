@@ -1,6 +1,7 @@
 # Merged with rank-engine before Compose imports the service into the assembly.
 services:
   rank-engine:
+    cpuset: "${OPENREC_CLUSTER_RANK_CPUSET:-}"
     environment:
       MODEL_TYPE: ${OPENREC_BOOTSTRAP_FAMILY:-lr}
       MODEL_PATH: /bootstrap-models/rank/item/${OPENREC_BOOTSTRAP_FAMILY:-lr}/${OPENREC_BOOTSTRAP_FAMILY:-lr}.${OPENREC_BOOTSTRAP_EXTENSION:-pth}

@@ -10,7 +10,7 @@ from .dataset import ROOT, write_json
 GRAPH = ROOT.parent / "rec-server/server/src/main/resources/item_graph.json"
 
 
-NAMES = ("quality", "balanced", "reach", "wide", "guard")
+NAMES = ("quality", "balanced", "reach", "wide", "guard", "news", "news-guard", "news-live")
 
 
 def policy(graph, name):
@@ -56,6 +56,16 @@ def policy(graph, name):
         diversifySlots=2 if name != "quality" else 0,
         diversifyPoolSize=1000,
     )
+    if name in ("news", "news-guard", "news-live"):
+        if name != "news":
+            # Include queue time on the shared benchmark host. Preserve the request deadline.
+            budgets = {"operation": 50, "user_feature": 50, "new": 150}
+            if name == "news-live":
+                budgets.update(user_trigger=100, filter=100, black=100)
+            for node in result["nodes"]:
+                if node["name"] in budgets:
+                    node["timeout"] = max(budgets[node["name"]], node["timeout"])
+        return policy(result, "guard")
     if name == "reach":
         nodes["item_cf_i2i"]["size"] = 750
         nodes["hot"]["size"] = 350

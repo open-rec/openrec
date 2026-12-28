@@ -14,10 +14,14 @@ def generate(workspace, state, mode):
                 "bind": {"create_host_path": False}}
 
     services = {
-        "rec-server": {"volumes": [
-            mount(build / "rec-server/server/target/rec-server-0.2.2.jar", "/opt/openrec/rec-server.jar"),
-            mount(build / "rec-server/contrib/target/rec-contrib-0.2.2.jar", "/opt/openrec/plugins/rec-contrib.jar"),
-        ]},
+        "rec-server": {
+            "entrypoint": ["/bin/bash", "/opt/openrec/docker-entrypoint.sh"],
+            "volumes": [
+                mount(workspace / "rec-server/docker-entrypoint.sh", "/opt/openrec/docker-entrypoint.sh"),
+                mount(build / "rec-server/server/target/rec-server-0.2.3.jar", "/opt/openrec/rec-server.jar"),
+                mount(build / "rec-server/contrib/target/rec-contrib-0.2.3.jar", "/opt/openrec/plugins/rec-contrib.jar"),
+            ],
+        },
         "rec-console": {"volumes": [
             mount(build / "rec-console/rec_console", "/opt/rec-console/rec_console"),
         ]},

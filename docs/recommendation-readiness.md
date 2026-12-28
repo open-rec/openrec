@@ -26,9 +26,54 @@ by POST are not persisted: reapply them after a restart, or supply startup autom
 invalidate readiness and automatically rewarm the configured samples. A failed attempt resets the
 normal verification streak; exhaustion stays closed until an operator retries after fixing the cause.
 
+## Cluster startup under burst traffic
+
+Cluster sends 768 probes by default, shared across the configured samples in batches of 8.
+A round always covers every sample, even if the sample count exceeds the configured
+request budget. The three normal-budget rounds each run at least 8 probes, covering
+all samples. A scoring error with ranking enabled fails the probe. The normal live
+fallback remains available. Each failed batch drains before a retry starts.
+
+| Cluster environment | Default | Meaning |
+|---|---:|---|
+| `RECOMMEND_WARMUP_REQUESTS` | 768 | Initial graph executions per attempt, 1–1,024 |
+| `RECOMMEND_WARMUP_CONCURRENCY` | 8 | Maximum simultaneous probes, 1–32 and at most the request budget |
+| `SERVER_BLOCKING_THREADS` | 20 | Compose ceiling shared by blocking API work |
+
+Check `/ready` for `warmupRequests`, `warmupConcurrency` and `admissionLimit`.
+The last value is zero before verification. The item and user APIs then share up to
+8 concurrent recommendations, growing by one after each 96 normally returned calls.
+Under continuous load the limit reaches 20 after 1,152 completions or 32 after 2,304 with a 32-thread executor.
+The increment interval is the request budget divided by the concurrency, rounded up.
+Once no recommendation is running or waiting for a slot, the next burst starts at
+the verified concurrency again. This runs on the blocking workers. Short bursts can
+spend longer in the queue.
+Client latency includes this wait. No graph or node deadline increases.
+
+A new graph starts a fresh ramp. Use both warmup settings at 1 for the serial behavior
+used by Standalone. Check [synchronized bursts and the fixed sweep](../benchmark/README.md#burst-validation)
+after changing settings. Probe traffic can be significant for expensive custom nodes.
+The [local stability retest](../benchmark/results/v0.2.3/burst/stability/README.md)
+reports the extra startup time and measures the first 100 simultaneous requests
+separately from sustained traffic.
+
+### New connections on Linux
+
+The rec-server container and the local-source overlay use the same launcher in
+both modes. With a soft file limit of at least 1,024, Bash temporarily opens
+descriptor 1,023 before it starts Java. The descriptor closes immediately.
+This prepares a table with at least 1,024 slots while the launcher has one thread.
+It leaves the file limit, request deadlines and graph configuration unchanged.
+
+If short bursts still stall, compare `FDSize` in `/proc/1/status` inside the
+container with the peak number of open files and sockets. Larger bursts can
+still grow the table. Check the client and any port forwarder separately.
+See the [descriptor experiments](../benchmark/results/v0.2.3/burst/descriptors/README.md)
+for a case where the delay occurred before requests reached rec-server.
+
 Container healthchecks intentionally use liveness to avoid a bootstrap dependency cycle. An external
-load balancer must use `/ready`, rather than interpreting a successful `/health` as recommendation
-readiness. rec-console's dependency health checks confirm control-plane availability, not this traffic gate.
+load balancer must use `/ready` for admission. A successful `/health` or rec-console
+dependency check establishes control-plane availability only.
 
 Rollback requires matching component refs and startup scripts: older servers do not implement the
 readiness endpoints. The Kafka envelope is unchanged.
