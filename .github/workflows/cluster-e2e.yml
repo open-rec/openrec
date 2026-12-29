@@ -1,6 +1,8 @@
 name: Cluster E2E
 
 on:
+  push:
+    branches: ['release/**']
   workflow_dispatch:
   schedule:
     - cron: '41 17 * * 6'

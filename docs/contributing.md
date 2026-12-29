@@ -24,23 +24,23 @@
 
 ```mermaid
 flowchart LR
-    PR[Pull request or branch push] --> Quality[Policy · syntax · Compose]
+    PR[Pull request or release branch push] --> Quality[Policy · syntax · Compose]
     Quality --> Build[Cross-repository build and tests]
-    Main[Matching push, schedule or manual dispatch] --> Standalone[Standalone E2E]
-    Schedule[Schedule or manual dispatch] --> Cluster[Cluster startup E2E on GitHub-hosted runner]
+    E2E[Release branch push, schedule or manual dispatch] --> Standalone[Standalone E2E]
+    E2E --> Cluster[Cluster startup E2E on GitHub-hosted runner]
     Tag[Version tag] --> Bundle[Validated release bundle + checksums]
     Bundle --> Verify[Verify organization and experiment lock] --> Publish[GitHub Release]
 ```
 
 | Workflow | Trigger | Runner | Coverage |
 |---|---|---|---|
-| `quality.yml` | Pull request or push to master or release branches | GitHub-hosted | Manifest, links, generated files, shell, Python DAGs, benchmark, evaluation, Compose, Java build/tests, Python/Flink/Spark feature parity |
-| `standalone-e2e.yml` | Selected paths on master or release branches, schedule, manual | GitHub-hosted | Complete standalone startup and recommendation acceptance |
-| `cluster-e2e.yml` | Schedule and manual | GitHub-hosted | Cluster startup, platform smoke, feature parity, warmup, recall diagnostics, ranked recommendations, Kafka ingestion |
+| `quality.yml` | Pull request or release branch push | GitHub-hosted | Manifest, links, generated files, shell, Python DAGs, benchmark, evaluation, Compose, Java build/tests, Python/Flink/Spark feature parity |
+| `standalone-e2e.yml` | Release branch push, schedule, manual | GitHub-hosted | Complete standalone startup and recommendation acceptance |
+| `cluster-e2e.yml` | Release branch push, schedule, manual | GitHub-hosted | Cluster startup, platform smoke, feature parity, warmup, recall diagnostics, ranked recommendations, Kafka ingestion |
 | `release.yml` | `v*` tag | GitHub-hosted | Version consistency, source and model archives, SHA-256 checksums, organization checks, GitHub Release |
 
 Cluster CI runs on a GitHub-hosted runner with constrained JVM heaps, reduced parallelism, and an
-explicit disk-space cleanup step. It runs on a schedule or by manual dispatch. It starts Kafka, HDFS, Hive, HBase, Spark, Flink, Airflow,
+explicit disk-space cleanup step. It runs on release branch pushes, on a schedule or by manual dispatch. It starts Kafka, HDFS, Hive, HBase, Spark, Flink, Airflow,
 Redis, Elasticsearch, monitoring, and all OpenRec applications together. Resource assumptions and
 failure diagnostics are documented in [CI](ci.md).
 

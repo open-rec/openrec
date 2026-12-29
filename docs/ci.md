@@ -7,8 +7,14 @@ designed for at least 16 CPU cores, 32 GiB RAM, and 100 GiB free storage, so its
 uses reduced development heaps, limits Compose build concurrency, and reduces Spark executor cores.
 These limits are CI acceptance sizing rather than production recommendations.
 
-Cluster workflow triggers remain limited to scheduled default-branch runs and
-maintainer-initiated manual dispatches because the job starts a large privileged Docker topology.
+A push to `release/**` starts Quality and both E2E workflows. Push the reviewed
+candidate once, then check the runs for its exact commit before using manual
+dispatch. Restrict release branch writes to maintainers because Cluster E2E
+starts a large Docker topology. Pull requests run Quality only.
+
+Merging the published branch into `master` does not launch another push build.
+Scheduled and manual E2E checks remain available. Version tags still trigger
+the separate publication workflow.
 
 ## Test ownership
 

@@ -5,17 +5,7 @@ on:
   schedule:
     - cron: '17 18 * * *'
   push:
-    branches: [master, 'release/**']
-    paths:
-      - 'standalone/**'
-      - 'platform/**'
-      - 'model/**'
-      - 'init/**'
-      - 'web/**'
-      - 'data/test/**'
-      - 'release/openrec.json'
-      - 'scripts/**'
-      - '.github/workflows/standalone-e2e.yml'
+    branches: ['release/**']
 
 permissions:
   contents: read
