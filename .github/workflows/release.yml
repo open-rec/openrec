@@ -55,11 +55,11 @@ jobs:
           python model/bundle.py pack
           python model/bundle.py --model-root "$RUNNER_TEMP/bootstrap" install dist/openrec-model-*.zip
 
-      - name: Verify public organization pages, experiments and default branches
+      - name: Verify release branches, organization pages and experiments
         working-directory: openrec/openrec
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/release/organization.py --remote
+        run: python3 scripts/release/organization.py --remote-release
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3

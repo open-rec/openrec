@@ -155,7 +155,45 @@ class OrganizationReleaseTest(unittest.TestCase):
         (self.root / "release/COMPONENTS.md").write_text("# OpenRec v1.2.30")
         self.assertEqual(len(org.audit(self.root, "distribution")), 2)
 
+    def candidate_api(self, path):
+        if "/git/ref/heads/" in path:
+            self.assertTrue(path.endswith("/heads/release/1.2.3"))
+            return {"object": {"sha": self.heads[path.split("/")[2]]}}
+        if "/contents/" in path:
+            name = path.split("/")[2]
+            expected = self.pin if name == "rec-algorithm" else self.heads[name]
+            self.assertTrue(path.endswith("?ref=" + expected))
+            if "/contents/VERSION?" in path:
+                return {"content": base64.b64encode(self.component_version.encode()).decode()}
+            path = path.split("?")[0] + "?ref=main"
+        return self.github(path)
+
+    def test_release_before_merge_reads_only_candidate_snapshots(self):
+        self.heads = {"openrec": self.commit, ".github": "a" * 40, "experiments": "b" * 40,
+                      "rec-algorithm": self.pin}
+        self.component_version = "1.2.3"
+        self.status = "diverged"
+        with patch.object(org, "api", self.candidate_api):
+            self.assertEqual(org.audit(self.root, "remote-release"), [])
+            for name in ("rec-algorithm", "openrec"):
+                previous = self.heads[name]
+                self.heads[name] = "e" * 40
+                with self.assertRaisesRegex(ValueError, name + "/release"):
+                    org.audit(self.root, "remote-release")
+                self.heads[name] = previous
+            self.lock["distribution_commit"] = "a" * 40
+            self.assertIn("distribution_commit", org.audit(self.root, "remote-release")[0])
+
+    def test_reused_component_needs_ancestry_on_default_branch(self):
+        self.heads = {name: self.commit for name in ("openrec", ".github", "experiments")}
+        self.component_version = "1.2.2"
+        with patch.object(org, "api", self.candidate_api):
+            self.assertEqual(org.audit(self.root, "remote-release"), [])
+            self.status = "diverged"
+            with self.assertRaisesRegex(ValueError, "rec-algorithm/main"):
+                org.audit(self.root, "remote-release")
+
     def test_gate_must_run_before_github_release(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertLess(workflow.index("organization.py --remote"), workflow.index("softprops/action-gh-release"))
+        self.assertLess(workflow.index("organization.py --remote-release"), workflow.index("softprops/action-gh-release"))
         self.assertIn("organization.py --distribution", (ROOT / "scripts/ci/validate.sh").read_text())
