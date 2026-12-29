@@ -2,6 +2,7 @@ services:
   prometheus:
     volumes:
       - ${OPENREC_PLATFORM_DIR:?}/monitoring/rec-server.yml:/etc/prometheus/scrape.d/rec-server.yml:ro
+      - ${OPENREC_PLATFORM_DIR:?}/monitoring/reliability.rules.yml:/etc/prometheus/rules.d/reliability.yml:ro
   grafana:
     environment:
       GF_SECURITY_ALLOW_EMBEDDING: "true"

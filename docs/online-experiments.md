@@ -1,8 +1,8 @@
 # Online A/B experiments
 
-Use the [v0.2.5 component set](../release/COMPONENTS.md) for both deployment modes.
-Use one console writer with persistent
-`REC_CONSOLE_DATA_DIR` and one rec-server instance. Keep management endpoints and the demo
+Use the [matching component set](../release/openrec.json) for both deployment modes.
+Keep service volumes persistent. [Replicated Cluster deployments](reliability.md)
+share a PostgreSQL control plane. Keep management endpoints and the demo
 inside a trusted environment. Supply a private `SERVING_GRAPH_TOKEN` to the three services.
 
 ## Run an A/A check
@@ -72,8 +72,12 @@ Standalone retains at most 10,000 rows for 24 hours in memory. Restarting loses 
 buffer. Cluster records decisions and terminal outcomes in the `experiment` Kafka topic with
 trace keys. The existing `event` stream carries behaviors. Flink or Spark writes UTC partitions
 under `/openrec/hive/experiment/dt=YYYY-MM-DD`. Spark resolves behavior mutations before joining.
-Monitor delivery failures with `openrec_experiment_delivery_total`. The asynchronous publisher
-has a bounded queue and no durable local outbox.
+In Cluster, each rec-server commits decision and outcome rows to a private SQLite outbox
+before asynchronous delivery. It deletes a batch only after all Kafka acknowledgements.
+A replay after a crash may repeat a message. The analysis job deduplicates by trace and kind.
+Monitor `openrec_experiment_delivery_total`, `openrec_experiment_outbox_pending` and
+`openrec_experiment_outbox_lost`. A full or unavailable disk can still lose a fact.
+Check every replica before interpreting the report.
 
 End enrollment explicitly. Only a completed Cluster comparison can qualify for manual promotion.
 The report waits 35 minutes for feedback and one extra hour for late data. Checks include active
@@ -83,15 +87,25 @@ input watermarks before confirming. Promotion routes all eligible users in that 
 **撤销推广** removes that scoped route and returns traffic to its ordinary routing policy.
 There is no automatic winner selection.
 
+## Wait for a published plan
+
+In replicated Cluster mode the experiment page shows how many servers have applied
+the published plan. Refresh after a change. Before collecting a comparison, verify
+`GET /api/experiments` returns `synced=true` and the intended active ID. When
+`replicaSync` is present, wait for `matched == total`. An unreachable replica
+contributes to `unavailable` and cannot count as synchronized. The check reads
+each configured instance outside the publication lock. It measures the current
+plan generation, independently of recommendation readiness and fact delivery.
+
 ## Operational recovery
 
-The console stores immutable per-revision graph snapshots, audit entries and batch reports
-under `REC_CONSOLE_DATA_DIR/experiments`. A rec-server restart clears its active plans. Until
-restored, ordinary requests use the server's available routes and the demo omits inactive IDs.
-Choose **恢复生效计划** on an affected experiment to revalidate all previously live plans on an
-empty instance. Missing named Runtime publications can be reloaded from the console's graph
-history. A changed checksum blocks activation. A detected interruption blocks promotion on
-that revision. Use a new revision after correcting the issue.
+The console stores revision snapshots, audit entries, pending intents and batch reports in
+SQLite for Standalone or PostgreSQL for Cluster. Rec-server restores its published plans and
+routing on restart. Verify `/ready` and the [runtime revision](reliability.md#upgrade-and-verify)
+on each replica. A fresh database during an upgrade may require restoring named graphs from
+console history and selecting **恢复生效计划**. Activation checks the expected checksum and
+generation. Investigate interrupted revisions and delivery loss before any promotion.
+Backlog, reported losses or unreachable fact replicas block confirmation.
 
 The console API uses `POST /api/experiments` for creation and
 `POST /api/experiments/{ab_id}/actions` for state changes. Reuse the same `key` on retries.

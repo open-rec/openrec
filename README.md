@@ -18,15 +18,15 @@ Maven 3.9+, Python 3, curl and rsync. The sample runs on CPU.
 
 <!-- openrec:release -->
 ```bash
-git clone --branch v0.2.5 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
+git clone --branch v0.2.6 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
 ./standalone/start.sh
 ```
 
-**[v0.2.5](https://github.com/open-rec/openrec/releases/tag/v0.2.5)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.5/release/VALIDATION.md)
+**[v0.2.6](https://github.com/open-rec/openrec/releases/tag/v0.2.6)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.6/release/VALIDATION.md)
 
-Run an online A/B test with two versioned serving graphs. Preview either group in the Web Demo, then compare attributed exposures and clicks in the console.
+Restore serving graphs and A/B experiments after a restart. Cluster can run two replicas of each application and replay pending experiment records when Kafka recovers.
 <!-- /openrec:release -->
 
 Open the [Web Demo](http://127.0.0.1:12345), select a user and click a movie.
@@ -51,6 +51,7 @@ Use a trusted development network for the sample ports and credentials.
 | Goal | Guide |
 |---|---|
 | Check serving, the UI and rollback | [Autotest](autotest) · [Readiness](docs/recommendation-readiness.md) |
+| Run two application replicas and test failover | [Availability and recovery](docs/reliability.md) |
 | Compare complete ranked lists on public datasets | [Evaluation](evaluation) · [Quality studies](docs/validation.md#evaluation) |
 | Find saturation and compare releases within a mode | [Benchmark](benchmark) · [Performance reports](docs/validation.md#benchmark) |
 | Supply your own inputs | [Initialization](docs/initialization.md) · [Feature catalog and models](model) |

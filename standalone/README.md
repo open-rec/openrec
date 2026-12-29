@@ -6,28 +6,39 @@ Hot and New both read published Elasticsearch snapshots. An item push can change
 Redis entity, but it cannot add an item to the New board. Rebuild and import the
 recall table to update the board. Standalone never reads the Cluster live index.
 
-The standalone console provides monitoring, entity diagnostics and serving graph
-management. The quick start needs no Kafka, Spark, Airflow or rank-engine.
+The standalone console provides monitoring, entity diagnostics, A/B experiments and
+serving graph management. The quick start needs no Kafka, Spark, Airflow or rank-engine.
 
 ```mermaid
 flowchart LR
-    User[User or application] --> Web[Web Demo or SDK]
-    Web --> API[rec-server<br/>standalone profile]
-
-    subgraph Storage[bigdata-platform standalone]
-        Redis[(Redis<br/>entities · events · exposure filters)]
-        ES[(Elasticsearch<br/>recall and vector indexes)]
+    App["Web Demo · SDK"] -->|recommend · push| API
+    subgraph Local["Standalone · one instance per service"]
+      API["rec-server · 13579<br/>Item and user DAGs"]
+      Console["rec-console · 8095<br/>Experiments and diagnostics"]
+      Console -->|publish| API
+      Console --- Meta[("SQLite<br/>Console metadata")]
+      API --- State[("SQLite<br/>Runtime snapshots")]
     end
-
-    API <-->|entities · behavior · filters| Redis
-    API -->|recall · vector queries| ES
-    API -->|recommendations| Web
-
-    Source[Entity and event data] --> Algorithm[rec-algorithm<br/>local mode]
-    Source -->|online entities and behavior| Redis
-    Algorithm --> Dataset[Recall datasets]
-    Dataset --> ES
+    API <-->|entities · behavior · filters| Redis[(Redis)]
+    API -->|recall · Hot · New| ES[("Elasticsearch<br/>Published snapshots")]
+    Source["Sample or application data"] --> Loader["Local algorithms<br/>and import"]
+    Loader --> Redis
+    Loader --> ES
+    Monitor["Prometheus · Grafana"] -. metrics .-> API
+    classDef app fill:#dcf1ff,stroke:#267a9a,color:#133452
+    classDef state fill:#e2f5eb,stroke:#278565,color:#104532
+    class API,Console app
+    class Meta,State,Redis,ES state
 ```
+
+[Download the Standalone architecture diagram](doc/openrec_standalone.jpg)
+
+The services recover independently. Keep both service volumes when recreating
+containers. The server restores the published runtime, then verifies item and user
+recommendations before admitting traffic. The console restores publication and
+experiment metadata. In-memory experiment observations reset on restart. This
+mode has a single serving process and a restart can interrupt requests.
+See [recovery and backup](../docs/reliability.md).
 
 The diagram is deployment-level. The recall, filtering, combination, and operation nodes inside
 `rec-server` are documented in the rec-server serving DAG and are intentionally not repeated here.
@@ -114,9 +125,9 @@ The Web Demo starts only after readiness and the recall-node/Rank/Kafka smoke ch
 Recall availability uses pre-selection `recallDiagnostics`; final results need not cover every channel.
 Smoke response bodies are recorded in `.runtime/logs/recommendation.log`.
 
-If you [restart rec-server alone](../docs/recommendation-readiness.md#restarting-rec-server-alone),
-repeat warmup for both item and user recommendations. Otherwise the user route can still
-return 503 after the default item graph is ready.
+Standalone uses embedded SQLite for the server runtime and console metadata. Service volumes
+retain both databases. Restart warmup covers default item and user recommendations. Reapply
+[custom samples](../docs/recommendation-readiness.md#restarting-rec-server-alone) after restart.
 
 GitHub's standalone functional acceptance uses `RECOMMEND_DEADLINE_MS=10000` and
 `OPENREC_GRAPH_NODE_TIMEOUT_MS=1000`, matching cluster CI's shared-runner budgets. To reproduce
@@ -189,7 +200,7 @@ working directory:
 ```shell
 cd openrec
 ./init/tools/ensure-model-artifacts.sh
-java -cp init/target/rec-example-init-0.2.5-jar-with-dependencies.jar \
+java -cp init/target/rec-example-init-0.2.6-jar-with-dependencies.jar \
   com.openrec.example.InitServingData standalone \
   127.0.0.1 6380 127.0.0.1 9200 elastic 'openrec-es-password'
 cd ..
@@ -268,7 +279,7 @@ result includes its recall channel and score.
 ```shell
 cd openrec/web
 mvn clean package -DskipTests
-java -jar target/rec-example-web-0.2.5.jar
+java -jar target/rec-example-web-0.2.6.jar
 ```
 
 Open `http://127.0.0.1:12345`.

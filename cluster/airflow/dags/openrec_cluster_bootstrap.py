@@ -25,7 +25,7 @@ if str(dag_file.parent) not in sys.path:
 
 from openrec_workflows import dag_metadata, probe_channels
 
-REC_SERVER = "rec-server"
+from openrec_workflows.endpoints import RANK_ENGINE, REC_CONSOLE, SERVER_HOST as REC_SERVER
 # This sample has item-CF, content and vector entries in the bundled scene_0 data.
 # Persisted user_0 clicks may instead contain previous daily-acceptance fixtures.
 SMOKE_TRIGGER_ITEMS = ["item_3675"]
@@ -177,7 +177,7 @@ def openrec_cluster_bootstrap():
 
     @task(retries=10, retry_delay=timedelta(seconds=10))
     def rank_engine_ready():
-        response = _request("http://rank-engine:8123/health")
+        response = _request(RANK_ENGINE + "/health")
         data = response.get("data") or {}
         # Current rank-engine returns HTTP 503 while unready. Check the body as
         # well for
@@ -198,7 +198,7 @@ def openrec_cluster_bootstrap():
 
     @task(retries=10, retry_delay=timedelta(seconds=10))
     def rec_console_ready():
-        _request("http://rec-console:8095/health")
+        _request(REC_CONSOLE + "/health")
 
     @task(retries=6, retry_delay=timedelta(seconds=10))
     def recommendation_warmup():

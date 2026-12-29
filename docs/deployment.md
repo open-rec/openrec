@@ -15,7 +15,8 @@ Run commands from the distribution root after checking out the components. Keep 
 | Processing | Local loader and algorithms | Spark/Flink streaming and Spark batch jobs |
 | Recall release | Local import to Elasticsearch aliases | Airflow + Spark + rec-console validation and activation |
 | Ranking | Model scoring bypassed by default | Trained, evaluated, versioned rank models |
-| Control plane | Monitoring, entities, serving graph | Full graph, recall, Airflow, analytics, model, and experiment operations |
+| Control plane | Monitoring, entities, experiments and serving graph | Full graph, recall, Airflow, analytics, model, and experiment operations |
+| Runtime metadata | Embedded SQLite volumes | [Shared PostgreSQL and optional application replicas](reliability.md) |
 | Required host resources | Developer workstation | Dedicated integration host or CI runner |
 
 Use a separate host or stop standalone before switching modes. After the [component checkout](../README.md#quick-start), start the cluster on a host sized for the [full platform](../cluster).

@@ -3,6 +3,11 @@ volumes:
     name: openrec-dag-config
 
 services:
+  postgresql:
+    environment:
+      POSTGRES_DB: openrec
+      APP_DB_USER: ${OPENREC_METADATA_USER:-openrec}
+      APP_DB_PASSWORD: ${OPENREC_METADATA_PASSWORD:-openrec-dev-change-me}
   elasticsearch:
     cpuset: "${OPENREC_CLUSTER_ES_CPUSET:-}"
   redis:

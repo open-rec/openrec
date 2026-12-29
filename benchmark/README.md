@@ -3,7 +3,9 @@
 Measure a running **standalone** or **cluster** deployment using the bundled sample data.
 The driver increases concurrency to find where adding clients stops improving valid throughput.
 The ordinary driver only needs Python 3.9+ and Bash.
-See the [v0.2.3 candidate measurements](results/v0.2.3/README.md),
+See the [v0.2.6 development comparison](results/v0.2.6-dev/README.md),
+[mixed Cluster traffic during publication](../docs/reliability-acceptance.md),
+[v0.2.3 candidate measurements](results/v0.2.3/README.md),
 [Cluster burst validation](results/v0.2.3/burst/README.md),
 [Cluster endurance validation](results/v0.2.3/endurance/README.md),
 [earlier v0.2.3 development studies](results/v0.2.3-dev/README.md),

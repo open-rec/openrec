@@ -14,6 +14,7 @@ if str(dag_file.parent) not in sys.path:
     sys.path.append(str(dag_file.parent))
 
 from openrec_workflows import dag_metadata
+from openrec_workflows.endpoints import REC_CONSOLE
 
 
 @dag(
@@ -33,7 +34,7 @@ def rollback_model():
                 "scene": conf.get("scene", params["scene"]),
                 "target_version": conf.get("target_version") or params.get("target_version") or None}
         request = urllib.request.Request(
-            "http://rec-console:8095/api/models/releases/rollback",
+            REC_CONSOLE + "/api/models/releases/rollback",
             data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(request, timeout=90) as response:
             result = json.loads(response.read())

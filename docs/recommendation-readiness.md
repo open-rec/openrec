@@ -19,9 +19,9 @@ server API. Airflow receives `SERVING_GRAPH_TOKEN` from the platform Compose env
 this value consistent with rec-server when overriding it. The internal POST is authenticated and
 returns 202; `/ready` reports progress and returns 503 until verification succeeds.
 
-Both launchers warm the default item and user graphs. Restarting rec-server alone discards
-the samples supplied by the launcher. Its built-in fixture warmup covers only the default
-item graph, so `/ready` can return 200 while user recommendations still return 503.
+Both launchers configure automatic restart warmup for the default item and user graphs.
+A restart discards additional samples sent by POST. Reapply them on every replica before
+serving custom routes. In [HA mode](reliability.md), check readiness per instance.
 
 ## Restarting rec-server alone
 

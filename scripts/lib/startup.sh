@@ -130,6 +130,14 @@ openrec_start_embedding() {
   die "vLLM embedding service did not become ready"
 }
 
+openrec_compose_apps() {
+  if [[ "$MODE" == cluster && "${OPENREC_HA:-false}" == true ]]; then
+    python3 "${SCRIPT_DIR}/ha/compose.py" "$@"
+  else
+    docker compose -f "${SCRIPT_DIR}/docker-compose.yml" "$@"
+  fi
+}
+
 openrec_start_apps() {
   local -a options=()
   note "Starting ${MODE} application containers"
@@ -138,7 +146,7 @@ openrec_start_apps() {
     openrec_start_local_source "$MODE"
   else
     if [[ "$MODE" == cluster ]]; then options+=(--wait-timeout 300); fi
-    docker compose -f "${SCRIPT_DIR}/docker-compose.yml" up -d --build --wait "${options[@]}"
+    openrec_compose_apps up -d --build --wait "${options[@]}"
   fi
 }
 
@@ -172,7 +180,7 @@ openrec_start_web() {
   if command -v setsid >/dev/null 2>&1; then launch+=(setsid); fi
   if [[ "$MODE" == cluster ]]; then attempts=90; fi
   port_in_use 12345 && die "Web Demo port 12345 is already occupied"
-  "${launch[@]}" "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.5.jar" \
+  "${launch[@]}" "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.6.jar" \
     --server.port=12345 "$@" 9>&- </dev/null >"${LOG_DIR}/web.log" 2>&1 &
   pid=$!
   echo "$pid" >"${STATE_DIR}/web.pid"

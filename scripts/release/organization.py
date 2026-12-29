@@ -128,6 +128,16 @@ def check_project_links(projects, read):
     return errors
 
 
+def sync_architecture(profile, standalone, cluster):
+    """Keep the deployment charts in the organization guide aligned with the distribution."""
+    chart = re.compile(r"`{3}mermaid\nflowchart .*?\n`{3}", re.DOTALL)
+    small, large = chart.findall(standalone), chart.findall(cluster)
+    if len(small) != 1 or len(large) != 2 or len(chart.findall(profile)) != 3:
+        raise ValueError("expected Standalone, Cluster and replicated Cluster diagrams")
+    diagrams = iter(small + large)
+    return chart.sub(lambda match: next(diagrams), profile)
+
+
 def audit(root, mode):
     version = (root / "VERSION").read_text().strip()
     manifest = json.loads((root / "release/openrec.json").read_text())
@@ -177,6 +187,19 @@ def audit(root, mode):
                 changes[local_path(name, path)] = updated
             else:
                 errors.append(f"{name}/{path} is out of sync with v{version}")
+    if mode != "distribution":
+        path = "profile/architecture.md"
+        profile = read(".github", path)
+        try:
+            updated = sync_architecture(profile, read("openrec", "standalone/README.md"),
+                                        read("openrec", "cluster/README.md"))
+            if updated != profile:
+                if mode == "write":
+                    changes[local_path(".github", path)] = updated
+                else:
+                    errors.append(f".github/{path} deployment diagrams are out of sync")
+        except ValueError as exc:
+            errors.append(f".github/{path}: {exc}")
     if mode == "write" and not errors:
         for path, content in changes.items():
             path.write_text(content, encoding="utf-8")

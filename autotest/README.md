@@ -155,3 +155,44 @@ from `autotest/`. Default pytest discovery includes offline tests only.
 
 The [historical validation notes](history) came from the former `auto-test` repository.
 Their local report paths describe those original runs. Use a new run to evaluate the current checkout.
+
+## Reliability
+
+Run from the distribution root. Build current component images and the distribution JARs
+first. The suite uses Docker Compose, random loopback ports and a unique project for each
+run. It stops and kills only services in that project and removes its volumes on exit.
+
+```bash
+./scripts/ci/build-components.sh
+python3 autotest/run.py cluster --suite reliability
+OPENREC_RELIABILITY_DATA=1 python3 autotest/run.py cluster --suite reliability
+```
+
+The first command after the build starts two real rec-server processes, HAProxy, PostgreSQL,
+Elasticsearch and Redis. It verifies publication, database outage behavior, failover and
+restart. The extended run needs the default data and model bundle prepared by Cluster startup.
+It also starts two ranking services, two consoles and one disposable Kafka broker. It verifies ranked item and user
+responses after failures, shared model publication, console history, graph convergence and outbox replay after Kafka downtime and a JVM crash.
+It does not run the streaming and batch stack. The elapsed times printed by polling checks
+are observations from that run, not guarantees of uninterrupted service.
+
+Use `OPENREC_TEST_JAVA_IMAGE`, `OPENREC_TEST_ES_IMAGE`, `OPENREC_TEST_KAFKA_IMAGE`, `OPENREC_TEST_RANK_IMAGE` or
+`OPENREC_TEST_CONSOLE_IMAGE` for local image tags. The JVM uses the current JARs and the
+Python services mount current sources. Their images must contain compatible dependencies.
+
+### Cluster attribution
+
+Use a disposable Cluster with the default fixture, no active experiments,
+Spark streaming and the algorithm runner. Run from the distribution root after
+installing the autotest dependencies.
+
+```bash
+cd autotest
+python3 -m pytest integration/test_ha_attribution.py --mode cluster --artifacts .runtime/attribution
+```
+
+The test creates a cohort-limited experiment, waits for replica convergence, requests
+24 lists, retries clicks, injects an unrelated request ID and verifies the Spark
+report before stopping the experiment. This test writes real history. It leaves
+the brokers and services running. The separate reliability suite injects outages
+in a temporary deployment.

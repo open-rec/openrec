@@ -33,5 +33,7 @@ openrec_initialize() {
     fi
 
     export RECOMMEND_WARMUP_USER_ID="${smoke_user}"
+    export RECOMMEND_WARMUP_ITEM_QUERY="${smoke_item_query}"
+    export RECOMMEND_WARMUP_USER_QUERY="${smoke_user_query}"
     export RECOMMEND_WARMUP_SCENE="${smoke_scene}"
 }

@@ -21,6 +21,15 @@ from openrec_test.endpoints import origin
 
 
 class FixtureSampleTests(unittest.TestCase):
+    def test_reliability_never_starts_or_stops_examples(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            args = argparse.Namespace(suite="reliability", workspace=Path(temporary))
+            cases = run.plan(args)
+            self.assertEqual(["reliability"], [key for key, _ in cases])
+            self.assertEqual(str(args.workspace), cases[0][1][-1])
+            self.assertTrue(cases[0][1][1].endswith("reliability.py"))
+
+
     def test_demo_history_supplies_both_scenes_before_daily_recall(self):
         server = Mock()
         server.request.return_value = {"status": True, "code": 200}

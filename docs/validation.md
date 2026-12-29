@@ -4,6 +4,9 @@
 
 Choose a disposable deployment. Regression tests can change serving data, replay needs held-out events and the load generator can saturate the service.
 
+See [application availability acceptance](reliability-acceptance.md) for the
+Standalone restore, Cluster fault injection, daily publication and attribution checks.
+
 ## Autotest
 
 Run the smoke suite against a running, isolated sample deployment. Pick the command that

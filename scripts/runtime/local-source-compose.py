@@ -18,8 +18,8 @@ def generate(workspace, state, mode):
             "entrypoint": ["/bin/bash", "/opt/openrec/docker-entrypoint.sh"],
             "volumes": [
                 mount(workspace / "rec-server/docker-entrypoint.sh", "/opt/openrec/docker-entrypoint.sh"),
-                mount(build / "rec-server/server/target/rec-server-0.2.5.jar", "/opt/openrec/rec-server.jar"),
-                mount(build / "rec-server/contrib/target/rec-contrib-0.2.5.jar", "/opt/openrec/plugins/rec-contrib.jar"),
+                mount(build / "rec-server/server/target/rec-server-0.2.6.jar", "/opt/openrec/rec-server.jar"),
+                mount(build / "rec-server/contrib/target/rec-contrib-0.2.6.jar", "/opt/openrec/plugins/rec-contrib.jar"),
             ],
         },
         "rec-console": {"volumes": [

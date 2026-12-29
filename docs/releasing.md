@@ -32,7 +32,7 @@ this distribution, including unchanged components at their existing versions.
 python3 scripts/release/organization.py --write
 python3 scripts/release/organization.py --distribution
 git diff -- README.md
-git -C ../.github diff -- profile/README.md profile/README.zh-CN.md
+git -C ../.github diff -- profile/README.md profile/README.zh-CN.md profile/architecture.md
 ```
 
 3. Merge the tested component commits and distribution changes to their respective
@@ -50,6 +50,11 @@ python3 scripts/release/organization.py
 4. Review and merge the bilingual profile changes and the experiment lock in
    their own repositories. Wait for experiment CI. If the distribution SHA
    changes, refresh the lock against the final commit before proceeding.
+
+The write step copies the Standalone, Cluster and replicated Cluster flowcharts
+from the two deployment guides to the organization architecture page. Review the
+surrounding explanations and regenerate the corresponding JPEG exports when the
+topology changes. Local and remote organization checks compare all three charts.
 
 ## Verify the organization
 

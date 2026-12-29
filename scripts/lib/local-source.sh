@@ -34,6 +34,6 @@ openrec_start_local_source() {
   fi
   python3 "${WORKSPACE}/openrec/scripts/runtime/local-source-compose.py" \
     "${WORKSPACE}" "${STATE_DIR}" "${mode}"
-  docker compose -f "${SCRIPT_DIR}/docker-compose.yml" \
+  openrec_compose_apps \
     -f "${STATE_DIR}/local-source.json" up -d --no-build --pull never --wait --wait-timeout 300
 }

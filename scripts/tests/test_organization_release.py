@@ -57,6 +57,15 @@ class OrganizationReleaseTest(unittest.TestCase):
             file = self.root.parent / name / path
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(content)
+        chart = chr(96) * 3 + "mermaid\nflowchart LR\n    A --> {}\n" + chr(96) * 3
+        for name, path, modes in (("openrec", "standalone/README.md", ("Local",)),
+                                  ("openrec", "cluster/README.md", ("Cluster", "HA")),
+                                  (".github", "profile/architecture.md", ("Local", "Cluster", "HA"))):
+            text = "\n".join(chart.format(mode) for mode in modes)
+            self.pages[name, path] = text
+            file = self.root.parent / name / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
         self.lock = org.expected_lock(self.root, self.manifest, self.commit)
         self.status = "ahead"
         for target, kwargs in ((org, {"api": self.github}), (org.subprocess, {"check_output": lambda *a, **k: self.commit})):
@@ -82,6 +91,18 @@ class OrganizationReleaseTest(unittest.TestCase):
 
     def test_remote_accepts_pinned_ancestors_and_excludes_archives(self):
         self.assertEqual(org.audit(self.root, "remote"), [])
+
+    def test_stale_deployment_diagram_blocks_release_and_can_be_synced(self):
+        key = (".github", "profile/architecture.md")
+        source = self.pages[key]
+        self.pages[key] = source.replace("HA", "Stale")
+        self.assertIn("deployment diagrams", org.audit(self.root, "remote")[0])
+        local = self.root.parent.joinpath(*key)
+        local.write_text("Keep this introduction\n" + self.pages[key])
+        self.assertEqual(org.audit(self.root, "write"), [])
+        self.assertEqual(local.read_text(), "Keep this introduction\n" + source)
+        self.pages[key] = ""
+        self.assertIn("expected Standalone", org.audit(self.root, "remote")[0])
 
     def test_each_stale_landing_page_blocks_publication_even_when_local_is_current(self):
         for key in org.PAGES:

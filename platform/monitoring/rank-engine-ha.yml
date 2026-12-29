@@ -1,0 +1,5 @@
+scrape_configs:
+  - job_name: rank-engine
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["rank-engine:8123", "rank-engine-peer:8123"]
