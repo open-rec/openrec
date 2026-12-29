@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.6 — 2026-12-29
+
+- Restore verified serving graphs, experiment plans and console history with SQLite on Standalone and PostgreSQL in Cluster.
+- Offer two application replicas per service in Cluster, with separate readiness checks, model synchronization and per-instance monitoring.
+- Recover pending experiment facts after Kafka outages and display experiment plan convergence in the console.
+- Reject stale configuration changes and add optional admission limits without changing recommendation policies.
+- Exercise failover, delivery and mixed traffic during daily publication. Check organization architecture diagrams before release.
+
 ## 0.2.5 — 2026-12-29
 
 - Run online A/B experiments with stable IDs, scoped traffic, versioned graphs and read-only Web Demo previews.

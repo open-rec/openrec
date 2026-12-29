@@ -14,14 +14,15 @@ import unittest
 SOURCE = Path(__file__).resolve().parents[2] / "cluster/airflow/dags/openrec_cluster_bootstrap.py"
 with patch.object(sys, "path", [str(SOURCE.parent), *sys.path]):
     from openrec_workflows import probe_channels
+    from openrec_workflows.endpoints import SERVER_HOST
 
 tree = ast.parse(SOURCE.read_text())
 selected = [node for node in tree.body
             if isinstance(node, ast.FunctionDef) and node.name in {"_validate_recall_channels", "_recommendation_request"}
             or isinstance(node, ast.Assign) and any(
-                isinstance(target, ast.Name) and target.id in {"REQUIRED_RECALL_CHANNELS", "SMOKE_TRIGGER_ITEMS", "REC_SERVER"}
+                isinstance(target, ast.Name) and target.id in {"REQUIRED_RECALL_CHANNELS", "SMOKE_TRIGGER_ITEMS"}
                 for target in node.targets)]
-namespace = {"_recall_counts": lambda: {"total": 100}, "probe_channels": probe_channels}
+namespace = {"REC_SERVER": SERVER_HOST, "_recall_counts": lambda: {"total": 100}, "probe_channels": probe_channels}
 exec(compile(ast.Module(body=selected, type_ignores=[]), str(SOURCE), "exec"), namespace)
 
 
@@ -65,10 +66,11 @@ class ClusterRecallValidationTest(unittest.TestCase):
         calls = []
 
         def request(url, **kwargs):
+            self.assertTrue(url.startswith("http://openrec-gateway:13579/"))
             calls.append(kwargs)
             return {"ready": True}
 
-        scope = {**namespace, "os": os, "_request": request}
+        scope = {**namespace, "REC_SERVER": "openrec-gateway", "os": os, "_request": request}
         exec(compile(ast.Module(body=[function], type_ignores=[]), str(SOURCE), "exec"), scope)
         scope["recommendation_warmup"]()
         self.assertEqual({sample["targetType"] for sample in calls[0]["body"]}, {"item", "user"})

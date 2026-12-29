@@ -1,5 +1,6 @@
 """Regression coverage for relocated workflow entry points and release packaging."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -20,9 +21,9 @@ class DistributionPathsTest(unittest.TestCase):
             root = workspace / "openrec"
             for name in ("scripts/ci", "scripts/lib", "init", "web"):
                 (root / name).mkdir(parents=True)
-            for name in ("rec-server", "sdk/java-client", "sdk/testdata"):
+            for name in ("rec-server", "sdk/java-client", "sdk/testdata", "data-processor"):
                 (workspace / name).mkdir(parents=True)
-            for name in ("rec-server/pom.xml", "sdk/java-client/pom.xml"):
+            for name in ("rec-server/pom.xml", "sdk/java-client/pom.xml", "data-processor/pom.xml"):
                 (workspace / name).touch()
             fixture = '{"data":{"results":[]}}\n'
             (workspace / "sdk/testdata/recommend.json").write_text(fixture)
@@ -33,7 +34,7 @@ class DistributionPathsTest(unittest.TestCase):
   case "$2" in
     */rec-server/pom.xml)
       mkdir -p "${BUILD_ROOT}/rec-server/contrib/target"
-      touch "${BUILD_ROOT}/rec-server/contrib/target/rec-contrib-0.2.5.jar" ;;
+      touch "${BUILD_ROOT}/rec-server/contrib/target/rec-contrib-0.2.6.jar" ;;
     */sdk/java-client/pom.xml)
       (cd "$(dirname "$2")" && cmp ../testdata/recommend.json "${WORKSPACE}/sdk/testdata/recommend.json") ;;
   esac
@@ -42,6 +43,7 @@ class DistributionPathsTest(unittest.TestCase):
             result = subprocess.run(["bash", str(root / "scripts/ci/build-components.sh")],
                                     cwd=temporary, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            self.assertTrue((root / ".runtime/ci-build/data-processor/pom.xml").is_file())
             self.assertEqual((root / ".runtime/ci-build/sdk/testdata/recommend.json").read_text(), fixture)
 
     def test_workflow_local_entry_points_resolve_from_working_directory(self):
@@ -83,6 +85,12 @@ class DistributionPathsTest(unittest.TestCase):
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / name, target)
+            # Test immutable packaging independently of the development branch refs.
+            manifest_path = root / "release/openrec.json"
+            manifest = json.loads(manifest_path.read_text())
+            for component in manifest["components"].values():
+                component["ref"] = "a" * 40
+            manifest_path.write_text(json.dumps(manifest))
             (root / "README.md").write_text("# Packaging fixture\n")
             def git(*args):
                 subprocess.run(["git", "-C", str(root), *args], check=True,

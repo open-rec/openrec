@@ -28,7 +28,8 @@ public class LanguageEmbeddingIntegrationTest {
         String alias = scene + "-query-title-emb-index";
         String scheduled = "openrec-title-scheduled-it-" + UUID.randomUUID();
         Path input = Files.createTempFile("openrec-language-init-", ".csv");
-        ElasticsearchClient es = EsUtil.getEs("127.0.0.1", 9200, "elastic",
+        int port = Integer.parseInt(System.getenv().getOrDefault("OPENREC_TEST_ES_PORT", "9200"));
+        ElasticsearchClient es = EsUtil.getEs("127.0.0.1", port, "elastic",
             System.getenv().getOrDefault("ELASTIC_PASSWORD", "openrec-es-password"));
         try {
             try (CSVPrinter printer = new CSVPrinter(Files.newBufferedWriter(input),

@@ -38,6 +38,7 @@ PYTHON
 
 docker compose -f standalone/docker-compose.yml config --quiet
 docker compose -f cluster/docker-compose.yml config --quiet
+python3 cluster/ha/compose.py config --quiet
 
 generated_pattern='(^|/)(target|node_modules|__pycache__|\.pytest_cache|\.runtime)(/|$)|\.(class|iml|iws|pyc)$|(^|/)\.env$'
 if git ls-files | grep -Eq "${generated_pattern}"; then

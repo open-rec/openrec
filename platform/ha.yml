@@ -1,0 +1,11 @@
+services:
+  airflow-scheduler:
+    environment:
+      OPENREC_APP_GATEWAY: openrec-gateway
+  airflow-dag-processor:
+    environment:
+      OPENREC_APP_GATEWAY: openrec-gateway
+  prometheus:
+    volumes:
+      - ${OPENREC_PLATFORM_DIR:?}/monitoring/rec-server-ha.yml:/etc/prometheus/scrape.d/rec-server.yml:ro
+      - ${OPENREC_PLATFORM_DIR:?}/monitoring/rank-engine-ha.yml:/etc/prometheus/scrape.d/rank-engine.yml:ro

@@ -16,6 +16,9 @@ export COMPOSE_PATH_SEPARATOR=:
 export COMPOSE_FILE="$base/docker-compose.yml:$here/monitoring.yml"
 if [[ "$mode" == cluster ]]; then
   COMPOSE_FILE+=":$here/cluster.yml"
+  if [[ "${OPENREC_HA:-false}" == true ]]; then
+    COMPOSE_FILE+=":$here/ha.yml"
+  fi
   export AIRFLOW_DAGS_PATH="$here/../cluster/airflow/dags"
 else
   COMPOSE_FILE+=":$here/standalone.yml"

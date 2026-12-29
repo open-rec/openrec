@@ -1,0 +1,715 @@
+{
+  "settings": {
+    "protocol": "item-v1",
+    "fixture": {
+      "user.csv": {
+        "rows": 10000,
+        "sha256": "ce41c960ec3e9e9bf2f7d12e9f1b3805ed33da4cb041dc7ecb5fd173b638026e"
+      },
+      "item.csv": {
+        "rows": 10000,
+        "sha256": "2a990149c7715221ba57e4408574ce38b416b86bbdce9c0c27a64cefcef8643b"
+      },
+      "event.csv": {
+        "rows": 143488,
+        "sha256": "1a87235df272c18bae51f49d1522141403954df354724a25acffc97d0d4c8eff"
+      }
+    },
+    "scene": "scene_0",
+    "top_k": 12,
+    "user_pool": 3401,
+    "schedule": [
+      1,
+      8,
+      20,
+      32
+    ],
+    "fixed": true,
+    "requests_per_level": 1200,
+    "warmup_per_level": 240,
+    "socket_timeout_seconds": 6.0
+  },
+  "runs": [
+    {
+      "mode": "standalone",
+      "distribution": "0.2.6-dev",
+      "rec_server_ref": "develop/0.2.6",
+      "started_utc": "2026-12-29T03:41:12.450274+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 29.23,
+          "p50_ms": 33.9,
+          "p95_ms": 37.347,
+          "p99_ms": 40.101
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 184.05,
+          "p50_ms": 41.849,
+          "p95_ms": 56.714,
+          "p99_ms": 68.702
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 212.64,
+          "p50_ms": 91.729,
+          "p95_ms": 120.934,
+          "p99_ms": 136.196
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 211.56,
+          "p50_ms": 148.933,
+          "p95_ms": 178.106,
+          "p99_ms": 190.827
+        }
+      ]
+    },
+    {
+      "mode": "cluster",
+      "distribution": "0.2.5",
+      "rec_server_ref": "dd96001555317b6e6d2c8e3427f203524743a372",
+      "started_utc": "2026-12-29T03:42:25.773047+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 26.94,
+          "p50_ms": 36.403,
+          "p95_ms": 42.004,
+          "p99_ms": 45.706
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 179.27,
+          "p50_ms": 43.096,
+          "p95_ms": 56.939,
+          "p99_ms": 64.141
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 205.83,
+          "p50_ms": 95.189,
+          "p95_ms": 123.077,
+          "p99_ms": 179.474
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 210.03,
+          "p50_ms": 150.684,
+          "p95_ms": 180.444,
+          "p99_ms": 191.558
+        }
+      ]
+    },
+    {
+      "mode": "cluster",
+      "distribution": "0.2.6-dev",
+      "rec_server_ref": "develop/0.2.6",
+      "started_utc": "2026-12-29T03:43:43.063047+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 25.52,
+          "p50_ms": 38.716,
+          "p95_ms": 43.34,
+          "p99_ms": 46.791
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 175.85,
+          "p50_ms": 44.238,
+          "p95_ms": 57.697,
+          "p99_ms": 65.028
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 202.6,
+          "p50_ms": 98.223,
+          "p95_ms": 126.628,
+          "p99_ms": 137.768
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 201.26,
+          "p50_ms": 156.32,
+          "p95_ms": 191.402,
+          "p99_ms": 208.099
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "distribution": "0.2.6-dev",
+      "rec_server_ref": "develop/0.2.6",
+      "started_utc": "2026-12-29T03:45:03.239222+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 28.89,
+          "p50_ms": 34.358,
+          "p95_ms": 37.925,
+          "p99_ms": 40.806
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 188.64,
+          "p50_ms": 41.133,
+          "p95_ms": 54.079,
+          "p99_ms": 63.18
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 212.52,
+          "p50_ms": 92.311,
+          "p95_ms": 119.898,
+          "p99_ms": 132.947
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 213.17,
+          "p50_ms": 147.825,
+          "p95_ms": 175.504,
+          "p99_ms": 189.06
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "distribution": "0.2.5",
+      "rec_server_ref": "dd96001555317b6e6d2c8e3427f203524743a372",
+      "started_utc": "2026-12-29T03:46:15.082606+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 26.77,
+          "p50_ms": 36.72,
+          "p95_ms": 42.991,
+          "p99_ms": 47.794
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 184.15,
+          "p50_ms": 42.062,
+          "p95_ms": 56.067,
+          "p99_ms": 64.102
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 215.01,
+          "p50_ms": 91.559,
+          "p95_ms": 116.391,
+          "p99_ms": 127.141
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 215.78,
+          "p50_ms": 146.296,
+          "p95_ms": 175.781,
+          "p99_ms": 189.013
+        }
+      ]
+    },
+    {
+      "mode": "cluster",
+      "distribution": "0.2.6-dev",
+      "rec_server_ref": "develop/0.2.6",
+      "started_utc": "2026-12-29T03:47:32.741178+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 24.54,
+          "p50_ms": 39.763,
+          "p95_ms": 47.615,
+          "p99_ms": 51.876
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 173.22,
+          "p50_ms": 44.881,
+          "p95_ms": 57.726,
+          "p99_ms": 64.517
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 198.84,
+          "p50_ms": 98.445,
+          "p95_ms": 126.654,
+          "p99_ms": 144.354
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 203.58,
+          "p50_ms": 153.943,
+          "p95_ms": 191.682,
+          "p99_ms": 207.024
+        }
+      ]
+    },
+    {
+      "mode": "cluster",
+      "distribution": "0.2.5",
+      "rec_server_ref": "dd96001555317b6e6d2c8e3427f203524743a372",
+      "started_utc": "2026-12-29T03:48:55.764408+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 24.92,
+          "p50_ms": 39.279,
+          "p95_ms": 45.446,
+          "p99_ms": 50.542
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 172.53,
+          "p50_ms": 45.026,
+          "p95_ms": 59.535,
+          "p99_ms": 66.556
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 197.91,
+          "p50_ms": 98.465,
+          "p95_ms": 130.79,
+          "p99_ms": 217.481
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 202.8,
+          "p50_ms": 153.93,
+          "p95_ms": 195.394,
+          "p99_ms": 215.597
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "distribution": "0.2.5",
+      "rec_server_ref": "dd96001555317b6e6d2c8e3427f203524743a372",
+      "started_utc": "2026-12-29T03:50:17.716945+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 29.63,
+          "p50_ms": 33.294,
+          "p95_ms": 37.524,
+          "p99_ms": 42.588
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 184.85,
+          "p50_ms": 41.955,
+          "p95_ms": 56.249,
+          "p99_ms": 63.821
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 216.74,
+          "p50_ms": 90.139,
+          "p95_ms": 117.423,
+          "p99_ms": 133.045
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 218.2,
+          "p50_ms": 144.275,
+          "p95_ms": 173.538,
+          "p99_ms": 195.859
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "distribution": "0.2.6-dev",
+      "rec_server_ref": "develop/0.2.6",
+      "started_utc": "2026-12-29T03:51:28.001351+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 27.93,
+          "p50_ms": 35.196,
+          "p95_ms": 41.008,
+          "p99_ms": 45.543
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 186.89,
+          "p50_ms": 41.238,
+          "p95_ms": 55.337,
+          "p99_ms": 62.569
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 214.41,
+          "p50_ms": 91.07,
+          "p95_ms": 118.0,
+          "p99_ms": 128.51
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 211.22,
+          "p50_ms": 150.306,
+          "p95_ms": 179.437,
+          "p99_ms": 190.655
+        }
+      ]
+    },
+    {
+      "mode": "cluster",
+      "distribution": "0.2.5",
+      "rec_server_ref": "dd96001555317b6e6d2c8e3427f203524743a372",
+      "started_utc": "2026-12-29T03:52:41.518354+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 25.49,
+          "p50_ms": 38.591,
+          "p95_ms": 44.661,
+          "p99_ms": 49.304
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 182.22,
+          "p50_ms": 42.619,
+          "p95_ms": 54.153,
+          "p99_ms": 59.474
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 207.59,
+          "p50_ms": 95.572,
+          "p95_ms": 124.031,
+          "p99_ms": 140.973
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 191.15,
+          "p50_ms": 156.985,
+          "p95_ms": 251.97,
+          "p99_ms": 348.978
+        }
+      ]
+    },
+    {
+      "mode": "cluster",
+      "distribution": "0.2.6-dev",
+      "rec_server_ref": "develop/0.2.6",
+      "started_utc": "2026-12-29T03:54:01.095914+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 26.65,
+          "p50_ms": 37.171,
+          "p95_ms": 40.776,
+          "p99_ms": 44.479
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 178.09,
+          "p50_ms": 43.486,
+          "p95_ms": 56.606,
+          "p99_ms": 62.465
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 202.59,
+          "p50_ms": 95.844,
+          "p95_ms": 123.762,
+          "p99_ms": 222.418
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 206.01,
+          "p50_ms": 153.615,
+          "p95_ms": 186.84,
+          "p99_ms": 199.219
+        }
+      ]
+    },
+    {
+      "mode": "standalone",
+      "distribution": "0.2.5",
+      "rec_server_ref": "dd96001555317b6e6d2c8e3427f203524743a372",
+      "started_utc": "2026-12-29T03:55:22.167302+00:00",
+      "levels": [
+        {
+          "concurrency": 1,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 30.53,
+          "p50_ms": 32.473,
+          "p95_ms": 35.372,
+          "p99_ms": 39.557
+        },
+        {
+          "concurrency": 8,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 196.25,
+          "p50_ms": 39.416,
+          "p95_ms": 52.224,
+          "p99_ms": 60.367
+        },
+        {
+          "concurrency": 20,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 220.91,
+          "p50_ms": 88.863,
+          "p95_ms": 115.806,
+          "p99_ms": 126.678
+        },
+        {
+          "concurrency": 32,
+          "attempts": 1200,
+          "valid": 1200,
+          "full_lists": 1200,
+          "valid_qps": 223.81,
+          "p50_ms": 140.519,
+          "p95_ms": 169.542,
+          "p99_ms": 184.032
+        }
+      ]
+    }
+  ],
+  "ha_windows": [
+    {
+      "clients": 8,
+      "seconds": 300.51,
+      "writes": {
+        "ok": 299
+      },
+      "targets": {
+        "item": {
+          "requests": 69518,
+          "outcomes": {
+            "ok": 69518
+          },
+          "full": 69518,
+          "flags": {},
+          "p99_ms": 60.88
+        },
+        "user": {
+          "requests": 17245,
+          "outcomes": {
+            "ok": 17245
+          },
+          "full": 17245,
+          "flags": {},
+          "p99_ms": 30.03
+        }
+      },
+      "history_events": 299
+    },
+    {
+      "clients": 8,
+      "seconds": 301.14,
+      "writes": {
+        "ok": 300
+      },
+      "targets": {
+        "item": {
+          "requests": 239952,
+          "outcomes": {
+            "ok": 239952
+          },
+          "full": 239952,
+          "flags": {},
+          "p99_ms": 16.66
+        },
+        "user": {
+          "requests": 19358,
+          "outcomes": {
+            "ok": 19358
+          },
+          "full": 19358,
+          "flags": {},
+          "p99_ms": 20.47
+        }
+      },
+      "history_events": 300
+    }
+  ],
+  "replay": {
+    "groups": {
+      "A": {
+        "cards": 15,
+        "clicked": 15,
+        "converters": 15,
+        "degraded": 0,
+        "dislikes": 0,
+        "empty": 0,
+        "errors": 0,
+        "invalid": 1,
+        "items": 4,
+        "missing": 0,
+        "overlap": 0,
+        "p99": 50,
+        "requests": 15,
+        "timedOut": 0,
+        "users": 15
+      },
+      "B": {
+        "cards": 9,
+        "clicked": 9,
+        "converters": 9,
+        "degraded": 0,
+        "dislikes": 0,
+        "empty": 0,
+        "errors": 0,
+        "invalid": 0,
+        "items": 3,
+        "missing": 0,
+        "overlap": 0,
+        "p99": 42,
+        "requests": 9,
+        "timedOut": 0,
+        "users": 9
+      }
+    },
+    "lost": 0,
+    "cluster": true,
+    "blockers": [
+      "观察窗口或迟到等待期未结束",
+      "存在丢失、跨组或归因异常",
+      "样本不足",
+      "A/A 校验，仅用于验证分流",
+      "收益证据不足"
+    ]
+  }
+}

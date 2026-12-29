@@ -1,9 +1,14 @@
 # OpenRec Cluster Example
 
-This is a distributed integration and production reference architecture, not a production-ready HA
-deployment. The default topology exposes development credentials and includes single points of
+This example demonstrates distributed integration and application recovery. The default topology exposes development credentials and includes single points of
 failure; isolate it from untrusted networks and review the security, persistence, backup, and
 capacity requirements of every dependency before using real data.
+
+The default Cluster starts one instance of each application. A dedicated PostgreSQL
+database stores runtime revisions, publication history and experiment definitions.
+The serving path reads a verified local snapshot. Database polling and publication
+run outside the recommendation request. Each server persists pending experiment
+facts on its own volume before delivery to Kafka.
 
 This example is the composition root for the complete distributed OpenRec recommendation chain.
 It combines infrastructure from `bigdata-platform`, service-owned containers from `rec-server`,
@@ -12,49 +17,37 @@ sample data, and the Web Demo.
 
 ```mermaid
 flowchart TB
-    Client[User · Web Demo · SDK] --> RecServer[rec-server<br/>cluster profile]
-
-    subgraph Online[Online recommendation path]
-        direction TB
-        RecallDAG[Serving DAG<br/>recall · filter · combine]
-        RecallDAG --> Rank[rank-engine<br/>model inference]
-        Rank --> Result[Ranked recommendations]
-        Result --> Response[Response to caller]
-    end
-
-    subgraph Streaming[Real-time ingestion path]
-        direction TB
-        Kafka[(Kafka)]
-        Kafka --> Processor[Spark data-processor]
-    end
-
-    subgraph Storage[Shared serving and analytical storage]
-        direction TB
-        Redis[(Redis<br/>features · behavior · filters)]
-        Hive[(Hive entity and event tables)]
-        ES[(Elasticsearch<br/>versioned recall indexes)]
-    end
-
-    subgraph Offline[Daily offline recall path]
-        direction TB
-        Airflow[Airflow<br/>bootstrap and daily DAGs] --> Runner[rec-algorithm runner]
-        Runner -->|spark-submit| Spark[Spark cluster<br/>item and user recall jobs]
-        Spark -->|prepare and activate| Console[rec-console]
-    end
-
-    RecServer -->|recommend request| RecallDAG
-    RecServer -->|push API| Kafka
-
-    RecallDAG -->|online state| Redis
-    RecallDAG -->|active aliases and New item changes| ES
-    Processor -->|online features| Redis
-    Processor -->|New item changes| ES
-    Processor -->|entity and event data| Hive
-
-    Hive <-->|read daily partitions · write result tables| Spark
-    Spark -->|bulk-write staging index| ES
-    Console -->|create · validate · switch · retain · rollback| ES
+    Client["Web Demo · SDK"] -->|recommend · push| API["rec-server · 13579<br/>Local serving DAGs"]
+    Console["rec-console · 8095<br/>Releases and experiments"] -->|publish| API
+    Console --- PG[("PostgreSQL<br/>Control metadata and runtime revisions")]
+    API -. synchronize .-> PG
+    API -->|score| Rank["rank-engine · 8123"]
+    Rank --> Models[("Shared models<br/>Active revisions")]
+    Console -->|activate| Rank
+    API -->|retrieve| ES[("Elasticsearch<br/>Aliases and live New index")]
+    API -->|entities · filters| Redis[(Redis)]
+    Rank -->|features| Redis
+    API -->|mutations| Kafka[(Kafka)]
+    API --> Outbox[("Local SQLite<br/>Experiment outbox")]
+    Outbox -->|decisions · outcomes| Kafka
+    Kafka --> Stream["data-processor<br/>Spark streaming or Flink"]
+    Stream -->|features| Redis
+    Stream -->|item changes| ES
+    Stream --> History[("Hive · HDFS · HBase<br/>History and experiment facts")]
+    History --> Jobs["Spark jobs<br/>Recall · training · attribution"]
+    Scheduler["Airflow · algorithm runner"] -->|scheduled jobs| Jobs
+    Jobs -->|staging| ES
+    Jobs -->|artifacts| Models
+    Console -->|switch alias| ES
+    classDef app fill:#dcf1ff,stroke:#267a9a,color:#133452
+    classDef state fill:#e2f5eb,stroke:#278565,color:#104532
+    classDef job fill:#fff2d6,stroke:#bb8234,color:#6b4616
+    class API,Console,Rank app
+    class PG,Models,Redis,ES,Kafka,Outbox,History state
+    class Stream,Jobs,Scheduler job
 ```
+
+[Download the Cluster architecture diagram](doc/openrec_cluster.jpg)
 
 Hot and New share the `openrec_daily_recall` DAG. Spark computes a table per
 algorithm and writes to a staging index. The console checks document counts,
@@ -101,6 +94,49 @@ sequenceDiagram
     O->>E: Continue querying the stable active alias
     C->>E: Retain active and rollback versions
 ```
+
+## Optional application replicas
+
+Start a fresh Cluster with `OPENREC_HA=true ./cluster/start.sh` from the distribution root.
+Review the [deployment and recovery steps](../docs/reliability.md) first.
+
+```mermaid
+flowchart LR
+    Client["Demo · SDK · operators"] --> Gateway
+    Tasks["Airflow · algorithm runner"] --> Gateway
+    Gateway["HAProxy<br/>openrec-gateway"] -->|13579| Serving
+    Gateway -->|8095| Control
+    Gateway -->|8123| Inference
+    subgraph Serving["Recommendation"]
+      S1["rec-server"] --- O1[("Outbox 1")]
+      S2["rec-server-peer"] --- O2[("Outbox 2")]
+    end
+    subgraph Control["Management"]
+      C1["rec-console"]
+      C2["rec-console-peer"]
+    end
+    subgraph Inference["Ranking"]
+      R1["rank-engine"]
+      R2["rank-engine-peer"]
+    end
+    Control -->|metadata · locks| PG[("PostgreSQL")]
+    Serving -. revisions .-> PG
+    O1 --> K[(Kafka)]
+    O2 --> K
+    Inference --> M[("Shared models<br/>and active records")]
+    classDef app fill:#dcf1ff,stroke:#267a9a,color:#133452
+    classDef state fill:#e2f5eb,stroke:#278565,color:#104532
+    class S1,S2,C1,C2,R1,R2 app
+    class O1,O2,K,PG,M state
+```
+
+The three ports stay unchanged. The gateway checks recommendation readiness on
+`/ready`, keeps runtime operations on a primary with a backup via `/ready/runtime`,
+and balances scoring across healthy rank engines. Console and server calls to other
+replicated services also use the gateway. Each server replays its own outbox.
+Prometheus scrapes each server and ranker directly so one healthy replica cannot
+hide a failed peer. The example uses one Docker host, one ingress and one
+application database. Infrastructure redundancy remains a deployment decision.
 
 ## ownership
 
@@ -220,7 +256,7 @@ The bootstrap DAG requests authenticated server-side recommendation warmup, then
 must be followed by three successful rounds with the deployment's normal budgets. Probes do not
 write synthetic exposures. `/health` remains a liveness check so data import, graph activation and
 model preparation can complete while recommendation traffic is blocked with 503. The configured
-fixture user also enables automatic warmup of the default item graph after a rec-server
+fixture user also enables automatic warmup of the default item and user graphs after a rec-server
 container restart. If you skip bootstrap, [warm both routes](../docs/recommendation-readiness.md#restarting-rec-server-alone)
 before sending user recommendation requests.
 
@@ -410,6 +446,9 @@ The cluster stop command does not touch `standalone` processes or containers.
 | Concern | standalone | cluster |
 |---|---|---|
 | Infrastructure preset | Redis and Elasticsearch | Complete distributed platform |
+| Runtime and console state | Two independent local SQLite stores | Shared application PostgreSQL |
+| Serving instances | One, restart from snapshot | One by default, two per service behind HAProxy with `OPENREC_HA=true` |
+| A/B observations | In memory, bounded | Per-server SQLite outbox, Kafka and Spark reports |
 | Push path | rec-server writes Redis directly | rec-server publishes to Kafka |
 | Processing | Not required | Spark data-processor writes Redis, Elasticsearch and Hive-backed storage |
 | Ranking service | Disabled | rank-engine container |

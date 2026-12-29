@@ -57,6 +57,15 @@ class OrganizationReleaseTest(unittest.TestCase):
             file = self.root.parent / name / path
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(content)
+        chart = chr(96) * 3 + "mermaid\nflowchart LR\n    A --> {}\n" + chr(96) * 3
+        for name, path, modes in (("openrec", "standalone/README.md", ("Local",)),
+                                  ("openrec", "cluster/README.md", ("Cluster", "HA")),
+                                  (".github", "profile/architecture.md", ("Local", "Cluster", "HA"))):
+            text = "\n".join(chart.format(mode) for mode in modes)
+            self.pages[name, path] = text
+            file = self.root.parent / name / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text)
         self.lock = org.expected_lock(self.root, self.manifest, self.commit)
         self.status = "ahead"
         for target, kwargs in ((org, {"api": self.github}), (org.subprocess, {"check_output": lambda *a, **k: self.commit})):
@@ -82,6 +91,18 @@ class OrganizationReleaseTest(unittest.TestCase):
 
     def test_remote_accepts_pinned_ancestors_and_excludes_archives(self):
         self.assertEqual(org.audit(self.root, "remote"), [])
+
+    def test_stale_deployment_diagram_blocks_release_and_can_be_synced(self):
+        key = (".github", "profile/architecture.md")
+        source = self.pages[key]
+        self.pages[key] = source.replace("HA", "Stale")
+        self.assertIn("deployment diagrams", org.audit(self.root, "remote")[0])
+        local = self.root.parent.joinpath(*key)
+        local.write_text("Keep this introduction\n" + self.pages[key])
+        self.assertEqual(org.audit(self.root, "write"), [])
+        self.assertEqual(local.read_text(), "Keep this introduction\n" + source)
+        self.pages[key] = ""
+        self.assertIn("expected Standalone", org.audit(self.root, "remote")[0])
 
     def test_each_stale_landing_page_blocks_publication_even_when_local_is_current(self):
         for key in org.PAGES:
@@ -134,7 +155,45 @@ class OrganizationReleaseTest(unittest.TestCase):
         (self.root / "release/COMPONENTS.md").write_text("# OpenRec v1.2.30")
         self.assertEqual(len(org.audit(self.root, "distribution")), 2)
 
+    def candidate_api(self, path):
+        if "/git/ref/heads/" in path:
+            self.assertTrue(path.endswith("/heads/release/1.2.3"))
+            return {"object": {"sha": self.heads[path.split("/")[2]]}}
+        if "/contents/" in path:
+            name = path.split("/")[2]
+            expected = self.pin if name == "rec-algorithm" else self.heads[name]
+            self.assertTrue(path.endswith("?ref=" + expected))
+            if "/contents/VERSION?" in path:
+                return {"content": base64.b64encode(self.component_version.encode()).decode()}
+            path = path.split("?")[0] + "?ref=main"
+        return self.github(path)
+
+    def test_release_before_merge_reads_only_candidate_snapshots(self):
+        self.heads = {"openrec": self.commit, ".github": "a" * 40, "experiments": "b" * 40,
+                      "rec-algorithm": self.pin}
+        self.component_version = "1.2.3"
+        self.status = "diverged"
+        with patch.object(org, "api", self.candidate_api):
+            self.assertEqual(org.audit(self.root, "remote-release"), [])
+            for name in ("rec-algorithm", "openrec"):
+                previous = self.heads[name]
+                self.heads[name] = "e" * 40
+                with self.assertRaisesRegex(ValueError, name + "/release"):
+                    org.audit(self.root, "remote-release")
+                self.heads[name] = previous
+            self.lock["distribution_commit"] = "a" * 40
+            self.assertIn("distribution_commit", org.audit(self.root, "remote-release")[0])
+
+    def test_reused_component_needs_ancestry_on_default_branch(self):
+        self.heads = {name: self.commit for name in ("openrec", ".github", "experiments")}
+        self.component_version = "1.2.2"
+        with patch.object(org, "api", self.candidate_api):
+            self.assertEqual(org.audit(self.root, "remote-release"), [])
+            self.status = "diverged"
+            with self.assertRaisesRegex(ValueError, "rec-algorithm/main"):
+                org.audit(self.root, "remote-release")
+
     def test_gate_must_run_before_github_release(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
-        self.assertLess(workflow.index("organization.py --remote"), workflow.index("softprops/action-gh-release"))
+        self.assertLess(workflow.index("organization.py --remote-release"), workflow.index("softprops/action-gh-release"))
         self.assertIn("organization.py --distribution", (ROOT / "scripts/ci/validate.sh").read_text())

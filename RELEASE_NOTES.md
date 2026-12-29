@@ -1,53 +1,52 @@
-# OpenRec v0.2.5
+# OpenRec v0.2.6
 
-## Run an online experiment
+## Restore published configurations after restart
 
-In **在线AB实验**, choose a scene and audience, set the traffic split, and
-bind each group to a published Runtime graph. Eligible **猜你喜欢** requests
-carry the actual group, revision and graph version. The Web Demo lists live
-experiments by their eight-character hexadecimal IDs. Previewing a group
-does not record production exposures or change the user's assignment.
+Standalone now saves the serving runtime and console history in separate
+SQLite volumes. Both services recover their state after container recreation.
+Standalone keeps its direct Redis writes and Elasticsearch recall snapshots.
+It runs without Kafka and retains diagnostic A/B observations in memory.
 
-## Measure feedback
+## Run two application replicas in Cluster
 
-Send explicit exposures and clicks with the original request, trace, item,
-scene and position. The console compares first-list user conversion and
-card CTR by revision, retains earlier calculations and shows reasons that
-block promotion. Standalone provides a bounded diagnostic report in memory.
-Cluster joins both history streams in Spark. Only completed Cluster comparisons
-can qualify for manual promotion. Follow the [A/A walkthrough](https://github.com/open-rec/openrec/blob/v0.2.5/docs/online-experiments.md)
-before directing traffic to a new graph.
+Cluster stores runtime revisions, publication history and A/B configuration in
+a dedicated PostgreSQL database. The default starts one instance of each service.
+On a fresh deployment, set `OPENREC_HA=true` when running `./cluster/start.sh`
+to start two instances each of rec-server, rank-engine and rec-console. HAProxy
+routes requests on the usual ports. The rankers verify shared model releases
+and each server executes a local copy of its serving graph.
 
-Entity diagnostics now offer separate user, item and event searches. The
-console also adds recall, ranking and analysis details. Grafana distinguishes
-loaded models from service health and displays errors and JVM usage as ratios.
+An update with a stale generation returns HTTP 409. Check the latest state before
+retrying. The console shows how many recommendation instances have applied an
+experiment plan. Wait for all replicas before collecting a comparison. Each
+server keeps its own experiment outbox for delivery after a Kafka outage.
+Prometheus checks each replica separately.
 
-When a Spark report holds the execution slot, the training DAG waits up to
-two minutes for rejected submissions. It only retries an explicit busy response
-issued before execution. Standalone now excludes Kafka and HBase scrape targets.
+See [deployment and recovery](https://github.com/open-rec/openrec/blob/v0.2.6/docs/reliability.md)
+for application health checks, optional admission limits and recovery steps.
+A failed process can interrupt requests until the gateway detects it. This
+single-host example does not replicate the host, gateway or database.
 
 ## Upgrade and rollback
 
-1. Back up console state, graph history, deployment overrides, streaming
-   checkpoints and existing data. Stop the active deployment with its own
-   stop script. Keep a copy of the previous checkout.
-2. In a clean v0.2.5 checkout run `./scripts/release/checkout-components.sh`.
-   Deploy the [seven pinned components](https://github.com/open-rec/openrec/blob/v0.2.5/release/COMPONENTS.md)
-   together. Feature catalog 19 and bootstrap build 21 are unchanged.
-3. Keep management endpoints private and set the same private
-   `SERVING_GRAPH_TOKEN` for the server, console and Web Demo. Use a single
-   console writer with persistent storage and one serving instance. After
-   a server restart, explicitly restore and verify live plans.
-4. In Cluster, apply the updated topic configuration and streaming jobs.
-   Confirm that both `event` and `experiment` history advance before using
-   reports. Standalone runs without Kafka. Existing clients can keep requesting
-   recommendations. Upgrade feedback clients before measuring attribution.
+1. Stop publishers, preserve reports and drain pending delivery. Back up
+   console state, model storage, overrides, persistent volumes and checkpoints.
+   Stop the previous deployment with its own stop script.
+2. In a clean v0.2.6 checkout, run `./scripts/release/checkout-components.sh`.
+   Rebuild the [pinned components](https://github.com/open-rec/openrec/blob/v0.2.6/release/COMPONENTS.md).
+   Keep the management token private and consistent. In Cluster set the
+   application database credentials before first startup.
+3. On a fresh metadata store, the console imports legacy JSON once. Mount the
+   authoritative data directory for this step. An empty server database starts
+   with packaged graphs. Restore and verify previous publications and live plans
+   before enabling traffic. Check item and user readiness, model revisions and
+   experiment delivery on each instance.
 
-To roll back, stop enrollment and remove any promoted routes, save reports
-and stop the deployment. Restore the matching older checkout, console state,
-configuration and compatible checkpoints. Verify readiness and routing
-before resuming traffic. Retain experiment history separately.
+For rollback, stop writers, preserve pending outboxes and restore the earlier
+checkout with its matching volumes, configuration and model artifacts. Recheck
+routing and readiness before reopening traffic. The old console cannot read the
+new SQL state directly.
 
-The source archive and optional [CPU model bundle](https://github.com/open-rec/openrec/tree/v0.2.5/model)
-each include a SHA-256 checksum. See [validation](https://github.com/open-rec/openrec/blob/v0.2.5/release/VALIDATION.md)
-for the scope of functional checks. Earlier benchmarks retain their original versions.
+The source and optional [CPU model bundle](https://github.com/open-rec/openrec/tree/v0.2.6/model)
+each have a SHA-256 checksum. See [validation](https://github.com/open-rec/openrec/blob/v0.2.6/release/VALIDATION.md)
+for the fault tests and the scope of the measurements.

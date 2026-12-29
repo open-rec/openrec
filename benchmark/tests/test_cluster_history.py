@@ -28,9 +28,9 @@ class HistoryTest(unittest.TestCase):
                                dict(event, eventId="c", scene="other")])
             spark = (SparkSession.builder.master("local[2]").appName("history-test")
                      .config("spark.ui.enabled", "false").config("spark.sql.shuffle.partitions", "2")
-                     .config("spark.sql.warehouse.dir", str(root / "warehouse")).getOrCreate())
+                     .config("spark.sql.warehouse.dir", (root / "warehouse").as_uri()).getOrCreate())
             try:
-                scenes = read_history(spark, str(root))["event"]
+                scenes = read_history(spark, root.as_uri())["event"]
             finally:
                 spark.stop()
             self.assertEqual(scenes["home"]["rows"], 2)

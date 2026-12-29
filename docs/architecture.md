@@ -35,6 +35,18 @@ flowchart TD
 | `bigdata-platform` | Dependency lifecycle and observability | Service names, ports, volumes, health checks |
 | `sdk` | Application integration | Recommendation and push client contract |
 
+## Application topology
+
+| Deployment | Traffic entry | Runtime and control state | Recovery |
+|---|---|---|---|
+| [Standalone](../standalone/README.md) | Direct service ports | Independent SQLite volumes for server and console | Restart and verify each DAG, in-memory observations reset |
+| [Cluster](../cluster/README.md) | Direct service ports | Application PostgreSQL, model releases on shared storage, local SQLite outbox | Restore the verified revision and replay pending facts |
+| [Cluster with replicas](../cluster/README.md#optional-application-replicas) | HAProxy on the same three ports | Same contracts with a private outbox per server | Route to healthy peers while a replica restarts and synchronizes |
+
+The [recovery guide](reliability.md) covers deployment, admission checks and failure handling.
+The two-replica example applies to the three application services. Infrastructure replication
+and failover remain the responsibility of the deployment.
+
 ## Online experiments
 
 The console publishes an audience, traffic split and two pinned graphs. rec-server
@@ -60,6 +72,10 @@ for attribution windows, recovery and promotion checks.
 Standalone is the minimum release acceptance because it verifies the shared online contracts with
 far fewer moving parts.
 
+The server persists the graph, routes and experiment bindings in one runtime snapshot.
+The console keeps a separate publication history and serializes local edits. Preserve
+both volumes during an upgrade. Single-process recovery includes a service interruption.
+
 ## Cluster data and control paths
 
 ```mermaid
@@ -71,6 +87,7 @@ sequenceDiagram
     participant D as Redis/HBase/Hive
     participant A as Airflow/rec-algorithm
     participant M as rec-console
+    participant DB as PostgreSQL
     participant E as Elasticsearch/models
     participant R as rank-engine
 
@@ -83,11 +100,22 @@ sequenceDiagram
     A->>E: publish staged recall/model artifact
     M->>E: validate and activate recall aliases
     M->>R: validate and activate model release
+    M->>O: Publish with expected generation
+    O->>DB: Commit one immutable runtime revision
+    O->>DB: Replicas poll for desired revision
+    O->>O: Verify and prepare local execution
     C->>O: recommend
     O->>D: online entities and filters
     O->>E: active recall aliases plus live changes for New
     O->>R: rank candidates with active model
     O-->>C: ranked response
+    opt Eligible experiment
+        O->>K: Replay decision and outcome from local outbox
+        C->>O: Feedback with request and trace IDs
+        O->>K: Exposure and click events
+        K->>P: Experiment and event streams
+        P->>D: Persist history for Spark attribution
+    end
 ```
 
 Hot and New share the scheduled Spark publication path. The New stream writer lives
@@ -127,6 +155,20 @@ the fitted encoder's policy.
 Model management is enabled in cluster mode. Standalone retains monitoring, entity diagnostics,
 and serving-graph operations. Deploy companion components from `release/openrec.json` together,
 and retain a compatible model when rolling software back.
+
+## Publication and admission
+
+A publication compares the expected generation with the shared revision. Concurrent
+stale writes return HTTP 409. A read from a different replica may observe the preceding
+revision until synchronization finishes. The server executes its local graph without
+a database query per request. The two rankers load verified model artifacts from a
+shared directory and expose their active revisions in `/health`.
+
+In replicated mode Airflow and the algorithm runner contact application services through
+the gateway. Model management and runtime publication have separate health checks
+from inference and recommendation. This lets operators repair a configuration even
+while the serving checks reject requests. The console reads experiment delivery
+counters directly from each server to detect missing observations.
 
 ## Failure boundaries
 

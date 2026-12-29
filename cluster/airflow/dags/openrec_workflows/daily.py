@@ -7,10 +7,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from openrec_workflows import CATALOG, dag_metadata, daily_defaults, probe_channels
+from openrec_workflows.endpoints import REC_CONSOLE, REC_SERVER
 
 RUNNER = "http://rec-algorithm-runner:8090"
-REC_SERVER = "http://rec-server:13579"
-REC_CONSOLE = "http://rec-console:8095"
 CONFIG_DIR = Path("/opt/openrec/dag-config")
 
 

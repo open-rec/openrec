@@ -115,7 +115,7 @@ def check_distribution(root, manifest, version):
 
 
 def check_project_links(projects, read):
-    """Keep version-independent navigation on every companion's default branch."""
+    """Check each companion's navigation at the revision being audited."""
     errors = []
     paths = {name: ["RELEASE_NOTES.md", "CHANGELOG.md"] for name in projects}
     paths["experiments"] = [LOCK]
@@ -126,6 +126,48 @@ def check_project_links(projects, read):
             if f"]({target})" not in text:
                 errors.append(f"{name}/README.md missing link to {target}")
     return errors
+
+
+def sync_architecture(profile, standalone, cluster):
+    """Keep the deployment charts in the organization guide aligned with the distribution."""
+    chart = re.compile(r"`{3}mermaid\nflowchart .*?\n`{3}", re.DOTALL)
+    small, large = chart.findall(standalone), chart.findall(cluster)
+    if len(small) != 1 or len(large) != 2 or len(chart.findall(profile)) != 3:
+        raise ValueError("expected Standalone, Cluster and replicated Cluster diagrams")
+    diagrams = iter(small + large)
+    return chart.sub(lambda match: next(diagrams), profile)
+
+
+def release_sources(version, commit, pins, defaults):
+    """Read the exact published candidates before merging them to default branches."""
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError("release branches require a stable version")
+    branch = f"release/{version}"
+
+    def head(name):
+        ref = api(f"repos/open-rec/{name}/git/ref/heads/{branch}")
+        return ref["object"]["sha"]
+
+    sources = {name: head(name) for name in ("openrec", "experiments", ".github")}
+    if sources["openrec"] != commit:
+        raise ValueError(f"openrec/{branch} differs from the tagged distribution")
+    for name, pin in pins.items():
+        if not re.fullmatch(r"[0-9a-f]{40}", pin):
+            if pin != f"v{version}":
+                raise ValueError(f"unexpected component ref for {name}")
+            pin = api(f"repos/open-rec/{name}/commits/{pin}")["sha"]
+        component_version = public_file(name, pin, "VERSION").strip()
+        if component_version == version:
+            if head(name) != pin:
+                raise ValueError(f"{name}/{branch} differs from the pinned revision")
+        else:
+            # Reused, independently versioned components need no new release branch.
+            base = quote(defaults[name], safe="")
+            comparison = api(f"repos/open-rec/{name}/compare/{pin}...{base}?per_page=1")
+            if comparison["status"] not in ("identical", "ahead"):
+                raise ValueError(f"{name}/{base} does not contain {pin}")
+        sources[name] = pin
+    return sources
 
 
 def audit(root, mode):
@@ -141,11 +183,16 @@ def audit(root, mode):
     errors = [] if mode == "write" else check_distribution(root, manifest, version)
     pins = {name: spec["ref"] for name, spec in manifest["components"].items()}
     expected = set(pins) | {"openrec", ".github", "experiments"}
-    remote = mode == "remote"
+    remote = mode in ("remote", "remote-release")
     branches = public_repositories() if remote else {}
     if remote and set(branches) != expected:
         raise ValueError(f"review active public repositories, missing {sorted(expected - set(branches))}, "
                          f"unclassified {sorted(set(branches) - expected)}")
+
+    if mode not in ("distribution", "write"):
+        commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    if mode == "remote-release":
+        branches = release_sources(version, commit, pins, branches)
 
     def local_path(name, path):
         return (root if name == "openrec" else root.parent / name) / path
@@ -177,6 +224,19 @@ def audit(root, mode):
                 changes[local_path(name, path)] = updated
             else:
                 errors.append(f"{name}/{path} is out of sync with v{version}")
+    if mode != "distribution":
+        path = "profile/architecture.md"
+        profile = read(".github", path)
+        try:
+            updated = sync_architecture(profile, read("openrec", "standalone/README.md"),
+                                        read("openrec", "cluster/README.md"))
+            if updated != profile:
+                if mode == "write":
+                    changes[local_path(".github", path)] = updated
+                else:
+                    errors.append(f".github/{path} deployment diagrams are out of sync")
+        except ValueError as exc:
+            errors.append(f".github/{path}: {exc}")
     if mode == "write" and not errors:
         for path, content in changes.items():
             path.write_text(content, encoding="utf-8")
@@ -184,13 +244,15 @@ def audit(root, mode):
     if mode in ("write", "distribution"):
         return errors
 
-    commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     errors.extend(check_project_links(pins, read))
     lock = json.loads(read("experiments", LOCK))
     wanted = expected_lock(root, manifest, commit)
     if lock != wanted:
         changed = sorted(k for k in set(lock) | set(wanted) if lock.get(k) != wanted.get(k))
         errors.append(f"experiments/{LOCK} differs from tagged distribution: {changed}")
+
+    if mode == "remote-release":
+        return errors  # release_sources already checked the candidate revisions.
 
     # Independent component versions may lag the distribution. Check ancestry, not equal version numbers.
     for name, ref in sorted(dict(pins, openrec=commit).items()):
@@ -210,9 +272,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--write", dest="mode", action="store_const", const="write",
-                       help="refresh only the local release blocks in the three landing pages")
+                       help="refresh local release summaries and the organization diagrams")
     group.add_argument("--distribution", dest="mode", action="store_const", const="distribution",
                        help="check the distribution checkout without sibling repositories")
+    group.add_argument("--remote-release", dest="mode", action="store_const", const="remote-release",
+                       help="verify public release branches and immutable component refs before publishing")
     group.add_argument("--remote", dest="mode", action="store_const", const="remote",
                        help="verify public default branches on GitHub instead of the local workspace")
     mode = parser.parse_args().mode or "local"

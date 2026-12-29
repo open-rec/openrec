@@ -33,6 +33,9 @@ FUNCTIONAL = {"api": ["integration/test_api.py"],
 
 def plan(args):
     distribution = args.workspace / "openrec"
+    if args.suite == "reliability":
+        return [("reliability", [sys.executable, str(ROOT / "openrec_test/reliability.py"),
+                                  str(args.workspace)])]
     cases = []
     selected = args.case or (
         ([*CLUSTER] if args.mode == "cluster" else []) + list(FUNCTIONAL)
@@ -175,7 +178,7 @@ def main():
     parser.add_argument("mode", choices=["cluster", "standalone"])
     parser.add_argument("--workspace", type=Path, default=ROOT.parents[1],
                         help="directory containing openrec and its component checkouts")
-    parser.add_argument("--suite", choices=["smoke", "api", "ui", "full"], default="smoke")
+    parser.add_argument("--suite", choices=["smoke", "api", "ui", "full", "reliability"], default="smoke")
     parser.add_argument("--case", action="append", choices=[*FUNCTIONAL, *CLUSTER])
     parser.add_argument("--start", action="store_true", help="run example startup including bootstrap acceptance")
     parser.add_argument("--restart", action="store_true", help="stop both example applications, keep platform volumes, then start selected mode")
@@ -202,6 +205,8 @@ def main():
         parser.error("--local requires cluster --start")
     if args.build_images and not args.start:
         parser.error("--build-images requires --start or --restart")
+    if args.suite == "reliability" and (args.mode != "cluster" or args.start or args.restart or args.case):
+        parser.error("reliability runs an isolated cluster and cannot start, restart or select example cases")
     cases = plan(args)
     for name, command in cases:
         print(f"{name}: {shlex.join(command)}", flush=True)

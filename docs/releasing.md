@@ -25,20 +25,26 @@ this distribution, including unchanged components at their existing versions.
    the version that produced them. Update [release notes](../RELEASE_NOTES.md),
    [changelog](../CHANGELOG.md), [validation](../release/VALIDATION.md) and the
    [component table](../release/COMPONENTS.md) for the same candidate.
-2. Run these commands from the distribution. Only the marked sections change.
+2. Run these commands from the distribution to sync release sections and diagrams.
    Review the versioned checkout, release and validation links and both summaries.
 
 ```bash
 python3 scripts/release/organization.py --write
 python3 scripts/release/organization.py --distribution
 git diff -- README.md
-git -C ../.github diff -- profile/README.md profile/README.zh-CN.md
+git -C ../.github diff -- profile/README.md profile/README.zh-CN.md profile/architecture.md
 ```
 
-3. Merge the tested component commits and distribution changes to their respective
-   default branches. Recheck CI for the exact distribution commit. Create the
-   annotated tag **locally** on that commit. Keep the tag local until the
-   organization check succeeds.
+3. Push each changed component to `release/<version>` and wait for its CI.
+   Pin those commits in the distribution. Push the distribution and the updated
+   organization profile to their own `release/<version>` branches. Verify Quality,
+   Standalone E2E and Cluster E2E on the final distribution commit. Dispatch Cluster
+   E2E once for that commit if it has no matching run.
+4. Create the annotated distribution tag **locally** on that commit. Update the
+   experiment lock, commit it in the experiments checkout and push its matching
+   release branch. Wait for experiment CI. Refresh the lock if the distribution
+   commit changes. Keep the distribution tag local until the public candidate
+   check succeeds.
 
 ```bash
 version="$(cat VERSION)"
@@ -47,19 +53,20 @@ git tag -a "v$version" -m "OpenRec v$version"
 python3 scripts/release/organization.py
 ```
 
-4. Review and merge the bilingual profile changes and the experiment lock in
-   their own repositories. Wait for experiment CI. If the distribution SHA
-   changes, refresh the lock against the final commit before proceeding.
+The write step copies the Standalone, Cluster and replicated Cluster flowcharts
+from the two deployment guides to the organization architecture page. Review the
+surrounding explanations and regenerate the corresponding JPEG exports when the
+topology changes. Local and remote organization checks compare all three charts.
 
 ## Verify the organization
 
-Run the following from the tagged checkout. The local check reads sibling
+Run the following from the locally tagged checkout before publishing. The local check reads sibling
 working trees. The remote check uses read-only GitHub requests and works in a
 clean distribution checkout. Set `GITHUB_TOKEN` for higher API limits.
 
 ```bash
 python3 scripts/release/validate_distribution.py --require-immutable
-python3 scripts/release/organization.py --remote
+python3 scripts/release/organization.py --remote-release
 ```
 
 The remote check requires each of the following.
@@ -67,9 +74,12 @@ The remote check requires each of the following.
 - The active public repositories in `open-rec` match the manifest components,
   the distribution, `.github` and `experiments`. Archived repositories are excluded.
   Review new repositories and assign their release responsibility before publishing.
-- Each component default branch contains its pinned revision. The distribution
-  default branch contains the tagged commit. Newer compatible work on those
-  branches does not require retagging unchanged components.
+- The distribution release branch points at the tagged commit. Each component
+  with the current version has a matching release branch at the pinned commit.
+  Unchanged components may use earlier versions already included in their
+  default branches. The audit reads their files at the pinned revision.
+- The audit reads the organization profile and experiments lock at the resolved
+  heads of their release branches so a concurrent edit cannot mix revisions.
 - The distribution README and **both** public profiles show the reviewed release
   summary, command, tag and validation link. Each profile links to all projects.
 - Each companion README points to the quick start and its relevant destinations.
@@ -83,7 +93,8 @@ reported discrepancy and repeat the check. Neither command pushes changes.
 
 ## Publish
 
-After verification, push the local annotated tag from the same checkout.
+After verification, publish the changed component tags and check their source
+archives. Push the local annotated distribution tag from the same checkout.
 
 ```bash
 git push origin "v$(cat VERSION)"
@@ -91,7 +102,7 @@ git push origin "v$(cat VERSION)"
 
 The tag workflow validates the source and model archives, computes checksums
 and repeats the public organization check immediately before creating the GitHub
-Release. If it stops on a stale companion repository, merge the correction there
+Release. If it stops on a stale companion repository, correct its release branch
 and rerun the failed workflow for the same tag. A tag alone does not confirm a
 published release. Never move a public tag to change the distribution source.
 
@@ -100,6 +111,17 @@ notes, archive and checksums. Maven Central, PyPI and versioned OCI publication
 are separate. Record immutable digests when publishing images.
 
 ## After publication
+
+Merge the verified release branches to their respective default branches only
+after the GitHub Release is public. Preserve the tagged commits in the history.
+Run the separate default-branch audit from the **tagged checkout** after the
+merges. It checks ancestry, public navigation, both profiles and the experiment
+lock against the released distribution.
+
+```bash
+python3 scripts/release/organization.py --remote
+```
+
 
 - Check the release assets and perform a clean installation without local components.
 - Open the [organization](https://github.com/open-rec) and its Chinese edition.
