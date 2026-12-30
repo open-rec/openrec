@@ -19,6 +19,7 @@ Usage: ${0##*/} [--local] [--reuse-images]
 
 Explicit RANK_BASE_IMAGE / RANK_PIP_INDEX_URL and RANK_TRAINING_BASE_IMAGE /
 RANK_TRAINING_PIP_INDEX_URL values take precedence over --local defaults.
+SPARK_PIP_INDEX_URL and CONSOLE_PIP_INDEX_URL can override the shared mirror.
 EOF
 }
 
@@ -38,6 +39,7 @@ if [[ "${LOCAL_MODE}" == true ]]; then
   # Training copies /opt/conda into Spark; newer serving bases use system Python.
   : "${RANK_TRAINING_BASE_IMAGE:=mirrors-ssl.aliyuncs.com/pytorch/pytorch:2.8.0-cuda12.9-cudnn9-devel}"
   : "${RANK_TRAINING_PIP_INDEX_URL:=${RANK_PIP_INDEX_URL}}"
+  export SPARK_PIP_INDEX_URL="${SPARK_PIP_INDEX_URL:-$RANK_PIP_INDEX_URL}"
   export CONSOLE_PIP_INDEX_URL="${CONSOLE_PIP_INDEX_URL:-$RANK_PIP_INDEX_URL}"
   export RANK_BASE_IMAGE RANK_PIP_INDEX_URL
   export RANK_TRAINING_BASE_IMAGE RANK_TRAINING_PIP_INDEX_URL

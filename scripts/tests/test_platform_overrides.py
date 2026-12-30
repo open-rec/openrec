@@ -58,6 +58,15 @@ class PlatformOverridesTest(unittest.TestCase):
                           ("postgresql", "hive-metastore-db", "airflow-db")},
                          {"app-pgdata", "hive-pgdata", "airflow-pgdata"})
 
+    def test_spark_build_uses_upstream_or_explicit_mirror(self):
+        key = "SPARK_PIP_INDEX_URL"
+        for mirror in ("", "https://example.org/simple"):
+            with self.subTest(mirror=mirror):
+                services = configuration("cluster", **{key: mirror})
+                for name in ("spark-master", "spark-worker-1", "spark-worker-2"):
+                    self.assertEqual(services[name]["build"]["args"][key],
+                                     mirror or "https://pypi.org/simple")
+
     def test_console_build_uses_upstream_or_explicit_mirror(self):
         key = "CONSOLE_PIP_INDEX_URL"
         for mode in ("standalone", "cluster"):

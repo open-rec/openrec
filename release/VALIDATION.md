@@ -7,23 +7,25 @@ and the bundled sample data. The test deployment isolated its networks,
 volumes and container names and bound published Docker ports to loopback.
 It built the four application images and the platform images from the
 candidate sources with Docker layer caching. The launchers used their
-normal startup checks and deadlines.
+normal startup checks and deadlines. Cluster ran again after the Spark
+build started accepting a package index override. The counts below use
+only the final run of each mode.
 
 | Check | Result |
 |---|---|
 | Standalone | 51 passed. The 27 Cluster-only cases were skipped in this mode. |
 | Cluster | All 78 tests passed, including 31 API checks, 12 Web Demo backend checks, 34 browser checks and one end-to-end model management scenario. |
 | Attribution | A separate A/A check verified 24 recommendation lists, duplicate clicks and an unrelated request ID against the Spark report. |
-| Model lifecycle | LR and FM trained with inference stopped. After restart, both versions were published and scored. Rollback restored `20261230-r0432591`. Browser tests covered LR, FM and LightGBM. |
+| Model lifecycle | LR and FM trained with inference stopped. After restart, both versions were published and scored. Rollback restored `20261230-r0503551`. Browser tests covered LR, FM and LightGBM. |
 | Runtime graphs | The component catalog exposed 15 item templates and 10 user templates. A third I2I channel compiled. Incompatible edges in both graphs returned HTTP 400 without changing the active version or checksum. |
-| Daily recall | A scheduled Airflow run and a separate acceptance run completed. The latter published revision `r042849` through seven recall paths and verified the online responses after alias changes. |
+| Daily recall | A scheduled Airflow run and a separate acceptance run completed. The latter published revision `r045946` through seven recall paths and verified the online responses after alias changes. |
 | Replica recovery | 27 checks passed in a separate two-replica environment. These covered concurrent publications, PostgreSQL outages, model synchronization, application crashes, gateway failover and Kafka replay. |
 | Model bundle | Built CPU artifacts from the raw fixture, checked 264 canonical features and 92 fitted references, verified the ZIP checksum, installed into an empty directory and repeated the install. |
 | Optional semantic recall | Qwen3-Embedding-0.6B ran on an NVIDIA H20. The minimum cosine similarity between eight pairs of online and offline 1,024-dimensional vectors was 0.999998. Elasticsearch vector replacement and retrieval tests passed. |
 
 ## Component checks
 
-- Distribution scripts passed 120 tests. Autotest passed 28, the benchmark
+- Distribution scripts passed 121 tests. Autotest passed 28, the benchmark
   harness passed 49 with local Spark and the evaluation protocol passed 46.
 - Rec-server passed 245 tests across the default and opt-in PostgreSQL and
   live embedding runs. The console passed 190 backend tests, including

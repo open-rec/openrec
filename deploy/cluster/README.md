@@ -238,10 +238,10 @@ local mirror defaults without exporting variables manually:
 ```
 
 `--local` uses the official `pytorch/pytorch:2.10.0-cuda12.8-cudnn9-runtime` serving base
-and the Tsinghua PyPI mirror for serving, training and the console. Offline training retains its separate Aliyun PyTorch 2.8
+and the Tsinghua PyPI mirror for serving, training, Spark and the console. Offline training retains its separate Aliyun PyTorch 2.8
 base because the Spark runner copies `/opt/conda`, which is absent from the new serving image.
 Explicit `RANK_BASE_IMAGE`, `RANK_PIP_INDEX_URL`, `RANK_TRAINING_BASE_IMAGE`,
-`RANK_TRAINING_PIP_INDEX_URL` and `CONSOLE_PIP_INDEX_URL` environment values still take precedence when a different
+`RANK_TRAINING_PIP_INDEX_URL`, `SPARK_PIP_INDEX_URL` and `CONSOLE_PIP_INDEX_URL` environment values still take precedence when a different
 local registry or package mirror is required.
 
 If the workspace Maven cache contains inaccessible files or directories, startup automatically

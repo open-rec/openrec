@@ -6,7 +6,7 @@
   "components": {
     "bigdata-platform": {
       "repository": "https://github.com/open-rec/bigdata-platform.git",
-      "ref": "d8eff3f343585a0fa1aac1d50f07d1bbc4415b1a",
+      "ref": "c7e79edd327e27e5cec1eefdcf80fb2f3c5cb756",
       "required_for": [
         "standalone",
         "cluster"
