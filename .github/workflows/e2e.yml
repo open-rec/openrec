@@ -137,10 +137,14 @@ jobs:
         run: |
           source deploy/common/images.sh
           openrec_image_names "$PWD"
-          docker run --rm --pull never --network none -e SPARK_LOCAL_IP=127.0.0.1 \
+          # Log4j resolves the OS hostname before Spark reads SPARK_LOCAL_IP.
+          # Provide a loopback mapping without enabling a network or external DNS.
+          docker run --rm --pull never --network none \
+            --hostname openrec-spark-test --add-host openrec-spark-test:127.0.0.1 \
+            -e SPARK_LOCAL_IP=127.0.0.1 \
             -v "$PWD/benchmark:/tmp/benchmark:ro" -w /tmp --entrypoint bash "$SPARK_IMAGE" -ec '
               export PYTHONPATH="/opt/spark/python:$(echo /opt/spark/python/lib/py4j-*.zip)"
-              python3 -c "import pyspark"
+              python3 -c "import pyspark, socket; socket.gethostbyname(socket.gethostname())"
               python3 -m unittest benchmark.tests.test_cluster_history -v'
       - name: Capture diagnostics
         if: failure()
