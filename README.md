@@ -16,7 +16,8 @@ supplies, then use the same API with streaming features and trained ranking mode
 Start in an empty directory on Linux x86-64 with Docker Engine, Compose v2.20+,
 Bash, Python 3.10+, curl, tar, gzip and GNU coreutils. The
 [workspace](docs/workspace.md) includes the Java applications and sample model.
-Docker downloads the images on first use.
+Docker builds the services from the included sources. The first run downloads
+base images and dependencies. Later runs reuse Docker’s build cache.
 
 <!-- openrec:release -->
 ```bash

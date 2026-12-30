@@ -26,23 +26,22 @@
 flowchart LR
     PR[Pull request or release branch push] --> Quality[Autotest · distribution · Java and feature parity]
     E2E[Release branch push or full E2E dispatch] --> Workspace[CPU model and workspace]
-    Workspace --> Images[Five parallel image groups]
-    Images --> Standalone[Standalone E2E]
-    Images --> Cluster[Cluster E2E]
+    Workspace --> Standalone[Standalone build and E2E]
+    Workspace --> Cluster[Cluster build and E2E]
     Tag[Version tag] --> Verify[Check commit, organization and artifacts]
     Quality --> Verify
     Standalone --> Verify
     Cluster --> Verify
-    Verify --> Publish[Versioned images and GitHub Release]
+    Verify --> Publish[GitHub Release archives and checksums]
 ```
 
 | Workflow | Trigger | Runner | Coverage |
 |---|---|---|---|
 | `quality.yml` | Pull request or release branch push | GitHub-hosted | Manifest, links, generated files, shell, Python DAGs, benchmark, evaluation, Compose, Java build/tests, Python/Flink/Spark feature parity |
-| `e2e.yml` | Release branch push, manual | GitHub-hosted | Assemble one workspace and verify both launchers against the same images |
+| `e2e.yml` | Release branch push, manual | GitHub-hosted | Assemble one workspace and run both launchers with local Compose builds |
 | `standalone-e2e.yml` | Schedule, manual | GitHub-hosted | Complete standalone startup and recommendation acceptance |
 | `cluster-e2e.yml` | Schedule, manual | GitHub-hosted | Cluster startup, platform smoke, feature parity, warmup, recall diagnostics, ranked recommendations, Kafka ingestion |
-| `release.yml` | `v*` tag | GitHub-hosted | Verify the candidate, publish images, source, workspace, model and checksums |
+| `release.yml` | `v*` tag | GitHub-hosted | Verify the candidate and publish source, workspace, model and checksums |
 
 Cluster CI runs on a GitHub-hosted runner with constrained JVM heaps, reduced parallelism, and an
 explicit disk-space cleanup step. It runs on release branch pushes, on a schedule or by manual dispatch. It starts Kafka, HDFS, Hive, HBase, Spark, Flink, Airflow,

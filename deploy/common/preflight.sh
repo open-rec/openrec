@@ -18,7 +18,7 @@ openrec_check_tools() {
     openrec_image_names "$OPENREC_ROOT"
     if [[ "${OPENREC_REUSE_IMAGES:-false}" == true || "${OPENREC_HA:-false}" == true ||
           "${EMBEDDING_ENABLED:-false}" == true || -n "${OPENREC_REPLAY_EPOCH_SECONDS:-}" ]]; then
-      die "Use the source distribution for local builds, HA, embeddings or replay."
+      die "Use the source distribution for --reuse-images, HA, embeddings or replay."
       return 1
     fi
   else
@@ -38,11 +38,4 @@ openrec_check_tools() {
     python3 "$OPENREC_ROOT/scripts/runtime/doctor.py" "$MODE" || errors=1
   fi
   (( errors == 0 ))
-}
-
-openrec_fetch_images() {
-  if [[ "$OPENREC_BUNDLE" == true ]]; then
-    note "Checking cached images and downloading missing images"
-    python3 "$OPENREC_ROOT/scripts/runtime/doctor.py" "$MODE" --fetch
-  fi
 }

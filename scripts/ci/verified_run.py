@@ -4,8 +4,6 @@ import os
 from pathlib import Path
 import subprocess
 
-from .image_plan import GROUPS
-
 
 def verified_run(runs, repository, branch, sha):
     def matches(run, path, events):
@@ -23,7 +21,7 @@ def verified_run(runs, repository, branch, sha):
 
 
 def verify_assets(artifacts, sha):
-    expected = {f"workspace-{sha}"} | {f"images-{name}" for name in GROUPS if name != "gpu"}
+    expected = {f"workspace-{sha}"}
     available = {entry["name"] for entry in artifacts
                  if entry.get("expired") is False and entry.get("size_in_bytes", 0) > 0}
     missing = expected - available
@@ -46,7 +44,6 @@ def main():
     assets = subprocess.check_output(["gh", "api", f"{endpoint}/{run}/artifacts?per_page=100"])
     verify_assets(json.loads(assets)["artifacts"], sha)
     print(f"run_id={run}")
-    print(f"groups={json.dumps(list(GROUPS))}")
 
 
 if __name__ == "__main__":

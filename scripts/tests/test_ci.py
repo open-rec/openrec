@@ -8,7 +8,6 @@ import tempfile
 import unittest
 import zipfile
 
-from scripts.ci import image_plan
 from scripts.ci.verified_run import verified_run, verify_assets
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,17 +37,48 @@ class ReleaseGateTest(unittest.TestCase):
             verified_run([dict(self.quality, event="pull_request"), self.run_info], REPO, BRANCH, SHA)
 
     def test_missing_expired_or_empty_archives_block_publication(self):
-        names = ["workspace-" + SHA, "images-standalone", "images-stream", "images-storage",
-                 "images-training", "images-cpu"]
-        assets = [dict(name=name, expired=False, size_in_bytes=42) for name in names]
-        verify_assets(assets, SHA)
-        for bad in (assets[:-1], [dict(assets[0], name="workspace-old"), *assets[1:]],
-                    [dict(assets[0], expired=True), *assets[1:]], [*assets[:-1], dict(assets[-1], size_in_bytes=0)]):
+        workspace = dict(name="workspace-" + SHA, expired=False, size_in_bytes=42)
+        verify_assets([workspace], SHA)
+        for bad in ([], [dict(workspace, name="workspace-old")], [dict(workspace, expired=True)],
+                    [dict(workspace, size_in_bytes=0)]):
             with self.assertRaisesRegex(ValueError, "Missing or expired"):
                 verify_assets(bad, SHA)
 
 
 class BuildTest(unittest.TestCase):
+    def test_packaged_build_order_and_failure_handling(self):
+        # Simulate the Docker boundary without building images or starting services.
+        script = """
+set -euo pipefail
+MODE=cluster
+SCRIPT_DIR="$PWD/deploy/cluster"
+source deploy/common/startup.sh
+source deploy/common/images.sh
+openrec_image_names "$PWD"
+[[ "$SPARK_IMAGE" == "localhost/open-rec/openrec/spark:v$(cat VERSION)" ]]
+python3() { echo "external ${*: -1}" >>"$TRACE"; }
+openrec_compose_apps() { echo "apps $*" >>"$TRACE"; }
+DEPLOY_DIR="$FAKE"
+OPENREC_BUNDLE=false
+openrec_prepare_images
+OPENREC_BUNDLE=true
+openrec_prepare_images
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            platform = base / "platform/platform.sh"
+            platform.parent.mkdir()
+            platform.write_text('#!/bin/bash\necho "infra $*" >>"$TRACE"\nexit "$STATUS"\n')
+            platform.chmod(0o755)
+            trace = base / "steps"
+            for status in (0, 17):
+                trace.write_text("")
+                result = subprocess.run(["bash", "-c", script], cwd=ROOT, capture_output=True, text=True,
+                                        env=dict(os.environ, TRACE=str(trace), FAKE=tmp, STATUS=str(status)))
+                self.assertEqual(result.returncode, status, result.stderr)
+                steps = ["external --fetch", "infra cluster build"]
+                self.assertEqual(trace.read_text().splitlines(), steps if status else steps + ["apps build"])
+
     def test_workspace_timestamp_survives_spark_zip_packaging(self):
         # Spark's image builds a Python ZIP from the extracted release archive.
         recipe = (ROOT / "scripts/release/package-workspace.sh").read_text()
@@ -64,27 +94,6 @@ class BuildTest(unittest.TestCase):
             archive = shutil.make_archive(str(base / "rec-algorithm"), "zip", root_dir=work)
             with zipfile.ZipFile(archive) as bundle:
                 self.assertEqual(b"pass\n", bundle.read("algorithm/job.py"))
-
-    def test_bake_preserves_compose_contexts_and_builds_spark_first(self):
-        catalog = {name: {"image": name + ":v1", "build": {"context": "/" + name}}
-                   for group in image_plan.GROUPS.values() for name in group}
-        catalog["rank-engine"]["build"].update(dockerfile="docker/Dockerfile.cpu",
-                                               additional_contexts={"algorithm": "/rec-algorithm"})
-        caches = set()
-        for group in image_plan.GROUPS:
-            plan = image_plan.plan(group, catalog, cache=True)
-            self.assertEqual(plan["group"]["default"]["targets"], list(plan["target"]))
-            for name, target in plan["target"].items():
-                self.assertEqual([catalog[name]["image"]], target["tags"])
-                key, = target["cache-from"]
-                self.assertNotIn(key, caches)
-                caches.add(key)
-        local = image_plan.plan("cpu", catalog)["target"]["rank-engine"]
-        self.assertNotIn("cache-to", local)
-        self.assertEqual("docker/Dockerfile.cpu", local["dockerfile"])
-        self.assertEqual("/rec-algorithm", local["contexts"]["algorithm"])
-        runner = image_plan.plan("training", catalog)["target"]["rec-algorithm-runner"]
-        self.assertEqual("target:spark-master", runner["contexts"][runner["args"]["SPARK_IMAGE"]])
 
     def test_summary_preserves_failure_status(self):
         with tempfile.TemporaryDirectory() as tmp:

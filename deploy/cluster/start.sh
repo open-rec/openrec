@@ -76,7 +76,7 @@ source "${SCRIPT_DIR}/init.sh"
 openrec_lock_startup
 openrec_check_ports
 openrec_check_web_pid
-openrec_fetch_images
+openrec_prepare_images
 
 if [[ -n "${OPENREC_CLUSTER_CPU_LAYOUT:-}" ]]; then
   if [[ -n "${OPENREC_CLUSTER_REC_CPUSET:-}${OPENREC_CLUSTER_RANK_CPUSET:-}${OPENREC_CLUSTER_ES_CPUSET:-}${OPENREC_CLUSTER_REDIS_CPUSET:-}" ]]; then

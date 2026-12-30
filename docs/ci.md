@@ -26,25 +26,21 @@ branch writes to maintainers because Cluster starts a large Docker topology.
    artifact contract, fixtures, training sources, dependencies and feature definitions.
    The installer checks the ZIP, model outputs and input hashes on every hit. A missing
    or invalid bundle triggers training. Maven builds the runnable workspace once.
-2. For a dual-mode run, five parallel jobs build the Standalone, streaming, storage,
-   training and CPU ranking images from the resolved Compose definitions. Each Bake
-   target has a separate BuildKit cache scope. CI uses upstream sources.
-3. Standalone and Cluster run concurrently on separate hosts. Each checks the workspace
-   checksum, loads its commit-specific images and starts the packaged launcher. Standalone
-   downloads only its own image group. A single-mode run builds on the test host and
-   skips transferring image archives. Cluster also checks history joins across partitions
-   using PySpark in the candidate Spark image before starting the platform.
-4. On a stable tag, Release checks Quality and the full E2E run for that exact commit on
-   `release/<version>`. It checks all six artifacts before publishing. The workspace,
-   model and five image groups come from that E2E run. Only the optional GPU image is
-   built at tag time. The CPU run provides no GPU acceptance result.
+2. Standalone and Cluster run concurrently on separate hosts. Each verifies and
+   extracts the same workspace, then runs `./start.sh` with the selected mode.
+   The launcher pulls third-party runtime images and builds the OpenRec services
+   from the bundled component sources. Cluster also tests cross-partition history
+   joins in the Spark image built during startup.
+3. On a stable tag, Release checks Quality and the full E2E run for the exact
+   commit on `release/<version>`. It verifies the workspace and model checksums,
+   creates the source archive, and publishes those three files and their checksums.
+   GPU ranking is optional and outside the CPU acceptance run.
 
 Candidate artifacts expire after **three days**. If they expire or are incomplete,
 re-run all jobs in the original dual-mode E2E run, then retry Release on the same tag.
 Single-mode checks cannot satisfy the publication gate. See [Releasing](releasing.md).
-Inspect job summaries for checkout, model, packaging, image transfer and startup
-timings. Compare the elapsed time for the whole run, including Bake and artifact
-steps, across cold and warm caches. Parallel job durations overlap.
+Inspect job summaries for checkout, model, packaging and startup timings. Startup
+includes the local Compose builds. Compare cold and warm runs separately.
 
 ## Test ownership
 
@@ -97,19 +93,13 @@ and Kafka are bypassed. Cluster ingestion smoke runs after recommendation smoke,
 
 ## Reproducing cluster CI locally
 
-Download `workspace-<sha>` and the `images-*` artifacts from the full E2E run.
-Unpack the Actions archives into `packages/` and `images/`, respectively. The
-following commands assume a fresh directory and a Linux host with Docker and zstd.
+Download `workspace-<sha>` from the full E2E run and unpack the Actions archive
+into `packages/` on a fresh Linux host with Docker Compose.
 
 ```bash
-read -rp "Full commit SHA from the E2E run: " GITHUB_SHA
-export GITHUB_SHA
 (cd packages && sha256sum -c openrec-workspace-*.sha256 openrec-model-*.sha256)
 mkdir candidate
 tar xzf packages/openrec-workspace-*.tar.gz -C candidate --strip-components=1
-for group in standalone stream storage training cpu; do
-  candidate/openrec/scripts/release/build-images.sh "$group" --load "$PWD/images"
-done
 candidate/doctor.sh cluster
 candidate/start.sh cluster
 ```

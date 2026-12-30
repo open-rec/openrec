@@ -101,6 +101,18 @@ openrec_compose_apps() {
   fi
 }
 
+openrec_prepare_images() {
+  [[ "$OPENREC_BUNDLE" == true ]] || return 0
+  note "Checking third-party runtime images"
+  python3 "$OPENREC_ROOT/scripts/runtime/doctor.py" "$MODE" --fetch
+  # Always check the bundled sources, even when a same-name image exists.
+  # The Cluster training image uses the local Spark image as its base.
+  note "Building $MODE infrastructure from workspace sources"
+  "$DEPLOY_DIR/platform/platform.sh" "$MODE" build
+  note "Building $MODE applications from workspace sources"
+  openrec_compose_apps build
+}
+
 openrec_start_apps() {
   local -a options=()
   note "Starting ${MODE} application containers"

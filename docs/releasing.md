@@ -7,7 +7,7 @@
 3. Update `release/openrec.json` with the same distribution version and immutable refs.
 4. Update user documentation, compatibility notes, migrations, and rollback instructions.
 5. Run Quality and the full E2E workflow against the exact manifest.
-6. Confirm image digests, dependency scans, licenses, and sample credentials.
+6. Check component pins, dependency scans, licenses and sample credentials.
 7. Generate the CPU bundle for the sample inputs, run `python3 model/bundle.py pack` and
    install it in a fresh directory using [the bundle guide](../model). E2E performs this
    validation before building the workspace. Release uses the exact ZIP from that run.
@@ -101,17 +101,17 @@ git push origin "v$(cat VERSION)"
 ```
 
 The tag workflow verifies the public organization, source pins, Quality and the full
-E2E result for this exact release branch and commit. All six candidate artifacts
-must be available before any image is pushed. The retention window is **three days**.
+E2E result for this exact release branch and commit. The workspace artifact containing both archives
+must be available before publishing. The retention window is **three days**.
 If an artifact expires or is missing, re-run all jobs of the full E2E workflow for
 the same release commit, then retry Release. If a companion repository is stale,
 correct its release branch and retry. Never move the public tag.
 
-Release pushes the five tested image groups, builds the optional GPU image and
-checks anonymous registry access. It verifies SHA-256 checksums before publishing
-the source archive, tested workspace and sample model. Confirm that the GitHub
-Release is public and record image digests. Component releases, Maven Central and
-PyPI publication remain separate.
+Release verifies the workspace and model checksums and publishes both archives
+alongside the source archive and all three checksums. Confirm public downloads
+and run the packaged launchers from an empty directory. Docker Compose builds
+the services from the released sources on each host. The publishing job only
+needs access to GitHub Actions artifacts and release contents.
 
 ## After publication
 

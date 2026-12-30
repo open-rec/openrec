@@ -117,6 +117,17 @@ def resources(mode, info):
               "for this demo. Check the Docker data disk separately.", file=sys.stderr)
 
 
+def workspace_images(configs, images, jre_image):
+    # One-shot services can reuse an image built by a different service.
+    local = {s["image"] for cfg in configs for s in cfg["services"].values()
+             if s.get("image") and "build" in s}
+    external = (images | {jre_image}) - local
+    orphaned = sorted(ref for ref in external if ref.startswith("localhost/open-rec/openrec/"))
+    if orphaned:
+        raise ValueError(f"workspace image missing its build definition: {', '.join(orphaned)}")
+    return local, external
+
+
 def missing_images(images):
     cached = output("docker", "image", "ls", "--format", "{{.Repository}}:{{.Tag}}")
     return sorted(images.difference(cached.splitlines()))
@@ -170,13 +181,13 @@ def main():
         if info.get("OSType") != "linux" or not sys.platform.startswith("linux"):
             errors.append("use a local Linux Docker engine with host networking")
         if bundle and info.get("Architecture") not in ("amd64", "x86_64"):
-            errors.append("the prebuilt images require linux/amd64")
+            errors.append("the packaged workspace requires linux/amd64")
         if gpu and "nvidia" not in info.get("Runtimes", {}):
             errors.append("NVIDIA container runtime missing, omit --gpu for CPU ranking")
         configs = configurations(mode, gpu)
         ports, images, names = collect(configs)
         if bundle:
-            images.add(os.environ["OPENREC_JRE_IMAGE"])
+            local, images = workspace_images(configs, images, os.environ["OPENREC_JRE_IMAGE"])
         if not args.fetch:
             resources(mode, info)
             errors.extend(check_ports(configs, mode, ports, names))
@@ -184,7 +195,10 @@ def main():
             print(f"{mode}: {count} Compose services, {len(ports)} published ports including Web Demo.")
             if bundle:
                 count = len(missing_images(images))
-                print(f"Workspace images: {len(images) - count} cached, {count} to download on startup.")
+                print(f"Startup will build {len(local)} images from workspace sources using the Docker cache.")
+                print(f"Third-party runtime images: {len(images) - count} cached, {count} to download.")
+        elif not bundle:
+            errors.append("--fetch requires a packaged workspace")
         elif not errors:
             missing = missing_images(images)
             for i, image in enumerate(missing, 1):

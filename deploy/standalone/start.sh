@@ -19,7 +19,7 @@ openrec_check_tools
 source "${SCRIPT_DIR}/init.sh"
 openrec_lock_startup
 openrec_check_web_pid
-openrec_fetch_images
+openrec_prepare_images
 
 # Standalone supports switching directly from Cluster. Never stop the shared platform.
 if [[ "$running_containers" == *"|openrec-cluster-apps|"* ]] ||

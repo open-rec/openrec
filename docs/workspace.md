@@ -2,8 +2,10 @@
 
 The v0.2.8 workspace runs the sample on a single Linux x86-64 host.
 A release workspace contains all seven component snapshots, a checked sample model,
-and prebuilt Java programs for the loader, Web Demo and Spark job. Docker downloads
-the images on the first run. Use the [source setup](deployment.md) to change the
+and prebuilt Java programs for the loader, Web Demo and Spark job. Docker Compose builds
+the OpenRec services from the included sources. The first run requires network
+access for base images and dependencies. Docker checks the build inputs on every
+start and can reuse unchanged layers. Use the [source setup](deployment.md) to change the
 data, train at startup, use HA or replay events.
 
 ## Prepare the host
@@ -60,10 +62,11 @@ one NVIDIA device for ranking. It needs an NVIDIA container runtime and a compat
   starting, stopping or downloading anything. The launcher runs the same checks
   automatically, including Compose bindings and the Web Demo port.
 - Use `--local` in either mode to select mainland mirrors for supported public
-  images. `OPENREC_REGISTRY` selects the OpenRec image prefix, defaulting to
-  `ghcr.io/open-rec/openrec` for releases and `localhost/open-rec/openrec` for local builds. `OPENREC_JRE_IMAGE` selects the Java 21 runtime.
-  Mirror flags do not redirect GHCR. A failed pull can be retried with the same
-  start command. Images already downloaded are reused.
+  images and build dependencies. `OPENREC_JRE_IMAGE` selects the Java 21 runtime.
+  If a download or build fails, retry the same start command. The launcher builds
+  infrastructure first so the training service can use the local Spark image.
+  Images tagged under `localhost/open-rec/openrec` are local to the Docker engine.
+  No registry server or OpenRec registry login is required.
 - The Web Demo logs are available with
   `docker logs "`(cat openrec/deploy/cluster/.runtime/web.cid)"`. Substitute
   `standalone` for the other mode. Cluster stores failure logs under
@@ -79,9 +82,7 @@ after building `dist/openrec-model-<version>.zip` and its checksum. The build ho
 needs Git, rsync, Maven and JDK 21. A stable build requires immutable component
 pins. A `-dev` build uses local non-ignored source files and is for local tests only.
 
-Build the image groups with `scripts/release/build-images.sh GROUP`. The groups
-are `standalone`, `stream`, `storage`, `training`, `cpu` and `gpu`. Use the same
-`OPENREC_REGISTRY` prefix for building and launching. The [release workflow](ci.md)
-reuses the exact workspace and CPU images from both startup tests. It builds
-the optional GPU image and verifies anonymous access before publication.
-Keep the release packages public so first-time users can pull them.
+The [release workflow](ci.md) publishes the workspace and model that passed both
+startup checks. To reproduce a run, verify the checksum and unpack the workspace
+into a fresh directory. The source snapshots are fixed for the release. External
+base images and package repositories may change over time.

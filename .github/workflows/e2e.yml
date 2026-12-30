@@ -17,15 +17,11 @@ concurrency:
   group: e2e-${{ github.ref }}-${{ inputs.mode || 'both' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
-env:
-  DOCKER_BUILD_RECORD_UPLOAD: 'false'
-
 jobs:
   workspace:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
-      groups: ${{ steps.plan.outputs.groups }}
       modes: ${{ steps.plan.outputs.modes }}
     steps:
       - uses: actions/checkout@v7
@@ -44,12 +40,9 @@ jobs:
             both) modes='["standalone","cluster"]' ;;
             *) exit 2 ;;
           esac
-          groups=$(python3 -c 'import json; from scripts.ci.image_plan import GROUPS; print(json.dumps([g for g in GROUPS if g != "gpu"]))')
-          if [[ "$MODE" == standalone ]]; then groups='["standalone"]'; fi
           {
             echo "contract=$(jq -er '.contracts.bootstrap_artifacts' release/openrec.json)"
             echo "modes=$modes"
-            echo "groups=$groups"
           } >> "$GITHUB_OUTPUT"
       - name: Resolve components once
         working-directory: openrec/openrec
@@ -90,57 +83,10 @@ jobs:
           compression-level: 0
           overwrite: true
 
-  images:
-    # A scheduled or single-mode run builds its images directly on the test runner.
-    if: inputs.mode == ''
-    needs: workspace
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        group: ${{ fromJSON(needs.workspace.outputs.groups) }}
-    env:
-      GROUP: ${{ matrix.group }}
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: workspace-${{ github.sha }}
-          path: packages
-      - name: Extract the verified build contexts
-        run: |
-          (cd packages && sha256sum -c openrec-workspace-*.sha256 openrec-model-*.sha256)
-          mkdir openrec
-          tar xzf packages/openrec-workspace-*.tar.gz -C openrec --strip-components=1
-      - uses: docker/setup-buildx-action@v4
-      - name: Resolve Compose build contexts and per-image cache scopes
-        working-directory: openrec/openrec
-        run: ./scripts/release/build-images.sh "$GROUP" --plan > "$GITHUB_WORKSPACE/targets.json"
-      - name: Build CPU distribution images
-        uses: docker/bake-action@v7
-        with:
-          source: .
-          files: targets.json
-          load: true
-      - name: Save versioned images for acceptance
-        working-directory: openrec/openrec
-        run: ./scripts/ci/timed.sh "Save $GROUP" ./scripts/release/build-images.sh "$GROUP" --save "$RUNNER_TEMP/images"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: images-${{ matrix.group }}
-          path: ${{ runner.temp }}/images
-          if-no-files-found: error
-          retention-days: 3
-          compression-level: 0
-          overwrite: true
-
   acceptance:
     name: ${{ matrix.mode == 'cluster' && 'Cluster E2E' || 'Standalone E2E' }}
-    needs: [workspace, images]
-    if: >-
-      !cancelled() && needs.workspace.result == 'success' &&
-      (needs.images.result == 'success' || (inputs.mode != '' && needs.images.result == 'skipped'))
     runs-on: ubuntu-latest
+    needs: workspace
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -182,44 +128,9 @@ jobs:
           (cd packages && sha256sum -c openrec-workspace-*.sha256 openrec-model-*.sha256)
           mkdir openrec
           tar xzf packages/openrec-workspace-*.tar.gz -C openrec --strip-components=1
-      - uses: docker/setup-buildx-action@v4
-        if: inputs.mode != ''
-        with:
-          buildkitd-config-inline: |
-            [worker.oci]
-              max-parallelism = 2
-      - name: Resolve the local image set for a single-mode run
-        if: inputs.mode != ''
+      - name: Run the packaged launcher and verify the complete chain
         working-directory: openrec/openrec
-        env:
-          GROUPS_JSON: ${{ needs.workspace.outputs.groups }}
-        run: |
-          for group in $(jq -r '.[]' <<< "$GROUPS_JSON"); do
-            ./scripts/release/build-images.sh "$group" --plan
-          done | jq -s '{group:{default:{targets:[.[].group.default.targets[]]}},target:(map(.target)|add)}' > "$GITHUB_WORKSPACE/targets.json"
-      - uses: docker/bake-action@v7
-        if: inputs.mode != ''
-        with:
-          source: .
-          files: targets.json
-          load: true
-      - uses: actions/download-artifact@v8
-        if: inputs.mode == ''
-        with:
-          pattern: ${{ matrix.mode == 'cluster' && 'images-*' || 'images-standalone' }}
-          path: ${{ runner.temp }}/images
-          merge-multiple: true
-      - name: Load and verify images from this commit
-        if: inputs.mode == ''
-        working-directory: openrec/openrec
-        env:
-          GROUPS_JSON: ${{ needs.workspace.outputs.groups }}
-        run: |
-          for group in $(jq -r '.[]' <<< "$GROUPS_JSON"); do
-            if [[ "$MODE" == standalone && "$group" != standalone ]]; then continue; fi
-            ./scripts/ci/timed.sh "Load $group" ./scripts/release/build-images.sh "$group" --load "$RUNNER_TEMP/images"
-            rm -- "$RUNNER_TEMP/images/$group-$GITHUB_SHA.tar.zst"
-          done
+        run: ./scripts/ci/timed.sh "Start $MODE" ../start.sh "$MODE"
       - name: Check cross-partition history joins with the candidate Spark image
         if: matrix.mode == 'cluster'
         working-directory: openrec/openrec
@@ -231,9 +142,6 @@ jobs:
               export PYTHONPATH="/opt/spark/python:$(echo /opt/spark/python/lib/py4j-*.zip)"
               python3 -c "import pyspark"
               python3 -m unittest benchmark.tests.test_cluster_history -v'
-      - name: Run the packaged launcher and verify the complete chain
-        working-directory: openrec/openrec
-        run: ./scripts/ci/timed.sh "Start $MODE" ../start.sh "$MODE"
       - name: Capture diagnostics
         if: failure()
         working-directory: openrec/openrec

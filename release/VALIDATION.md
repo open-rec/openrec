@@ -33,10 +33,9 @@ They do not run the entire browser regression suite.
   Elasticsearch vector fixture were skipped in the local build.
 - A separate CPU model build and installation check took 148 seconds with
   dependencies already available. Rechecking the cached model took 2 seconds.
-- All 13 CPU images were saved, checked and reloaded in five groups. A deliberately
-  corrupted archive was rejected. All 14 image build targets, including GPU, were
-  resolved from Compose. The source, model and workspace checksums passed in a
-  local packaging rehearsal using temporary pinned component commits.
+- A local packaging rehearsal checked the source, model and workspace checksums.
+  The final workflow builds services from the extracted workspace on each E2E
+  runner. Earlier warm-image timings exclude that initial build.
 
 For hosted results see [Quality](https://github.com/open-rec/openrec/actions/workflows/quality.yml?branch=release%2F0.2.8)
 and [E2E](https://github.com/open-rec/openrec/actions/workflows/e2e.yml?branch=release%2F0.2.8).

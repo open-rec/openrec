@@ -14,7 +14,6 @@ jobs:
     timeout-minutes: 10
     outputs:
       run_id: ${{ steps.lookup.outputs.run_id }}
-      groups: ${{ steps.lookup.outputs.groups }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,54 +34,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 -m scripts.ci.verified_run >> "$GITHUB_OUTPUT"
 
-  images:
-    needs: verified
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    permissions:
-      actions: read
-      contents: read
-      packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        group: ${{ fromJSON(needs.verified.outputs.groups) }}
-    env:
-      GROUP: ${{ matrix.group }}
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: workspace-${{ github.sha }}
-          path: packages
-          run-id: ${{ needs.verified.outputs.run_id }}
-          github-token: ${{ github.token }}
-      - name: Restore the tested distribution
-        run: |
-          (cd packages && sha256sum -c openrec-workspace-*.sha256 openrec-model-*.sha256)
-          mkdir openrec
-          tar xzf packages/openrec-workspace-*.tar.gz -C openrec --strip-components=1
-          test "$GITHUB_REF_NAME" = "v$(cat openrec/openrec/VERSION)"
-      - uses: actions/download-artifact@v8
-        if: matrix.group != 'gpu'
-        with:
-          name: images-${{ matrix.group }}
-          path: ${{ runner.temp }}/images
-          run-id: ${{ needs.verified.outputs.run_id }}
-          github-token: ${{ github.token }}
-      - name: Promote tested images or build the optional GPU image
-        working-directory: openrec/openrec
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          if [[ "$GROUP" == gpu ]]; then
-            ./scripts/ci/timed.sh GPU ./scripts/release/build-images.sh gpu --push
-          else
-            ./scripts/ci/timed.sh "Promote $GROUP" ./scripts/release/build-images.sh "$GROUP" --promote "$RUNNER_TEMP/images"
-          fi
-
   bundle:
-    needs: [verified, images]
+    needs: verified
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

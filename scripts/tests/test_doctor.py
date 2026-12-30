@@ -33,6 +33,18 @@ class DoctorTest(unittest.TestCase):
         self.assertIn("9200", errors[1])
         self.assertIn("13579", errors[2])
 
+    def test_bundle_pulls_only_external_images_even_for_one_shot_services(self):
+        local = "localhost/open-rec/openrec/rec-algorithm:v1"
+        configs = [{"services": {"db": {"image": "postgres:15"},
+                                 "init": {"image": local}}},
+                   {"services": {"training": {"image": local, "build": {"context": "."}}}}]
+        _, images, _ = doctor.collect(configs)
+        builds, pulls = doctor.workspace_images(configs, images, "jdk:21")
+        self.assertEqual(builds, {local})
+        self.assertEqual(pulls, {"postgres:15", "jdk:21"})
+        with self.assertRaisesRegex(ValueError, "missing its build definition"):
+            doctor.workspace_images(configs[:1], images, "jdk:21")
+
     def test_native_listener(self):
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))

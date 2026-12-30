@@ -1,11 +1,12 @@
 # OpenRec v0.2.8
 
-## Try a recommendation without compiling the stack
+## Try a recommendation with Docker Compose
 
 Download `openrec-workspace-0.2.8.tar.gz` and its SHA-256 file from this release.
 The workspace includes the seven pinned component snapshots, Java applications
-and a validated model for the sample dataset. Docker pulls versioned images on
-the first run. See the [host requirements](https://github.com/open-rec/openrec/blob/v0.2.8/docs/workspace.md)
+and a validated model for the sample dataset. Docker builds the services locally from the
+included sources. The first run downloads base images and dependencies.
+Subsequent runs can reuse cached layers. No registry account is needed. See the [host requirements](https://github.com/open-rec/openrec/blob/v0.2.8/docs/workspace.md)
 for Linux x86-64, Docker Compose and disk space.
 
 ```bash
@@ -32,9 +33,10 @@ sample credentials and ports.
 
 ## What was tested
 
-The release workflow reuses the workspace, sample model and CPU image groups
-from both launchers at the same commit. The optional GPU image is built
-separately. See [validation](https://github.com/open-rec/openrec/blob/v0.2.8/release/VALIDATION.md)
+Both CI jobs start from the same workspace using the commands above.
+The release contains that workspace, the sample model, source and checksums.
+GPU ranking requires a local build and is outside the CPU acceptance run.
+See [validation](https://github.com/open-rec/openrec/blob/v0.2.8/release/VALIDATION.md)
 and [component revisions](https://github.com/open-rec/openrec/blob/v0.2.8/release/COMPONENTS.md).
 
 ## Upgrade and rollback

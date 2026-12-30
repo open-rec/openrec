@@ -41,7 +41,6 @@ or write test data; they are distinct from the offline checks below.
 |---|---|
 | [`ci/validate.sh`](ci/validate.sh) | Distribution policy, source syntax, and Compose validation |
 | [`ci/model.sh`](ci/model.sh) | Validate the cached CPU bundle or train one from the sample inputs |
-| [`ci/image_plan.py`](ci/image_plan.py) | Derive Bake targets and independent cache scopes from Compose |
 | [`ci/verified_run.py`](ci/verified_run.py) | Verify release-branch CI results and candidate artifacts for the tagged commit |
 | [`ci/timed.sh`](ci/timed.sh) | Record step duration and status in the workflow summary |
 | [`ci/build-components.sh`](ci/build-components.sh) | Isolated Java component builds and tests |
@@ -67,7 +66,6 @@ and checked-out source repositories. The shell scripts reuse `scripts/lib`.
 | [`release/validate_distribution.py`](release/validate_distribution.py) | Validate the release manifest and local documentation links; shared by CI and packaging |
 | [`release/organization.py`](release/organization.py) | Prepare the distribution and bilingual profile summaries, then [check all public repositories](../docs/releasing.md#verify-the-organization) before publication |
 | [`release/package-workspace.sh`](release/package-workspace.sh) | Package pinned components, compiled Java applications and the checked model |
-| [`release/build-images.sh`](release/build-images.sh) | Build, archive, restore and publish each image group |
 | [`release/package-release.sh`](release/package-release.sh) | Archive committed HEAD and create a SHA-256 checksum |
 
 ```bash
