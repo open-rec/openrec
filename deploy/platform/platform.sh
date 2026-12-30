@@ -11,6 +11,7 @@ case "$mode" in
 esac
 
 if [[ "${OPENREC_LOCAL:-false}" == true ]]; then
+  export APACHE_DIST_URL="${APACHE_DIST_URL:-https://mirrors.huaweicloud.com/apache}"
   # Mirror public runtime images only. Explicit environment overrides win.
   while IFS='=' read -r key image; do
     case "$key" in

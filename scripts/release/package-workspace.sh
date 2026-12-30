@@ -59,7 +59,9 @@ for action in start stop doctor; do
   printf '#!/usr/bin/env bash\nexec "$(dirname "$0")/openrec/deploy/%s.sh" "$@"\n' "$action" >"$workspace/$action.sh"
   chmod +x "$workspace/$action.sh"
 done
-tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$tmp" -cf - "$name" |
+# Spark packages these files with Python zipfile, which cannot encode pre-1980 dates.
+# Fix the timestamp to 2000-01-01 UTC for reproducible archives in every time zone.
+tar --sort=name --mtime=@946684800 --owner=0 --group=0 --numeric-owner -C "$tmp" -cf - "$name" |
   gzip -n >"$tmp/$name.tar.gz"
 mv "$tmp/$name.tar.gz" "$out/"
 (cd "$out" && sha256sum "$name.tar.gz" >"$name.sha256")

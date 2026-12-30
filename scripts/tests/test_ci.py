@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import zipfile
 
 from scripts.ci import image_plan
 from scripts.ci.verified_run import verified_run, verify_assets
@@ -48,6 +49,22 @@ class ReleaseGateTest(unittest.TestCase):
 
 
 class BuildTest(unittest.TestCase):
+    def test_workspace_timestamp_survives_spark_zip_packaging(self):
+        # Spark's image builds a Python ZIP from the extracted release archive.
+        recipe = (ROOT / "scripts/release/package-workspace.sh").read_text()
+        mtime, = [word for word in recipe.split() if word.startswith("--mtime=")]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "algorithm").mkdir()
+            (base / "algorithm/job.py").write_text("pass\n")
+            subprocess.run(["tar", mtime, "-cf", "workspace.tar", "algorithm"], cwd=base, check=True)
+            work = base / "unpacked"
+            work.mkdir()
+            subprocess.run(["tar", "-xf", "../workspace.tar"], cwd=work, check=True)
+            archive = shutil.make_archive(str(base / "rec-algorithm"), "zip", root_dir=work)
+            with zipfile.ZipFile(archive) as bundle:
+                self.assertEqual(b"pass\n", bundle.read("algorithm/job.py"))
+
     def test_bake_preserves_compose_contexts_and_builds_spark_first(self):
         catalog = {name: {"image": name + ":v1", "build": {"context": "/" + name}}
                    for group in image_plan.GROUPS.values() for name in group}

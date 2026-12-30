@@ -6,7 +6,7 @@ check out the exact revisions. The Go module tag is `go-client/v0.2.7`.
 
 | Repository | Version | Commit |
 |---|---|---|
-| [bigdata-platform](https://github.com/open-rec/bigdata-platform/tree/c9bfc2ce181756f2a2c3e5f749030b02896260ef) | v0.2.8 | `c9bfc2ce181756f2a2c3e5f749030b02896260ef` |
+| [bigdata-platform](https://github.com/open-rec/bigdata-platform/tree/2188bfff66981dedd2670b4aeb9545ddef9ebeb8) | v0.2.8 | `2188bfff66981dedd2670b4aeb9545ddef9ebeb8` |
 | [data-processor](https://github.com/open-rec/data-processor/tree/d87eb0df26c3eda95bf14bb3286dcef3d40017fc) | v0.2.7 | `d87eb0df26c3eda95bf14bb3286dcef3d40017fc` |
 | [rank-engine](https://github.com/open-rec/rank-engine/tree/c1a71d3da18c5232e4132eccc953e5b4a458f493) | v0.2.8 | `c1a71d3da18c5232e4132eccc953e5b4a458f493` |
 | [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/3b09837726209e5da4a85f49f4637189823b569e) | v0.2.8 | `3b09837726209e5da4a85f49f4637189823b569e` |
