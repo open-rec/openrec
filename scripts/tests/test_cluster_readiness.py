@@ -12,7 +12,7 @@ class ClusterReadinessTest(unittest.TestCase):
         return subprocess.run(
             ["bash", "-euc", """
             WORKSPACE="$(dirname "$PWD")"
-            source cluster/init.sh
+            source deploy/cluster/init.sh
             die() { echo "$*" >&2; return 1; }
             docker() {
                 [[ "$1" == inspect && "${!#}" == hiveserver2 ]] || return 1

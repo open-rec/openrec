@@ -109,7 +109,10 @@ def browser():
 
 @pytest.fixture
 def page(browser, artifacts, request):
-    context = browser.new_context(viewport={"width": 1440, "height": 1000}, locale="zh-CN")
+    width, height = getattr(request, "param", (1440, 1000))
+    touch = width <= 768
+    context = browser.new_context(viewport={"width": width, "height": height},
+                                  is_mobile=touch, has_touch=touch, locale="zh-CN")
     context.tracing.start(screenshots=True, snapshots=True, sources=True)
     page = context.new_page()
     page.set_default_timeout(30000)

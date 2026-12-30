@@ -72,8 +72,27 @@ class ModelBundleTest(unittest.TestCase):
                 cwd=ROOT, env=env, text=True)
             self.assertEqual(Path(resolved), Path(override or ROOT / "model"))
             config = subprocess.check_output(
-                ["docker", "compose", "-f", "cluster/docker-compose.yml", "config", "--format", "json"],
+                ["docker", "compose", "-f", "deploy/cluster/docker-compose.yml", "config", "--format", "json"],
                 cwd=ROOT, env=env, text=True)
-            binds = json.loads(config)["services"]["rank-engine"]["volumes"]
+            rank = json.loads(config)["services"]["rank-engine"]
+            binds = rank["volumes"]
             models = [v for v in binds if v["target"] == "/bootstrap-models"]
             self.assertEqual([(v["source"], v["read_only"]) for v in models], [(resolved, True)])
+            self.assertEqual(rank["environment"]["RANK_BOOTSTRAP_ROOT"], "/bootstrap-models")
+
+    def test_rank_engine_owns_model_selection(self):
+        for path in ("", str(self.folder / "custom defaults.yaml")):
+            env = dict(os.environ, RANK_MODEL_CONFIG=path, ITEM_MODEL_TYPE="lightgbm",
+                       USER_MODEL_TYPE="fm", OPENREC_REPLAY_RANK_MODEL="", MODEL_TYPE="",
+                       MODEL_PATH="", USER_MODEL_PATH="")
+            config = subprocess.check_output(
+                ["docker", "compose", "-f", "deploy/cluster/docker-compose.yml", "config", "--format", "json"],
+                cwd=ROOT, env=env, text=True)
+            rank = json.loads(config)["services"]["rank-engine"]
+            settings = rank["environment"]
+            self.assertEqual(settings["ITEM_MODEL_TYPE"], "lightgbm")
+            self.assertEqual(settings["USER_MODEL_TYPE"], "fm")
+            self.assertFalse(settings["MODEL_PATH"] or settings["USER_MODEL_PATH"] or settings["MODEL_TYPE"])
+            mount = next(v for v in rank["volumes"] if v["target"] == settings["RANK_MODEL_CONFIG"])
+            self.assertEqual(Path(mount["source"]), Path(path or ROOT.parent / "rank-engine/conf/models.yaml"))
+            self.assertTrue(mount["read_only"])

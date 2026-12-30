@@ -1,97 +1,203 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>open-rec 推荐效果演示</title>
-    <link rel="stylesheet" href="css/app.css">
-</head>
-<body>
-
-<header class="topbar">
-    <div class="topbar-main">
-        <h1>open-rec <span class="dim">推荐效果演示</span></h1>
-        <div class="controls">
-            <label>用户
-                <input id="userId" type="text" value="user_0" spellcheck="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f6f0" />
+    <title>OpenRec · 推荐体验</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap topbar">
+        <h1>
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#dfff50" />
+            <ellipse
+              cx="18"
+              cy="18"
+              rx="8"
+              ry="10"
+              transform="rotate(-30 18 18)"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+          </svg>
+          OpenRec
+        </h1>
+        <nav id="tabs" aria-label="推荐榜单">
+          <button class="tab" data-tab="guess" aria-pressed="true">猜你喜欢</button>
+          <button class="tab" data-tab="hot" aria-pressed="false">热门推荐</button>
+          <button class="tab" data-tab="new" aria-pressed="false">新品推荐</button>
+        </nav>
+        <button id="reload" class="primary">
+          <span data-icon="reload"></span>
+          重新加载
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="control-panel">
+        <div id="optionsHost">
+          <div id="options" class="panel-row">
+            <label>
+              用户
+              <input
+                id="userId"
+                disabled
+                value="user_0"
+                spellcheck="false"
+                autocomplete="off"
+                autocapitalize="none"
+                enterkeyhint="done"
+              />
             </label>
-            <label>场景
-                <select id="scene"></select>
+            <label>
+              场景
+              <select id="scene"></select>
             </label>
-            <label class="ab-control">AB 实验
+            <label class="experiment">
+              AB 实验
+              <span class="picker">
                 <select id="experiment" aria-label="AB 实验"></select>
-                <small id="catalogStatus" role="status"></small>
+                <small id="catalogStatus" aria-hidden="true">读取中…</small>
+              </span>
             </label>
-            <button class="btn" id="follow">跟随线上</button>
-            <label id="groupControl" hidden>体验组
-                <select id="group"><option value="">按实验配比</option><option>A</option><option>B</option></select>
+            <label id="groupControl" hidden>
+              体验组
+              <select id="group">
+                <option value="">按实验配比</option>
+                <option>A</option>
+                <option>B</option>
+              </select>
             </label>
-            <button id="reload" class="btn">重新加载</button>
-            <button id="reset" class="btn btn-warn" title="清除曝光记录，让演示可以反复进行">重置曝光</button>
-            <button id="resetDislike" class="btn btn-warn" title="清除当前用户和场景的负反馈规则">重置负反馈</button>
+            <button id="follow" disabled>跟随线上</button>
+          </div>
         </div>
-    </div>
-
-    <div class="state">
-        <span class="state-title">行为记录</span>
-        <span class="counter" data-type="click">click <b>-</b></span>
-        <span class="counter" data-type="expose">expose <b>-</b></span>
-        <span class="counter" data-type="dislike">dislike <b>-</b></span>
-        <span class="counter" data-type="buy">buy <b>-</b></span>
-        <span class="counter" data-type="collect">collect <b>-</b></span>
-        <span class="counter" data-type="stay">stay <b>-</b></span>
-        <span class="hint">带 <i class="dot-live"></i> 的行为会影响下次推荐</span>
-    </div>
-</header>
-
-<div id="decision" role="status" aria-live="polite"></div>
-<nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="guess">猜你喜欢</button>
-    <button class="tab" data-tab="hot">热门推荐</button>
-    <button class="tab" data-tab="new">新品推荐</button>
-</nav>
-
-<section class="meta">
-    <div id="source" class="source"></div>
-    <div id="note" class="note"></div>
-</section>
-
-<main id="grid" class="grid"></main>
-
-<main id="detail" class="detail hidden">
-    <button id="detailBack" class="btn detail-back">← 返回推荐列表</button>
-    <section id="detailEntity" class="detail-entity"></section>
-    <div class="detail-related-title">相关推荐</div>
-    <section id="relatedGrid" class="grid related-grid"></section>
-    <div id="relatedEmpty" class="empty hidden"></div>
-</main>
-
-<div id="empty" class="empty hidden"></div>
-
-<footer class="foot">
-    <p>
-        <b>猜你喜欢</b> / 商品详情下的 <b>相关推荐</b> 经 rec-client SDK 调用 rec-server 的 <code>/api/recommend</code>；
-        <b>热门推荐</b> / <b>新品推荐</b> 通过 rec-server 读取 Elasticsearch 当前生效的热门和新品召回表。
-    </p>
-    <p>
-        <b>展示即曝光</b>：standalone 由 DAG <code>collector</code>（热门 / 新品由 Web 后端）记录伪曝光；
-        cluster 关闭伪曝光，由浏览器在卡片实际进入可视区域后批量通过 Push API 上报真实 <code>expose</code>。
-        两种模式都由 <code>filter</code> 在后续请求中过滤已曝光物品。
-    </p>
-    <p>
-        点击卡片上报 <code>click</code>，卡片移出视口上报 <code>stay</code>（驻留秒数），
-        按钮上报 <code>buy</code> / <code>collect</code>；负反馈可分别屏蔽当前商品 ID、类目或全部标签。
-        所有上报均通过 SDK 推送到 rec-server。
-    </p>
-    <p class="dim">
-        <code>click</code>、<code>expose</code> 和 <code>dislike</code> 会改变推荐结果，
-        <code>buy</code> / <code>collect</code> / <code>stay</code> 会被正确存储但当前没有节点消费。
-        卡片左上角徽标为该物品的召回通道，分数拆为 <code>recall</code> 与 <code>rank</code> 两段便于 debug。
-    </p>
-</footer>
-
-<div id="toast" class="toast"></div>
-
-<script src="js/app.js"></script>
-</body>
+        <div id="activityHost">
+          <div id="activity" class="panel-row">
+            <div class="counters" aria-label="行为记录">
+              <span data-type="click">
+                点击
+                <b>–</b>
+              </span>
+              <span data-type="expose">
+                曝光
+                <b>–</b>
+              </span>
+              <span data-type="dislike">
+                负反馈
+                <b>–</b>
+              </span>
+              <span data-type="buy">
+                购买
+                <b>–</b>
+              </span>
+              <span data-type="collect">
+                收藏
+                <b>–</b>
+              </span>
+              <span data-type="stay">
+                驻留
+                <b>–</b>
+              </span>
+            </div>
+            <div class="resets">
+              <button id="reset">重置曝光</button>
+              <button id="resetDislike">重置负反馈</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <button id="identity" class="mobile" data-panel="options"></button>
+      <section class="result-line">
+        <h2 id="heading">推荐结果</h2>
+        <span id="count"></span>
+        <div id="decision" role="status"></div>
+        <span id="timing"></span>
+      </section>
+      <div id="empty" role="status" hidden></div>
+      <section id="grid" class="grid" aria-label="推荐列表"></section>
+      <section id="detail" hidden>
+        <button id="detailBack">
+          <span data-icon="back"></span>
+          返回推荐列表
+        </button>
+        <article id="detailEntity"></article>
+        <h2>相关推荐</h2>
+        <div id="relatedEmpty" role="status"></div>
+        <section id="relatedGrid" class="grid" aria-label="相关推荐"></section>
+      </section>
+      <details class="guide">
+        <summary>数据来源与行为说明</summary>
+        <p id="source"></p>
+        <p>猜你喜欢与相关推荐通过 SDK 请求 rec-server。热门和新品读取生效中的 Elasticsearch 召回表。</p>
+        <p id="exposureNote"></p>
+        <p>标记绿点的行为会影响后续推荐。指定实验体验为只读，不上报行为。卡片图案根据物品 ID 生成。</p>
+      </details>
+    </main>
+    <nav class="mobile dock" aria-label="移动端操作">
+      <button id="home">
+        <span data-icon="grid"></span>
+        推荐
+      </button>
+      <button data-panel="activity">
+        <span data-icon="activity"></span>
+        行为
+      </button>
+      <button data-panel="options">
+        <span data-icon="settings"></span>
+        设置
+      </button>
+    </nav>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="sheet-top">
+        <h2 id="sheetTitle"></h2>
+        <button aria-label="关闭" id="close"><span data-icon="close"></span></button>
+      </div>
+      <div id="sheetContent"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <template id="card">
+      <article class="card">
+        <div class="story">
+          <div class="cover" aria-hidden="true">
+            <span class="position"></span>
+            <span class="fresh" hidden>新出现</span>
+          </div>
+          <div class="copy">
+            <div class="channel">
+              <span class="badge"></span>
+              <code class="total"></code>
+            </div>
+            <h3 class="card-title"></h3>
+            <div class="tags"></div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <button class="explain">
+            <span data-icon="info"></span>
+            推荐解释
+          </button>
+          <div class="card-actions">
+            <button data-act="collect" aria-label="收藏" title="收藏"><span data-icon="star"></span></button>
+            <button data-act="buy" aria-label="购买" title="购买"><span data-icon="bag"></span></button>
+            <button data-act="feedback" aria-label="负反馈" title="负反馈" aria-expanded="false">
+              <span data-icon="minus"></span>
+            </button>
+            <div class="feedback-menu" hidden>
+              <button data-act="dislike-id">不喜欢此物品</button>
+              <button data-act="dislike-category">屏蔽类目</button>
+              <button data-act="dislike-tags">屏蔽标签</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </template>
+  </body>
 </html>

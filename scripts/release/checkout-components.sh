@@ -86,5 +86,5 @@ while IFS=$'\t' read -r name repository ref; do
   checkout_component_ref "${target}" "${ref}"
 done <<< "${component_rows}"
 
-printf '\nOpenRec components are ready in %s.\nStart standalone:\n  %s/openrec/standalone/start.sh\n' \
+printf '\nOpenRec components are ready in %s.\nStart standalone:\n  %s/openrec/deploy/start.sh standalone\n' \
   "${WORKSPACE}" "${WORKSPACE}"

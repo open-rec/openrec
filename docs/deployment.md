@@ -19,25 +19,25 @@ Run commands from the distribution root after checking out the components. Keep 
 | Runtime metadata | Embedded SQLite volumes | [Shared PostgreSQL and optional application replicas](reliability.md) |
 | Required host resources | Developer workstation | Dedicated integration host or CI runner |
 
-Use a separate host or stop standalone before switching modes. After the [component checkout](../README.md#quick-start), start the cluster on a host sized for the [full platform](../cluster).
+Use a separate host or stop standalone before switching modes. After the [component checkout](../README.md#quick-start), start the cluster on a host sized for the [full platform](../deploy/cluster).
 
 ```bash
-./cluster/start.sh
+./deploy/start.sh cluster
 ```
 
 The following optional acceptance checks create or update test data in a running cluster.
 
 ```shell
-./cluster/verify_daily_recall.sh
-./cluster/verify_entity_delete.sh
-./cluster/verify_feature_parity_e2e.sh
-./cluster/verify_data_analytics.sh
-./cluster/verify_rank_model.sh
+./deploy/cluster/verify/daily_recall.sh
+./deploy/cluster/verify/entity_delete.sh
+./deploy/cluster/verify/feature_parity.sh
+./deploy/cluster/verify/data_analytics.sh
+./deploy/cluster/verify/rank_model.sh
 ```
 
-See the [cluster guide](../cluster) for prerequisites, startup ownership, endpoints, failure
+See the [cluster guide](../deploy/cluster) for prerequisites, startup ownership, endpoints, failure
 diagnosis, and shutdown behavior.
-For the local image/mirror configuration, start cluster with `./cluster/start.sh --local`.
+For the local image/mirror configuration, start cluster with `./deploy/start.sh cluster --local`.
 Standalone startup does not need this flag.
 Sample recall imports reserve the `r000` prefix. Scheduled daily publications start at `r001`.
 This keeps same-day fixture indexes separate from immutable offline releases.
@@ -53,7 +53,7 @@ See the [tool directory guide](../scripts/README.md) for initialization, runtime
 
 ### Local source regression with existing images
 
-Use `./standalone/start.sh --reuse-images` or `./cluster/start.sh --reuse-images`
+Use `./deploy/start.sh standalone --reuse-images` or `./deploy/start.sh cluster --reuse-images`
 when compatible application and infrastructure images already exist locally. This mode compiles
 current Java services and frontend assets, mounts Python sources, and refreshes the Spark algorithm
 ZIP. It never builds or pulls images; missing images cause startup to fail. Node.js/npm are needed
@@ -73,5 +73,5 @@ samples with Spark and trains/evaluates in an isolated offline process. rank-eng
 published versions and performs online inference. Training never automatically publishes.
 
 Feature implementation and backfills remain engineering tasks. See the
-[cluster model lifecycle guide](../cluster/README.md#rank-model-lifecycle-acceptance) for
+[cluster model lifecycle guide](../deploy/cluster/README.md#rank-model-lifecycle-acceptance) for
 independent training/publication, coordinated component upgrades and local-image validation.

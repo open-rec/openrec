@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-DAGS = Path(__file__).resolve().parents[2] / "cluster/airflow/dags"
+DAGS = Path(__file__).resolve().parents[2] / "deploy/cluster/airflow/dags"
 with patch.object(sys, "path", [str(DAGS), *sys.path]):
     from openrec_workflows.training import submit_training
 

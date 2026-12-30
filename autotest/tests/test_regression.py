@@ -122,7 +122,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(smoke[1], str(run.ROOT / "checks.py"))
         self.assertEqual(smoke[-1], str(run.ROOT.parents[1]))
         self.assertEqual(shlex.split(commands["daily-recall"])[1],
-                         str(run.ROOT.parents[1] / "openrec/cluster/verify_daily_recall.sh"))
+                         str(run.ROOT.parents[1] / "openrec/deploy/cluster/verify/daily_recall.sh"))
 
     def test_release_archive_metadata_needs_no_git_or_sibling_runner(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -159,8 +159,8 @@ class RunnerTests(unittest.TestCase):
             "demo-history", "daily-recall", "rank-model", *run.FUNCTIONAL,
         ])
         self.assertEqual(cases[1][1][-1], "--local")
-        self.assertEqual(cases[1][1][1], "/workspace with spaces/openrec/cluster/start.sh")
-        self.assertEqual(cases[3][1][1], "/workspace with spaces/openrec/cluster/verify_entity_delete.sh")
+        self.assertEqual(cases[1][1][1:3], ["/workspace with spaces/openrec/deploy/start.sh", "cluster"])
+        self.assertEqual(cases[3][1][1], "/workspace with spaces/openrec/deploy/cluster/verify/entity_delete.sh")
         self.assertIn("workspace with spaces", cases[3][1][-1])
 
     def test_startup_reuses_images_unless_build_explicitly_requested(self):
@@ -207,8 +207,8 @@ class RunnerTests(unittest.TestCase):
         names = [name for name, _ in run.plan(args)]
         self.assertEqual(names, ["preflight", "stop-standalone", "stop-cluster", "startup", "smoke", "ui"])
         self.assertIn("--keep-platform", run.plan(args)[2][1])
-        self.assertEqual(run.plan(args)[1][1][1], "/workspace/openrec/standalone/stop.sh")
-        self.assertEqual(run.plan(args)[2][1][1], "/workspace/openrec/cluster/stop.sh")
+        self.assertEqual(run.plan(args)[1][1][1:3], ["/workspace/openrec/deploy/stop.sh", "standalone"])
+        self.assertEqual(run.plan(args)[2][1][1:3], ["/workspace/openrec/deploy/stop.sh", "cluster"])
 
     def test_test_results_preserve_fixture_errors_and_skip_reasons(self):
         with tempfile.TemporaryDirectory() as tmp:

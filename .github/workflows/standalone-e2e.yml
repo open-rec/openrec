@@ -46,26 +46,26 @@ jobs:
 
       - name: Start and verify the complete standalone distribution
         working-directory: openrec
-        run: ./openrec/standalone/start.sh
+        run: ./openrec/deploy/start.sh standalone
 
       - name: Capture diagnostics
         if: failure()
         working-directory: openrec
         run: |
           docker ps -a
-          docker compose -f openrec/standalone/docker-compose.yml logs --no-color > openrec/standalone/.runtime/compose.log 2>&1 || true
-          ./openrec/platform/platform.sh standalone logs redis elasticsearch > openrec/standalone/.runtime/platform.log 2>&1 || true
+          docker compose -f openrec/deploy/standalone/docker-compose.yml logs --no-color > openrec/deploy/standalone/.runtime/compose.log 2>&1 || true
+          ./openrec/deploy/platform/platform.sh standalone logs redis elasticsearch > openrec/deploy/standalone/.runtime/platform.log 2>&1 || true
 
       - name: Upload diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: standalone-e2e-logs
-          path: openrec/openrec/standalone/.runtime/
+          path: openrec/openrec/deploy/standalone/.runtime/
           if-no-files-found: ignore
           retention-days: 7
 
       - name: Stop standalone distribution
         if: always()
         working-directory: openrec
-        run: ./openrec/standalone/stop.sh --with-storage || true
+        run: ./openrec/deploy/stop.sh standalone --with-storage || true

@@ -71,12 +71,130 @@ def test_demo_action_buttons(user, clients, page, poll, kind):
 
 def test_demo_detail_related_back(user, clients, page):
     demo(page, clients, user)
+    listing = page.locator("#grid .card").evaluate_all("cards => cards.map(c => c.dataset.itemId)")
+    reloads = []
+    page.on("request", lambda req: reloads.append(req.url) if "/api/tab/guess" in req.url else None)
     response(page, "/api/feedback", lambda: page.locator("#grid .card-title").first.click(), "POST", "click")
     expect(page.locator("#detail")).to_be_visible()
     expect(page.locator("#detailEntity")).not_to_be_empty()
     expect(page.locator("#relatedGrid .card").first).to_be_visible()
     page.locator("#detailBack").click()
     expect(page.locator("#grid")).to_be_visible()
+    expect(page.locator("#grid .story").first).to_be_focused()
+    assert listing == page.locator("#grid .card").evaluate_all("cards => cards.map(c => c.dataset.itemId)")
+    assert not reloads, "returning from details must preserve the original list and impression IDs"
+
+
+@pytest.mark.parametrize("page", [(320, 640), (390, 844), (768, 1024)], indirect=True)
+def test_demo_touch_layout(user, clients, page):
+    page.goto(clients["web"].base)
+    phone = page.viewport_size["width"] < 768
+    if phone:
+        page.locator('.dock [data-panel="options"]').tap()
+    page.locator("#userId").fill(user)
+    listing = response(page, f"/api/tab/guess?scene=scene_0&userId={user}", lambda: page.locator("#userId").press("Enter"))
+    assert listing["userId"] == user and listing["count"] > 0
+    if phone:
+        page.locator("#close").tap()
+        expect(page.locator("#identity")).to_contain_text(user)
+    expect(page.locator("#grid .card").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    card = page.locator("#grid .card").nth(min(4, listing["count"] - 1))
+    card.locator(".explain").tap()
+    sheet = page.get_by_role("dialog", name="推荐解释")
+    expect(sheet).to_contain_text("召回来源")
+    expect(sheet).to_contain_text("排序分数")
+    assert sheet.evaluate("el => el.scrollWidth <= el.clientWidth")
+    page.locator("#close").tap()
+    response(page, "/api/feedback", card.locator('[data-act="collect"]').tap, "POST", "collect")
+    card.scroll_into_view_if_needed()
+    scroll = page.evaluate("scrollY")
+    response(page, "/api/tab/related", card.locator(".story").tap)
+    page.go_back()
+    expect(card).to_be_visible()
+    expect(card.locator(".story")).to_be_focused()
+    assert abs(page.evaluate("scrollY") - scroll) <= 1
+    if phone:
+        page.locator('.dock [data-panel="activity"]').tap()
+        expect(page.locator("#resetDislike")).to_be_visible()
+        page.locator("#close").tap()
+    for tab in ("hot", "new"):
+        data = response(page, "/api/tab/" + tab, page.locator(f'[data-tab="{tab}"]').tap)
+        assert data["count"] > 0
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.parametrize("page", [(390, 844)], indirect=True)
+def test_demo_viewport_attribution_survives_back_and_user_change(page, clients):
+    # Control the list and capture the actual browser requests, independent of the server's exposure mode.
+    user = "original"
+    item = {"id": "item_1", "title": "test item", "position": 1, "resolved": True}
+    directory = {"userId": user, "scene": "scene_0", "exposureMode": "viewport"}
+    listing = {**directory, "context": {"traceId": "first", "requestId": "request-1"}, "items": [item]}
+    feedback = []
+
+    def record(route):
+        feedback.append(route.request.post_data_json)
+        route.fulfill(json={"ok": True})
+
+    page.route("**/api/config", lambda r: r.fulfill(json=directory))
+    page.route("**/api/state?*", lambda r: r.fulfill(json={"counters": {}}))
+    page.route("**/api/tab/guess?*", lambda r: r.fulfill(json=listing))
+    page.route("**/api/tab/related?*", lambda r: r.fulfill(json={"items": []}))
+    page.route("**/api/feedback", record)
+    page.route("**/api/feedback/batch", record)
+    page.goto(clients["web"].base)
+    with page.expect_response("**/api/feedback/batch"):
+        page.locator("#grid .story").tap()
+    expect(page.locator("#detail")).to_be_visible()
+    page.go_back()
+    expect(page.locator("#grid .story")).to_be_visible()
+    page.wait_for_timeout(1200)  # Exceed the one-second exposure threshold on the restored list.
+    page.locator("#identity").tap()
+    listing.update(userId="next", context={"traceId": "second", "requestId": "request-2"})
+    page.locator("#userId").fill("next")
+    response(page, "userId=next", lambda: page.locator("#userId").press("Enter"))
+    with page.expect_response("**/api/feedback/batch"):
+        page.locator("#close").tap()
+    exposures = [event for event in feedback if event["type"] == "expose"]
+    assert [(e["userId"], e["itemIds"], e["attributions"][0]["traceId"]) for e in exposures] == [
+        (user, ["item_1"], "first"), ("next", ["item_1"], "second")]
+    click, = (e for e in feedback if e["type"] == "click")
+    assert click["userId"] == user and click["attribution"]["requestId"] == "request-1"
+
+
+def test_demo_preview_expiry_and_dynamic_explanation(page, clients):
+    # Pin the directory and responses to reproduce a revision expiring between refreshes.
+    plan = {"ab_id": "0123ffff", "revision": 1, "scene": "scene_0", "name": "trial"}
+    directory = [plan]
+    title = '<img src="x" onerror="throw Error(1)">'
+    item = {"title": title, "id": "sample", "score": 0.5, "rankScore": 0,
+            "recallFrom": "extra_i2i", "recallScores": {"extra_i2i": 0.25, "new": 0.33}}
+    page.route("**/api/experiments", lambda r: r.fulfill(json={"available": True, "activeExperiments": directory}))
+
+    def serve(route):
+        preview = "ab_id=" in route.request.url
+        context = {**plan, "group_id": "B", "source": "preview"} if preview else {}
+        route.fulfill(json={"userId": "user_0", "scene": "scene_0", "items": [item], "context": context})
+    page.route("**/api/tab/guess?*", serve)
+    page.goto(clients["web"].base)
+    expect(page.locator("#experiment option")).to_have_count(1)
+    response(page, "/api/tab/guess", lambda: page.locator("#experiment").select_option(plan["ab_id"]))
+    expect(page.locator("#decision")).to_contain_text("只读")
+    expect(page.locator("#reset")).to_be_disabled()
+    expect(page.locator("#grid .card-actions, #grid img, #grid [role=button]")).to_have_count(0)
+    page.locator("#grid .explain").click()
+    for text in (title, "extra_i2i", "0.2500", "0.3300", "0.0000"):
+        expect(page.locator("#sheet")).to_contain_text(text)
+    page.locator("#close").click()
+    directory.clear()
+    response(page, "/api/experiments", lambda: page.evaluate("window.dispatchEvent(new Event('focus'))"))
+    expect(page.locator("#grid .card")).to_have_count(0)
+    page.locator("#reload").click()
+    expect(page.locator("#empty")).to_contain_text("原体验版本不可用")
+    expect(page.locator("#reset")).to_be_disabled()
+    response(page, "/api/tab/guess", page.locator("#follow").click)
+    expect(page.locator("#grid .card-actions")).to_be_visible()
 
 
 @pytest.mark.parametrize("scope", ["id", "category", "tags"])
@@ -181,7 +299,7 @@ def test_console_graph_editor_publish_rollback(page, clients, unique_id):
         original = field.input_value()
         field.fill("0")
         button.click()
-        expect(page.get_by_role("alert")).to_contain_text("正整数")
+        expect(page.locator(".graph-release").get_by_role("alert")).to_contain_text("正整数")
         expect(page.get_by_role("dialog")).to_have_count(0)
         field.fill(original)
         for cancel in ("Escape", "取消"):
@@ -196,25 +314,51 @@ def test_console_graph_editor_publish_rollback(page, clients, unique_id):
             expect(dialog).to_have_count(0)
             expect(button).to_be_focused()
             assert not writes
+        page.locator('.graph-node[title="content_i2i"]').click()
+        page.get_by_role("button", name="复制节点").click()
+        page.get_by_label("节点名称").fill("extra_i2i")
+        page.get_by_role("button", name="加入草稿").click()
+        copy = page.locator('.graph-node[title="extra_i2i"]')
+        expect(copy).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".dag-links")).to_contain_text("user_trigger → extra_i2i")
+        expect(page.locator(".dag-links")).to_contain_text("extra_i2i → combine")
+        expect(page.locator(".dag-links").get_by_text("已锁定")).to_have_count(2)
         first = confirmed_response(page, "/api/serving-graph/publish", button.click, "发布方案", unique_id)
         assert len(writes) == 1
-        field.fill(str(int(field.input_value()) + 1))
+        copy.click()
+        page.get_by_role("button", name="移除节点").click()
+        page.get_by_role("button", name="确认移除节点").click()
+        expect(copy).to_have_count(0)
         confirmed_response(page, "/api/serving-graph/publish", button.click, "发布方案", unique_id)
         row = page.locator(".history-list > div").filter(has_text=first["version"])
         confirmed_response(page, "/api/serving-graph/rollback", row.get_by_role("button", name="回滚至此").click,
                            "回滚方案", first["version"])
-        assert api.request("/api/serving-graph", params={"experiment": unique_id})["version"] == first["version"]
+        expect(copy).to_be_visible()
+        restored = api.request("/api/serving-graph", params={"experiment": unique_id})
+        assert restored["version"] == first["version"]
+        assert any(node["name"] == "extra_i2i" for node in restored["graph"]["nodes"])
     finally:
         with cleanup_guard():
             api.request("/api/serving-graph/experiments/" + unique_id, method="DELETE")
 
 
 def test_console_monitor_dashboard(page, clients):
-    console(page, clients, "监控大盘")
+    live_errors = []
+    page.on("console", lambda msg: live_errors.append(msg.text)
+            if msg.type == "error" and "/grafana/api/live/ws" in msg.text else None)
+
+    def load_panels(action):
+        data = response(page, "/grafana/api/ds/query", action, "POST")
+        assert data.get("results"), data
+        for result in data["results"].values():
+            assert not result.get("error") and "frames" in result, result
+        expect(page.frame_locator("iframe").locator("body")).to_contain_text("API QPS by AB", timeout=60000)
+        assert not live_errors, live_errors
+
+    load_panels(lambda: console(page, clients, "监控大盘"))
     expect(page.locator(".scrape-status")).to_contain_text("rec-server", timeout=60000)
-    page.get_by_label("大盘时间范围").select_option("6h")
+    load_panels(lambda: page.get_by_label("大盘时间范围").select_option("6h"))
     assert "from=now-6h" in page.get_by_role("link", name="在 Grafana 中打开 ↗").get_attribute("href")
-    expect(page.frame_locator("iframe").locator("body")).to_contain_text("API QPS by AB", timeout=60000)
 
 
 @pytest.mark.cluster

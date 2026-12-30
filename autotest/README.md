@@ -1,7 +1,7 @@
 # OpenRec autotest
 
-Run functional regression tests against an isolated [standalone](../standalone) or
-[cluster](../cluster) deployment. The module ships with the distribution and uses its
+Run functional regression tests against an isolated [standalone](../deploy/standalone) or
+[cluster](../deploy/cluster) deployment. The module ships with the distribution and uses its
 [component manifest](../release/openrec.json), sample data and deployment scripts.
 Use a separate, fresh deployment for performance measurements.
 
@@ -72,11 +72,11 @@ Cluster `full` invokes the existing acceptance scripts in sequence.
 
 | Group | Script |
 |---|---|
-| `entity-delete` | [Entity deletion](../cluster/verify_entity_delete.sh) |
-| `feature-parity` | [Feature parity](../cluster/verify_feature_parity_e2e.sh) |
-| `analytics` | [Business analytics](../cluster/verify_data_analytics.sh) |
-| `daily-recall` | [Daily recall and publication](../cluster/verify_daily_recall.sh) |
-| `rank-model` | [Ranking model lifecycle](../cluster/verify_rank_model.sh) |
+| `entity-delete` | [Entity deletion](../deploy/cluster/verify/entity_delete.sh) |
+| `feature-parity` | [Feature parity](../deploy/cluster/verify/feature_parity.sh) |
+| `analytics` | [Business analytics](../deploy/cluster/verify/data_analytics.sh) |
+| `daily-recall` | [Daily recall and publication](../deploy/cluster/verify/daily_recall.sh) |
+| `rank-model` | [Ranking model lifecycle](../deploy/cluster/verify/rank_model.sh) |
 
 Bootstrap populates serving stores directly. To keep the Web Demo usable after daily recall
 replaces the sample indexes, the cluster `full` plan includes `demo-history` before
@@ -171,8 +171,12 @@ OPENREC_RELIABILITY_DATA=1 python3 autotest/run.py cluster --suite reliability
 The first command after the build starts two real rec-server processes, HAProxy, PostgreSQL,
 Elasticsearch and Redis. It verifies publication, database outage behavior, failover and
 restart. The extended run needs the default data and model bundle prepared by Cluster startup.
-It also starts two ranking services, two consoles and one disposable Kafka broker. It verifies ranked item and user
-responses after failures, shared model publication, console history, graph convergence and outbox replay after Kafka downtime and a JVM crash.
+It also starts two ranking services with independent state volumes, two consoles and
+one disposable Kafka broker. The test starts with item LR and user FM, publishes
+item FM, stops PostgreSQL and restarts one graph and ranking replica. It checks
+local defaults during the outage, recovery of the item release and graph revisions,
+the unchanged user default, ranked item and user responses, console history
+and outbox replay after Kafka downtime and a JVM crash.
 It does not run the streaming and batch stack. The elapsed times printed by polling checks
 are observations from that run, not guarantees of uninterrupted service.
 

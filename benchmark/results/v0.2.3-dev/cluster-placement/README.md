@@ -90,7 +90,7 @@ deletion.
 Run on an isolated Cluster using the [driver setup](../cluster-refresh/README.md)
 with the settings above. Set `OPENREC_CLUSTER_CPU_LAYOUT=shared` or `split`
 before starting Cluster. To reproduce the cross-node control on this particular
-topology, set all four [manual lists](../../../../cluster/README.md#optional-cpu-placement)
+topology, set all four [manual lists](../../../../deploy/cluster/README.md#optional-cpu-placement)
 to `32-55` instead. Verify CPU numbering locally first.
 
 For concurrent work, use the Spark environment with the matching rec-algorithm

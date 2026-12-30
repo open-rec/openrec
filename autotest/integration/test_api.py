@@ -289,11 +289,11 @@ def test_graph_routing_roundtrip(clients, unique_id):
 @pytest.mark.parametrize("target,ids", [("item", ["item_0", "item_3"]), ("user", ["user_1", "user_2"])])
 def test_rank_engine_scores_both_targets(clients, target, ids):
     import math
-    value = clients["rank"].request("/model/score", {
-        "user_id": "user_0", "candidate_ids": ids, "target_type": target})
-    assert value["status"] == "success" and value["code"] == 0, value
-    assert set(value["data"]) == set(ids), value
-    assert all(type(score) in (float, int) and math.isfinite(score) for score in value["data"].values()), value
+    for candidates in ({"candidate_ids": ids, "target_type": target}, {f"{target}_ids": ids}):
+        value = clients["rank"].request("/model/score", {"user_id": "user_0", **candidates})
+        assert value["status"] == "success" and value["code"] == 0, value
+        assert set(value["data"]) == set(ids), value
+        assert all(type(score) in (float, int) and math.isfinite(score) for score in value["data"].values()), value
     clients["rank"].request("/model/score", {"target_type": "invalid"}, expected=422)
 
 

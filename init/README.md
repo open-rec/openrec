@@ -5,34 +5,33 @@ development and acceptance testing, not as a production ingestion path.
 
 Loads a CSV dataset into a running Redis + Elasticsearch so `rec-server` has something to recommend.
 This is the bootstrap step of
-[standalone](../standalone) and [cluster](../cluster); it is a one-shot batch job, not a service.
+[standalone](../deploy/standalone) and [cluster](../deploy/cluster); it is a one-shot batch job, not a service.
 
 Entry point: `com.openrec.example.InitServingData`.
 
 ## build
 
-Use JDK 21 and Maven 3.9+. The loader, `rec-proto` and `rec-client` all target `--release 21`.
-`rec-proto` (from `rec-server`) and `rec-client` (from `sdk`) must be in your local Maven repo first:
+Use JDK 21 and Maven 3.9+. The loader depends directly on the shared entity classes
+in `rec-proto`. Install that module from `rec-server` before building the loader.
 
 ```shell
-cd rec-server && mvn clean install -DskipTests && cd ..
-cd sdk/java-client && mvn clean install -DskipTests && cd ../..
+cd rec-server && mvn -pl proto -am clean install -DskipTests && cd ..
 cd openrec/init && mvn clean package -DskipTests
 ```
 
-Produces `target/rec-example-init-0.2.6-jar-with-dependencies.jar`.
+Produces `target/rec-example-init-0.2.7-jar-with-dependencies.jar`.
 
 ## run
 
 Start Redis and Elasticsearch from the sibling `bigdata-platform` repository first:
 
 ```shell
-./openrec/platform/platform.sh standalone up
-./openrec/platform/platform.sh standalone smoke
+./openrec/deploy/platform/platform.sh standalone up
+./openrec/deploy/platform/platform.sh standalone smoke
 ```
 
 ```shell
-java -cp init/target/rec-example-init-0.2.6-jar-with-dependencies.jar \
+java -cp init/target/rec-example-init-0.2.7-jar-with-dependencies.jar \
   com.openrec.example.InitServingData <standalone|cluster> <redis_host> <redis_port> <es_host> <es_port> <es_user> <es_password> [data_dir] [model_dir]
 ```
 
@@ -49,7 +48,7 @@ java -cp init/target/rec-example-init-0.2.6-jar-with-dependencies.jar \
 
 ```shell
 cd openrec
-java -cp init/target/rec-example-init-0.2.6-jar-with-dependencies.jar \
+java -cp init/target/rec-example-init-0.2.7-jar-with-dependencies.jar \
   com.openrec.example.InitServingData standalone 127.0.0.1 6380 127.0.0.1 9200 elastic 'openrec-es-password'
 ```
 

@@ -4,7 +4,7 @@
 
 Use **Airflow 自动化** in the Cluster console to configure daily recall,
 inspect dependencies, run a workflow and follow its logs in one place.
-The console and DAGs share a [workflow catalog](../cluster/airflow/README.md#workflow-catalog).
+The console and DAGs share a [workflow catalog](../deploy/cluster/airflow/README.md#workflow-catalog).
 Both startup scripts check for occupied ports before preparing models.
 
 The [benchmark](../benchmark/README.md#module-layout) and

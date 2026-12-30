@@ -22,17 +22,17 @@ from algorithm.feature.feature_space import ColumnSpec, FeatureSpace, ID, NUM
 from algorithm.rank.fm import FMModel
 from algorithm.rank.lightgbm import LightGBMBinaryModel
 from algorithm.rank.lr import LRModel
-from backends.torch_backend import TorchBackend
-from config import Config
-from inference.batch import prepare_batch
-from inference.runtime import ModelRuntime
-from models.base import LoadedModel
-from models.lightgbm.predictor import LightGBMPredictor
-from proto import UserItems
-from service import feature_delta
-from service.feature_service import FeatureService
-from service.model_service import ModelService
-from util import redis_util
+from core.backends.torch_backend import TorchBackend
+from core.server.config import Config
+from core.inference.batch import prepare_batch
+from core.inference.runtime import ModelRuntime
+from core.models.base import LoadedModel
+from core.models.lightgbm.predictor import LightGBMPredictor
+from core.server.proto import UserItems
+from core.service import feature_delta
+from core.service.feature_service import FeatureService
+from core.service.model_service import ModelService
+from core.util import redis_util
 
 
 STAMP = 1700000000
@@ -64,7 +64,6 @@ def seed(size, kind, service):
         predictor = TorchBackend(model)
     loaded = LoadedModel(model, predictor, {})
     definition = service.registry[kind]
-    service.feature_service.activate(snapshot)
     service.runtimes["item"] = ModelRuntime(
         loaded, definition, snapshot, definition.prepare(loaded, snapshot),
         {"dim": space.dim, "target_type": "item", "type": kind},
@@ -128,7 +127,7 @@ def measure(args, service, client, mixed):
         request = UserItems(user_id="u", candidate_ids=candidates, context={"request_time": STAMP})
         for _ in range(8):
             start = time.perf_counter_ns()
-            batch = prepare_batch(request, current, service.feature_service)
+            batch = prepare_batch(request, current)
             result = current.executor.score(batch)
             if step >= 4:
                 scores.append((time.perf_counter_ns() - start) / 1e6)

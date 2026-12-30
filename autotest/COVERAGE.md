@@ -14,13 +14,14 @@ The following lists implemented test entry points, not a claim that every case h
 | Item creation/query/update/deletion and console consistency | S/C | api item_lifecycle |
 | Event ingestion and projection, console event queries | S/C | api event_push |
 | Demo guess/hot/new/related and entity resolution | S/C | demo tabs |
+| Phone and tablet layouts, browser back, exposure attribution by list, read-only preview expiry and custom channel scores | S/C | ui demo_touch_layout, demo_viewport_attribution, demo_preview_expiry (controlled directory and recommendation responses) |
 | click/collect/buy/stay/expose/dislike, batch exposure, invalid input, reset | S/C | demo feedback |
 | Demo browser tab/scene/user switching, refresh, collection/purchase, related recommendations in details and return navigation | S/C | ui demo_navigation/action/detail |
 | Persistence of demo browser exposure and stay events | S/C | ui demo_browser_exposure_and_stay |
 | Three demo negative feedback types and clearing negative feedback/exposure | S/C | ui demo_dislikes |
 | Disabled standalone console menus and API 404 responses | S/C | api capabilities, ui mode_navigation |
 | Console USER/ITEM/EVENT queries | S/C | ui entity_search |
-| Serving Graph experiment creation, 64-character names, invalid timeouts, cancellation by Escape and button, single publish and rollback | S/C | api graph_publish, ui graph_editor |
+| Serving Graph experiment creation, 64-character names, invalid timeouts, cancellation by Escape and button, copy and remove a recall node, verify required connections, publish and roll back | S/C | api graph_publish, ui graph_editor |
 | Experiment enable/disable, runtime list, UI deletion | S/C | api graph_experiment_enable_disable, ui experiment_controls |
 | AB routing changes and restoration | S/C | api graph_routing_roundtrip |
 | Global blacklist filtering and positive control after restoration | S/C | api global_blacklist (local Docker Redis) |
@@ -32,12 +33,12 @@ The following lists implemented test entry points, not a claim that every case h
 | Model feature center, runtime, versions, training list, parameter validation | C | api model_catalog, ui model_tabs |
 | LR / FM / LightGBM UI training, job success, artifact summaries, gate checks, no automatic deployment after training | C | models-ui (4 users x 4 items in a dedicated scene) |
 | UI deployment of all three model types, confirmation targets, recommendation ranking scores, rollback, feature configuration copying, original model restoration | C | models-ui |
-| Delete propagation: Redis / HBase / Hive | C | entity-delete -> cluster/verify_entity_delete.sh |
-| Online/offline feature parity | C | feature-parity -> verify_feature_parity_e2e.sh |
-| Statistics and business summaries | C | analytics -> verify_data_analytics.sh |
+| Delete propagation: Redis / HBase / Hive | C | entity-delete -> deploy/cluster/verify/entity_delete.sh |
+| Online/offline feature parity | C | feature-parity -> feature_parity.sh |
+| Statistics and business summaries | C | analytics -> data_analytics.sh |
 | Demo item and event history for both scenes before daily publication | C | demo-history (full suite) |
-| Daily recall jobs, publishing, activation | C | daily-recall -> verify_daily_recall.sh |
-| Ranking training, publishing, rollback | C | rank-model -> verify_rank_model.sh |
+| Daily recall jobs, publishing, activation | C | daily-recall -> daily_recall.sh |
+| Ranking training, publishing, rollback | C | rank-model -> rank_model.sh |
 
 ## Coverage gaps
 

@@ -100,7 +100,7 @@ readiness endpoints. The Kafka envelope is unchanged.
 - Standalone: complete source-build startup passed, followed by two cold restarts. Both reached READY
   after one independent warmup and three normal-budget rounds; requests before readiness were 503,
   exposure records were unchanged by probes, and ten subsequent business recommendations succeeded.
-- Cluster: `RECOMMEND_DEADLINE_MS=10000 OPENREC_GRAPH_NODE_TIMEOUT_MS=1000 ./cluster/start.sh --local`
+- Cluster: `RECOMMEND_DEADLINE_MS=10000 OPENREC_GRAPH_NODE_TIMEOUT_MS=1000 ./deploy/start.sh cluster --local`
   passed with the CI functional budgets, including Kafka/processor feature parity, ranked recommendations
   and ingestion. All 13 tasks in `openrec-start-20261005T022508Z` succeeded; the readiness warmup task
   completed before recommendation smoke. These are local integration results, not a remote CI run.

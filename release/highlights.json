@@ -1,5 +1,5 @@
 {
-  "version": "0.2.6",
-  "en": "Restore serving graphs and A/B experiments after a restart. Cluster can run two replicas of each application and replay pending experiment records when Kafka recovers.",
-  "zh-CN": "服务重启后可恢复推荐图和 A/B 实验。Cluster 可为推荐、排序和控制台分别启用双副本，并在 Kafka 恢复后补发积压的实验记录。"
+  "version": "0.2.7",
+  "en": "Build item and user recommendation graphs from reusable components. Validate connections before publishing, review version history and try the new Web Demo on desktop or mobile.",
+  "zh-CN": "从组件库搭建物品和用户推荐图，发布前校验上下游依赖，发布后查看版本历史。新版 Web Demo 支持桌面和手机浏览。"
 }

@@ -7,10 +7,10 @@
 | Path | Purpose |
 |---|---|
 | [`release/openrec.json`](../release/openrec.json) | Distribution version, component repositories, refs, and compatibility metadata |
-| [`standalone`](../standalone) | Minimum complete deployment and smoke acceptance |
-| [`cluster`](../cluster) | Distributed deployment and lifecycle acceptance suites |
+| [`standalone`](../deploy/standalone) | Minimum complete deployment and smoke acceptance |
+| [`cluster`](../deploy/cluster) | Distributed deployment and lifecycle acceptance suites |
 | [`model`](../model) | Feature catalog, validated bootstrap artifacts and bundle tools |
-| [`platform`](../platform) | OpenRec monitoring, Kafka and Airflow overrides for the independent data platform |
+| [`platform`](../deploy/platform) | OpenRec monitoring, Kafka and Airflow overrides for the independent data platform |
 | [`autotest`](../autotest) | Functional regression suites for APIs, Web Demo, console and cluster workflows |
 | [`evaluation`](../evaluation) | Final-list quality for For you, Popular and New arrivals by deployment mode |
 | [`benchmark`](../benchmark) | Item API throughput, tail latency and ranking degradation by deployment mode |
@@ -18,7 +18,7 @@
 | [`init`](../init) | Redis and Elasticsearch data/recall loader |
 | [`web`](../web) | Interactive recommendation and feedback demo |
 | [`scripts`](../scripts) | Component checkout, policy validation, and release assembly |
-| [`docs`](../docs) | Architecture, versioning, release, and CI documentation |
+| [`docs`](.) | Architecture, versioning, release, and CI documentation |
 
 ## End-to-end CI
 

@@ -41,11 +41,17 @@ class WebApplicationTest {
         assertThat(config.get("userId").asString()).isEqualTo("user_0");
         assertThat(config.get("pageSize").asInt()).isEqualTo(12);
         assertThat(response.body()).doesNotContain("serving-graph-token");
-        HttpResponse<String> page = client.send(HttpRequest.newBuilder(
-            URI.create("http://127.0.0.1:" + port + "/index.html")).build(),
-            HttpResponse.BodyHandlers.ofString());
-        assertThat(page.statusCode()).isEqualTo(200);
-        assertThat(page.headers().firstValue("cache-control").orElse("")).contains("no-store");
+        for (String asset : List.of("index.html", "js/app.js", "js/features/recommendation.js",
+            "js/components/card.js", "css/app.css", "css/components.css", "css/responsive.css")) {
+            HttpResponse<String> page = client.send(HttpRequest.newBuilder(
+                URI.create("http://127.0.0.1:" + port + "/" + asset)).build(),
+                HttpResponse.BodyHandlers.ofString());
+            assertThat(page.statusCode()).as(asset).isEqualTo(200);
+            assertThat(page.headers().firstValue("cache-control").orElse("")).as(asset).contains("no-store");
+            if (asset.endsWith(".js")) {
+                assertThat(page.headers().firstValue("content-type").orElse("")).contains("javascript");
+            }
+        }
     }
 
     @Test void readsExistingRedisJsonAndPreservesMissingItemOrder() {

@@ -27,12 +27,12 @@ Run the Python helper commands from the distribution root. For example, the form
 
 | Directory | Responsibility | Entry point |
 | --- | --- | --- |
-| [load](load/) | Concurrency sweeps and synchronized bursts | `./benchmark/run.sh`, `python3 -m benchmark.load.burst` |
-| [reporting](reporting/) | Report generation, telemetry, validation and version comparisons | `python3 -m benchmark.reporting.check_sweep`, `python3 -m benchmark.reporting.compare` |
-| [cluster](cluster/) | Live writes, model switches, endurance and Spark audits | `python3 -m benchmark.cluster.refresh`, `training` and `endurance` in the same package |
-| [features](features/) | Isolated rank-engine feature update workloads | `./benchmark/run_feature_refresh.sh` |
-| [tests](tests/) | Protocol, workload and report regression tests | `python3 -m unittest discover -s benchmark/tests -t .` |
-| [results](results/) | Versioned evidence and reproduction instructions | Keep private runs under `benchmark/.runtime/` |
+| [load](load) | Concurrency sweeps and synchronized bursts | `./benchmark/run.sh`, `python3 -m benchmark.load.burst` |
+| [reporting](reporting) | Report generation, telemetry, validation and version comparisons | `python3 -m benchmark.reporting.check_sweep`, `python3 -m benchmark.reporting.compare` |
+| [cluster](cluster) | Live writes, model switches, endurance and Spark audits | `python3 -m benchmark.cluster.refresh`, `training` and `endurance` in the same package |
+| [features](features) | Isolated rank-engine feature update workloads | `./benchmark/run_feature_refresh.sh` |
+| [tests](tests) | Protocol, workload and report regression tests | `python3 -m unittest discover -s benchmark/tests -t .` |
+| [results](results) | Versioned evidence and reproduction instructions | Keep private runs under `benchmark/.runtime/` |
 
 ## Incremental feature refresh
 
@@ -102,10 +102,10 @@ The driver never starts or stops services, changes deadlines, deletes exposures 
 From the distribution root, run the command matching the active deployment.
 
 ```bash
-# After ./standalone/start.sh
+# After ./deploy/start.sh standalone
 ./benchmark/run.sh standalone
 
-# In a separate cluster environment, after ./cluster/start.sh
+# In a separate cluster environment, after ./deploy/start.sh cluster
 ./benchmark/run.sh cluster
 ```
 

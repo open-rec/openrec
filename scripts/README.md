@@ -1,8 +1,8 @@
 # Repository tools
 
 Scripts are grouped by responsibility. Run the commands below from the `openrec/`
-repository root. The mode entry points remain `standalone/start.sh` and
-`cluster/start.sh`; normal startup invokes the required internal helpers itself.
+repository root. Use `./deploy/start.sh standalone` or
+`./deploy/start.sh cluster` for normal startup.
 
 ## Initialization and mode-specific checks
 
@@ -15,10 +15,10 @@ Initialization tools live alongside the Java loader in [`init/tools`](../init/to
 | `fixture-inputs.json` | Bundled acceptance fixture hashes |
 | `ensure-model-artifacts.sh` | Reuse a validated model bundle or build one from raw data |
 
-[`standalone/verify.sh`](../standalone/verify.sh) contains the default-fixture
-recommendation checks. It is sourced by `standalone/start.sh` after initialization
-and uses that script's context; it is not a standalone command. Cluster acceptance
-scripts and Airflow DAGs remain under [`cluster`](../cluster).
+[`deploy/standalone/verify.sh`](../deploy/standalone/verify.sh) contains the default-fixture
+recommendation checks. The [Standalone launcher](../deploy/standalone/start.sh) sources it after initialization.
+Run the launcher to supply its environment. Cluster acceptance
+scripts and Airflow DAGs remain under [`cluster`](../deploy/cluster).
 
 ## Runtime checks
 
@@ -82,7 +82,7 @@ shared script, and update callers and this index when adding or moving an entry 
 
 ## Local source with existing images
 
-`lib/local-source.sh` is sourced by both launchers with `--reuse-images`. It builds current Java
+Both launchers source [local-source.sh](../deploy/common/local-source.sh) with `--reuse-images`. It builds current Java
 and frontend outputs and starts Compose with `--no-build --pull never`.
 `runtime/local-source-compose.py` generates the runtime mount overlay and Spark algorithm ZIP;
 its arguments are the workspace root, mode runtime directory, and mode name.
