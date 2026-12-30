@@ -5,62 +5,59 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
+  actions: read
 
 jobs:
-  bundle:
+  verified:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
+    outputs:
+      run_id: ${{ steps.lookup.outputs.run_id }}
     steps:
-      - name: Check out tagged distribution
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           path: openrec/openrec
-          fetch-depth: 0
-
-      - name: Verify tag and distribution versions
-        working-directory: openrec/openrec
-        shell: bash
-        run: |
-          version="$(tr -d '[:space:]' < VERSION)"
-          test "${GITHUB_REF_NAME}" = "v${version}"
-          [[ "${version}" != *-dev ]]
-          python3 scripts/release/organization.py --distribution
-
-      - name: Assemble immutable distribution bundle
-        working-directory: openrec/openrec
-        run: ./scripts/release/package-release.sh
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Check out pinned model builder and feature consumers
-        working-directory: openrec/openrec
-        env:
-          OPENREC_COMPONENTS: rec-algorithm data-processor rank-engine
-        run: ./scripts/release/checkout-components.sh
-
-      - name: Build and verify the sample CPU model bundle
-        working-directory: openrec/openrec
-        env:
-          OMP_NUM_THREADS: '2'
-          OPENBLAS_NUM_THREADS: '1'
-        run: |
-          python model/feature/catalog/publish_catalog.py --check
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
-          python -m pip install -r ../rank-engine/requirements/common.txt jieba==0.42.1
-          PYTHONPATH=../rec-algorithm python -m tool.build_default_artifacts \
-            --data data/test --model-root model --epochs 8 --factor-dim 8 --min-auc 0.70
-          python model/bundle.py pack
-          python model/bundle.py --model-root "$RUNNER_TEMP/bootstrap" install dist/openrec-model-*.zip
-
-      - name: Verify release branches, organization pages and experiments
+          persist-credentials: false
+      - name: Verify stable tag, release branches, organization and source pins
         working-directory: openrec/openrec
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/release/organization.py --remote-release
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          python3 scripts/release/validate_distribution.py --require-immutable
+          python3 scripts/release/organization.py --remote-release
+      - name: Verify Quality, dual-mode acceptance and candidate artifacts for this commit
+        id: lookup
+        working-directory: openrec/openrec
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.ci.verified_run >> "$GITHUB_OUTPUT"
 
+  bundle:
+    needs: verified
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: openrec/openrec
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: workspace-${{ github.sha }}
+          path: openrec/openrec/dist
+          run-id: ${{ needs.verified.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify model and workspace digests and assemble the source archive
+        working-directory: openrec/openrec
+        run: |
+          version="$(cat VERSION)"
+          (cd dist && sha256sum --check "openrec-workspace-$version.sha256" "openrec-model-$version.sha256")
+          ./scripts/release/package-release.sh
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3
         with:

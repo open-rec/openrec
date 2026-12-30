@@ -1,5 +1,6 @@
 """Explicit live-test fixtures; these tests are never part of the default unit run."""
 import hashlib
+import os
 import json
 from pathlib import Path
 import uuid
@@ -102,7 +103,7 @@ def pytest_runtest_makereport(item, call):
 def browser():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as engine:
-        browser = engine.chromium.launch(headless=True)
+        browser = engine.chromium.launch(headless=True, executable_path=os.getenv("OPENREC_BROWSER_EXECUTABLE"))
         yield browser
         browser.close()
 

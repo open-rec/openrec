@@ -10,6 +10,17 @@ case "$mode" in
   *) echo "Usage: $0 standalone|cluster COMMAND [COMPONENT ...]" >&2; exit 2 ;;
 esac
 
+if [[ "${OPENREC_LOCAL:-false}" == true ]]; then
+  export APACHE_DIST_URL="${APACHE_DIST_URL:-https://mirrors.huaweicloud.com/apache}"
+  # Mirror public runtime images only. Explicit environment overrides win.
+  while IFS='=' read -r key image; do
+    case "$key" in
+      AIRFLOW_IMAGE|PROMETHEUS_IMAGE|GRAFANA_IMAGE|*_EXPORTER_IMAGE)
+        [[ -n "${!key:-}" ]] || export "$key=m.daocloud.io/docker.io/$image" ;;
+    esac
+  done < "$base/.env"
+fi
+if [[ "${OPENREC_BUNDLE:-false}" == true ]]; then export OPENREC_REUSE_IMAGES=true; fi
 export OPENREC_PLATFORM_DIR="$here"
 export PLATFORM_MONITORING_MODE="$mode"
 export ES_CLUSTER_NAME="${ES_CLUSTER_NAME:-openrec-es}"

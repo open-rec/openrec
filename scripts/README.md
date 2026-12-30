@@ -40,6 +40,9 @@ or write test data; they are distinct from the offline checks below.
 | File | Responsibility |
 |---|---|
 | [`ci/validate.sh`](ci/validate.sh) | Distribution policy, source syntax, and Compose validation |
+| [`ci/model.sh`](ci/model.sh) | Validate the cached CPU bundle or train one from the sample inputs |
+| [`ci/verified_run.py`](ci/verified_run.py) | Verify release-branch CI results and candidate artifacts for the tagged commit |
+| [`ci/timed.sh`](ci/timed.sh) | Record step duration and status in the workflow summary |
 | [`ci/build-components.sh`](ci/build-components.sh) | Isolated Java component builds and tests |
 | [`ci/verify-feature-parity.sh`](ci/verify-feature-parity.sh) | Python/Flink/Spark feature parity tests |
 | [`ci/verify_rank_feature_contract.py`](ci/verify_rank_feature_contract.py) | Offline training DAG and feature transport checks |
@@ -62,6 +65,7 @@ and checked-out source repositories. The shell scripts reuse `scripts/lib`.
 | [`release/checkout-components.sh`](release/checkout-components.sh) | Check out component refs from `release/openrec.json` |
 | [`release/validate_distribution.py`](release/validate_distribution.py) | Validate the release manifest and local documentation links; shared by CI and packaging |
 | [`release/organization.py`](release/organization.py) | Prepare the distribution and bilingual profile summaries, then [check all public repositories](../docs/releasing.md#verify-the-organization) before publication |
+| [`release/package-workspace.sh`](release/package-workspace.sh) | Package pinned components, compiled Java applications and the checked model |
 | [`release/package-release.sh`](release/package-release.sh) | Archive committed HEAD and create a SHA-256 checksum |
 
 ```bash

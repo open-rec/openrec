@@ -69,12 +69,18 @@ class DistributionPathsTest(unittest.TestCase):
                     cwd = WORKSPACE if value == "openrec" else WORKSPACE / value.removeprefix("openrec/")
                     self.assertTrue(cwd.is_dir(), str(cwd))
                 for entry in re.findall(r"(?:\./)?(?:scripts|openrec|deploy|bigdata-platform)/[\w/.-]+\.(?:sh|py|yml)\b", line):
-                    path = cwd / entry
+                    # Cache keys are relative to GITHUB_WORKSPACE even after a run step.
+                    path = (WORKSPACE / entry.removeprefix("openrec/") if entry.startswith("openrec/openrec/")
+                            else cwd / entry)
                     self.assertTrue(path.is_file(), f"{workflow.name}: {path}")
                     if path.suffix == ".sh":
-                        self.assertTrue(os.access(path, os.X_OK), str(path))
+                        # Bash reads sourced libraries and executes standalone commands.
+                        access = os.R_OK if line.strip() == f"source {entry}" else os.X_OK
+                        self.assertTrue(os.access(path, access), str(path))
                     references += 1
-            if workflow.name != "release.yml":
+            if "uses: ./.github/workflows/e2e.yml" in workflow.read_text():
+                self.assertTrue((workflow.parent / "e2e.yml").exists())
+            else:
                 self.assertIn("path: openrec/openrec", workflow.read_text())
         self.assertGreaterEqual(references, 10)
 

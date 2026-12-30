@@ -79,6 +79,17 @@ while IFS=$'\t' read -r name repository ref; do
     fi
     echo "==> Updating ${name}"
     git -C "${target}" fetch --tags origin
+  elif [[ "${OPENREC_SHALLOW:-false}" == true ]]; then
+    # Fresh CI workspaces need a single snapshot. Retain a local tag for git archive.
+    git init -q "$target"
+    git -C "$target" remote add origin "$repository"
+    fetch_ref="$ref"
+    if [[ "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+      fetch_ref="refs/tags/$ref:refs/tags/$ref"
+    fi
+    git -C "$target" fetch --no-tags --depth 1 origin "$fetch_ref"
+    git -C "$target" checkout --detach FETCH_HEAD
+    continue
   else
     echo "==> Cloning ${name}"
     git clone "${repository}" "${target}"

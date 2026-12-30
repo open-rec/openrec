@@ -11,9 +11,10 @@ LOCAL_MODE=false
 
 usage() {
   cat <<EOF
-Usage: ${0##*/} [--local] [--reuse-images]
+Usage: ${0##*/} [--local] [--gpu] [--reuse-images]
 
-  --local  Use the mainland-China PyPI mirror; keep the official PyTorch base.
+  --gpu    Request one NVIDIA GPU for ranking.
+  --local  Use mainland mirrors for supported public images and build dependencies.
   --reuse-images  Run current source with existing local images; never build or pull images.
   -h, --help  Show this help.
 
@@ -25,7 +26,8 @@ EOF
 
 while (($#)); do
   case "$1" in
-    --local) LOCAL_MODE=true ;;
+    --local) LOCAL_MODE=true; export OPENREC_LOCAL=true ;;
+    --gpu) export OPENREC_GPU=true ;;
     --reuse-images) export OPENREC_REUSE_IMAGES=true ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; echo "error: unknown option: $1" >&2; exit 2 ;;
@@ -65,16 +67,16 @@ cleanup_on_error() {
   exit "${status}"
 }
 
-if [[ "${LOCAL_MODE}" == true ]]; then
-  note "Local mirrors enabled (rank base: ${RANK_BASE_IMAGE}, pip: ${RANK_PIP_INDEX_URL})"
-fi
+if [[ "${LOCAL_MODE}" == true ]]; then note "Local mirrors selected"; fi
 
 # Check before preparing models or arming rollback. Existing deployments belong to their caller.
+note "Checking prerequisites for $MODE"
 openrec_check_tools
 source "${SCRIPT_DIR}/init.sh"
 openrec_lock_startup
 openrec_check_ports
 openrec_check_web_pid
+openrec_prepare_images
 
 if [[ -n "${OPENREC_CLUSTER_CPU_LAYOUT:-}" ]]; then
   if [[ -n "${OPENREC_CLUSTER_REC_CPUSET:-}${OPENREC_CLUSTER_RANK_CPUSET:-}${OPENREC_CLUSTER_ES_CPUSET:-}${OPENREC_CLUSTER_REDIS_CPUSET:-}" ]]; then
@@ -164,7 +166,7 @@ print(state)
   die "Airflow DAG ${dag_id} timed out (run ${run_id}, last state ${state:-unknown})"
 }
 
-if [[ "${OPENREC_REUSE_IMAGES:-false}" != true ]]; then
+if [[ "$OPENREC_BUNDLE" != true && "${OPENREC_REUSE_IMAGES:-false}" != true ]]; then
   note "Building the cluster infrastructure images"
   "${SCRIPT_DIR}/../platform/platform.sh" cluster build
 fi
@@ -196,7 +198,7 @@ wait_for_hiveserver2
 openrec_build_java
 
 note "Installing Hive daily-partition entity tables"
-docker cp "${BUILD_DIR}/data-processor/sql/openrec_entities.sql" hiveserver2:/tmp/openrec_entities.sql
+docker cp "${WORKSPACE}/data-processor/sql/openrec_entities.sql" hiveserver2:/tmp/openrec_entities.sql
 docker exec hiveserver2 beeline -u jdbc:hive2://hiveserver2:10000 -n hive \
   -f /tmp/openrec_entities.sql >/dev/null
 
@@ -206,7 +208,9 @@ if docker exec spark-master test -f "${SPARK_PID_FILE}"; then
   docker exec spark-master kill -0 "${old_spark_pid}" 2>/dev/null \
     && die "Spark data-processor is already running (container pid ${old_spark_pid})"
 fi
-docker cp "${BUILD_DIR}/data-processor/spark/target/rec-spark-0.2.7.jar" \
+spark_jar="$BUILD_DIR/data-processor/spark/target/rec-spark-0.2.7.jar"
+if [[ "$OPENREC_BUNDLE" == true ]]; then spark_jar="$DEPLOY_DIR/bundle/spark.jar"; fi
+docker cp "$spark_jar" \
   spark-master:/tmp/openrec-data-processor.jar
 # The driver passes the TLS configuration to the distributed item sinks.
 OPENREC_ES_PASSWORD="$(docker exec elasticsearch printenv ELASTIC_PASSWORD)"
@@ -266,7 +270,7 @@ openrec_start_web --demo.exposure-mode=viewport
 
 cat <<EOF
 
-Cluster recommendation chain is ready.
+Cluster recommendation chain is ready after ${SECONDS}s.
 Web Demo:    http://127.0.0.1:12345
 API health:  http://127.0.0.1:13579/health
 Rank health: http://127.0.0.1:8123/health

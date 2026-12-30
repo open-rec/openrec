@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { feedback, read, send } from "../api.js";
 import { $, identity, isCurrent, preview, state, toast } from "../state.js";
 
@@ -29,11 +30,11 @@ export async function reset(dislike, reload) {
     const data = await send(dislike ? "/api/reset/dislike" : "/api/reset", list);
     if (!isCurrent(list) || preview() || request !== state.sequence) return;
     counters(data.counters, list, sequence);
-    toast(dislike ? "已重置负反馈" : "已重置曝光");
+    toast(dislike ? t("已重置负反馈") : t("已重置曝光"));
     state.previous.clear();
     reload();
   } catch (error) {
-    toast("重置失败 · " + error.message, true);
+    toast(t("重置失败 · ") + error.message, true);
   }
 }
 
@@ -62,7 +63,7 @@ async function submit(suffix, list, payload) {
     counters(data.counters, list, sequence);
     return data.ok;
   } catch (error) {
-    if (isCurrent(list)) toast("上报失败 · " + error.message, true);
+    if (isCurrent(list)) toast(t("上报失败 · ") + error.message, true);
     return false;
   }
 }

@@ -32,12 +32,23 @@ def release_block(version, highlights, language):
     # A release page must give the command that actually exists in the pinned tag.
     start_command = "./standalone/start.sh" if version == "0.2.6" else "./deploy/start.sh standalone"
     label = "验证记录" if language == "zh-CN" else "Validation"
-    return f"""{BEGIN}
-```bash
-git clone --branch {tag} --depth 1 {DIST}.git openrec-workspace/openrec
+    if tuple(map(int, version.split("."))) >= (0, 2, 8):
+        commands = f"""name=openrec-workspace-{version}
+base={DIST}/releases/download/{tag}
+curl -fLO "$base/$name.tar.gz" &&
+  curl -fLO "$base/$name.sha256" &&
+  sha256sum --check "$name.sha256" &&
+  tar -xzf "$name.tar.gz" &&
+  cd "$name" &&
+  ./start.sh standalone"""
+    else:
+        commands = f"""git clone --branch {tag} --depth 1 {DIST}.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
-{start_command}
+{start_command}"""
+    return f"""{BEGIN}
+```bash
+{commands}
 ```
 
 **[{tag}]({DIST}/releases/tag/{tag})** · [{label}]({DIST}/blob/{tag}/release/VALIDATION.md)

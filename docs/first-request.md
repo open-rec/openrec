@@ -2,27 +2,22 @@
 
 [OpenRec](../README.md)
 
-Follow the [quick start](../README.md#quick-start) for a tagged release and use the
-guide included in that checkout. For this source tree, start with
-`./deploy/start.sh standalone` from the distribution root. If several JDKs are
-installed, point `OPENREC_JAVA21_HOME` or `JAVA_HOME` at JDK 21.
-
-The checkout script places seven components next to the distribution at the exact revisions in
-[the release manifest](../release/openrec.json).
-The first start builds the services, imports 10,000 users, 10,000 items and 143,488 events,
-then verifies a recommendation before opening the demo port. Run the remaining commands
-from `openrec-workspace/openrec`.
+Follow the [quick start](../README.md#quick-start) in an empty directory.
+Stay in the extracted `openrec-workspace-0.2.8` directory. The launcher fetches
+missing images, imports 10,000 users, 10,000 items and 143,488 events, and verifies
+a recommendation before opening the demo port. For a source checkout, follow
+the [deployment guide](deployment.md).
 
 1. Open the [Web Demo](http://127.0.0.1:12345), choose a user and open an item.
-   On a phone use **设置** to change the user and **行为** to check feedback.
-   Return to the list and press **重新加载** to see a new recommendation.
-   Open **推荐解释** to inspect the [contributing channels](../web/docs/usage.md).
+   On a phone use **Settings** to change the user and **Activity** to check feedback.
+   Return to the list and press **Refresh** to see a new recommendation.
+   Open **Why this item?** to inspect the [contributing channels](../web/docs/usage.md).
 2. Open the [console](http://127.0.0.1:8095) to inspect the serving graph, from retrieval
    through filters and merging. Use [Grafana](http://127.0.0.1:3000) to inspect traffic.
 3. If startup stalls, check [readiness](http://127.0.0.1:13579/ready) and the
    [warmup guide](recommendation-readiness.md).
 
-[Desktop view](https://github.com/open-rec/.github/blob/master/profile/images/rec_web_demo.png) · [Phone view](https://github.com/open-rec/.github/blob/master/profile/images/rec_web_mobile.png)
+[Desktop view](https://github.com/open-rec/.github/blob/master/profile/images/demo_en.png) · [Phone view](https://github.com/open-rec/.github/blob/master/profile/images/mobile_en.png)
 
 ## Send a recommendation request
 
@@ -50,7 +45,7 @@ final list. Standalone skips model scoring by default.
 
 ## Stop the demo
 
-Run `./deploy/stop.sh standalone` to stop the applications. Use `./deploy/stop.sh standalone --with-storage`
+Run `./stop.sh standalone` to stop the applications. Use `./stop.sh standalone --with-storage`
 to stop the infrastructure too. Both commands preserve the data volumes. See the
 [standalone guide](../deploy/standalone) for manual setup and diagnostics.
 

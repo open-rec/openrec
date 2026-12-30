@@ -4,6 +4,8 @@ Explore live recommendation results, inspect retrieval and ranking scores, and s
 from a desktop or phone. The Spring Boot application serves the page and calls rec-server
 through the Java SDK. The browser needs access only to the demo port.
 
+The first visit follows the browser language. Use the header button to switch between English and Simplified Chinese. The browser remembers the choice for this site. A language change preserves the user, scene, feed and preview revision.
+
 From the distribution root with [matching components](../docs/deployment.md), run
 
 ```bash

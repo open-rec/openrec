@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "distribution": "openrec",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "status": "released",
   "components": {
     "bigdata-platform": {
       "repository": "https://github.com/open-rec/bigdata-platform.git",
-      "ref": "c7e79edd327e27e5cec1eefdcf80fb2f3c5cb756",
+      "ref": "2188bfff66981dedd2670b4aeb9545ddef9ebeb8",
       "required_for": [
         "standalone",
         "cluster"
@@ -21,14 +21,14 @@
     },
     "rank-engine": {
       "repository": "https://github.com/open-rec/rank-engine.git",
-      "ref": "60c190ef47ad11b84831105c956c7c9233976e4f",
+      "ref": "c1a71d3da18c5232e4132eccc953e5b4a458f493",
       "required_for": [
         "cluster"
       ]
     },
     "rec-algorithm": {
       "repository": "https://github.com/open-rec/rec-algorithm.git",
-      "ref": "b9159fc58de4bd0821517c7f68d49c518c3b6993",
+      "ref": "3b09837726209e5da4a85f49f4637189823b569e",
       "required_for": [
         "standalone",
         "cluster"
@@ -36,7 +36,7 @@
     },
     "rec-console": {
       "repository": "https://github.com/open-rec/rec-console.git",
-      "ref": "b00e7aeafb0aaefb95e5f4c19d32f4433070d2eb",
+      "ref": "828bdacd7c57b5d67f390127e1d0a75c4a7211fc",
       "required_for": [
         "standalone",
         "cluster"

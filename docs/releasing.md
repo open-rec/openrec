@@ -6,11 +6,11 @@
 2. Tag or resolve every component to an immutable full commit SHA.
 3. Update `release/openrec.json` with the same distribution version and immutable refs.
 4. Update user documentation, compatibility notes, migrations, and rollback instructions.
-5. Run the quality workflow, standalone E2E, and cluster E2E against the exact manifest.
-6. Confirm image digests, dependency scans, licenses, and sample credentials.
+5. Run Quality and the full E2E workflow against the exact manifest.
+6. Check component pins, dependency scans, licenses and sample credentials.
 7. Generate the CPU bundle for the sample inputs, run `python3 model/bundle.py pack` and
-   install it in a fresh directory using [the bundle guide](../model). The tag workflow
-   trains from clean sources and attaches the verified ZIP and SHA-256 to the same release.
+   install it in a fresh directory using [the bundle guide](../model). E2E performs this
+   validation before building the workspace. Release uses the exact ZIP from that run.
    Keep trained checkpoints, vectors and snapshots out of the source archive.
 
 ## Prepare the landing pages
@@ -37,9 +37,9 @@ git -C ../.github diff -- profile/README.md profile/README.zh-CN.md profile/arch
 
 3. Push each changed component to `release/<version>` and wait for its CI.
    Pin those commits in the distribution. Push the distribution and the updated
-   organization profile to their own `release/<version>` branches. Verify Quality,
-   Standalone E2E and Cluster E2E on the final distribution commit. Dispatch Cluster
-   E2E once for that commit if it has no matching run.
+   organization profile to their own `release/<version>` branches. Check Quality and
+   both jobs in the [E2E workflow](../.github/workflows/e2e.yml) for the final distribution
+   commit. A successful release push needs no extra manual run.
 4. Create the annotated distribution tag **locally** on that commit. Update the
    experiment lock, commit it in the experiments checkout and push its matching
    release branch. Wait for experiment CI. Refresh the lock if the distribution
@@ -100,15 +100,18 @@ archives. Push the local annotated distribution tag from the same checkout.
 git push origin "v$(cat VERSION)"
 ```
 
-The tag workflow validates the source and model archives, computes checksums
-and repeats the public organization check immediately before creating the GitHub
-Release. If it stops on a stale companion repository, correct its release branch
-and rerun the failed workflow for the same tag. A tag alone does not confirm a
-published release. Never move a public tag to change the distribution source.
+The tag workflow verifies the public organization, source pins, Quality and the full
+E2E result for this exact release branch and commit. The workspace artifact containing both archives
+must be available before publishing. The retention window is **three days**.
+If an artifact expires or is missing, re-run all jobs of the full E2E workflow for
+the same release commit, then retry Release. If a companion repository is stale,
+correct its release branch and retry. Never move the public tag.
 
-This is a source release. Each changed component publishes its own release
-notes, archive and checksums. Maven Central, PyPI and versioned OCI publication
-are separate. Record immutable digests when publishing images.
+Release verifies the workspace and model checksums and publishes both archives
+alongside the source archive and all three checksums. Confirm public downloads
+and run the packaged launchers from an empty directory. Docker Compose builds
+the services from the released sources on each host. The publishing job only
+needs access to GitHub Actions artifacts and release contents.
 
 ## After publication
 

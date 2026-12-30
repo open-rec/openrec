@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.8 — 2026-12-30
+
+- Run Standalone or Cluster from a single workspace with pinned source snapshots, prebuilt Java applications, a verified sample model and local builds from the included sources.
+- Check host prerequisites and port conflicts before startup. Use CPU ranking and training by default in the workspace, with an optional local GPU ranking build.
+- Switch between English and Simplified Chinese in the Web Demo and console. Explore recommendation explanations and graph editing in the [product tour](https://github.com/open-rec/.github/blob/master/docs/tour.md).
+- Use the same workspace and startup commands for CI and local runs. Publish the validated archives and checksums. Keep independent scheduled and manual checks.
+
 ## 0.2.7 — 2026-12-30
 
 - Unify Standalone, Cluster and platform launchers under `deploy/`. Adapt the Web Demo to phone, tablet and desktop layouts.

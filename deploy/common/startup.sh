@@ -2,20 +2,10 @@
 # Sourced by the standalone and cluster launchers. No startup work before option parsing.
 source "${SCRIPT_DIR}/../common/environment.sh"
 source "${DEPLOY_DIR}/common/build.sh"
-note() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+note() { printf '\n\033[1m==> [%ss] %s\033[0m\n' "$SECONDS" "$*"; }
 die() { echo "error: $*" >&2; return 1; }
 
-openrec_check_tools() {
-  source "${OPENREC_ROOT}/scripts/lib/java.sh"
-  openrec_setup_java
-  MVN="$(command -v mvn || echo "${WORKSPACE}/.tools/apache-maven-3.9.9/bin/mvn")"
-  [[ -x "${MVN}" ]] || die "Maven not found; install Maven 3.9+ or place it under .tools"
-  command -v docker >/dev/null || die "Docker is required"
-  docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required"
-  command -v curl >/dev/null || die "curl is required"
-  command -v rsync >/dev/null || die "rsync is required for the isolated Java build"
-  command -v python3 >/dev/null || die "Python 3 is required"
-}
+source "$DEPLOY_DIR/common/preflight.sh"
 
 openrec_read_containers() {
   running_containers="$(docker ps --format '{{.Names}}|{{.Label "com.docker.compose.project"}}|{{.Ports}}')"
@@ -32,6 +22,11 @@ openrec_lock_startup() {
 
 openrec_web_running() {
   local pid_file="$1" pid
+  if [[ -s "${pid_file%.pid}.cid" ]]; then
+    local id
+    id="$(cat "${pid_file%.pid}.cid")"
+    [[ "$id" =~ ^[a-f0-9]{64}$ && "$(docker inspect -f '{{.State.Running}}' "$id" 2>/dev/null)" == true ]] && return 0
+  fi
   [[ -f "$pid_file" ]] || return 1
   pid="$(cat "$pid_file")" || return 1
   [[ "$pid" =~ ^[1-9][0-9]*$ ]] && kill -0 "$pid" 2>/dev/null
@@ -40,7 +35,7 @@ openrec_web_running() {
 openrec_check_web_pid() {
   local file="${STATE_DIR}/web.pid"
   if openrec_web_running "$file"; then
-    die "${MODE} Web Demo PID $(cat "$file") is still active. Check ${file} or run ${SCRIPT_DIR}/stop.sh before restarting."
+    die "${MODE} Web Demo is still active. Check ${file} or run ${SCRIPT_DIR}/stop.sh before restarting."
   fi
   if [[ -f "$file" ]]; then rm -f "$file"; fi
 }
@@ -100,14 +95,30 @@ openrec_compose_apps() {
   if [[ "$MODE" == cluster && "${OPENREC_HA:-false}" == true ]]; then
     python3 "${SCRIPT_DIR}/ha/compose.py" "$@"
   else
-    docker compose -f "${SCRIPT_DIR}/docker-compose.yml" "$@"
+    local -a files=(-f "$SCRIPT_DIR/docker-compose.yml")
+    if [[ "${OPENREC_GPU:-false}" == true ]]; then files+=(-f "$SCRIPT_DIR/gpu.yml"); fi
+    docker compose "${files[@]}" "$@"
   fi
+}
+
+openrec_prepare_images() {
+  [[ "$OPENREC_BUNDLE" == true ]] || return 0
+  note "Checking third-party runtime images"
+  python3 "$OPENREC_ROOT/scripts/runtime/doctor.py" "$MODE" --fetch
+  # Always check the bundled sources, even when a same-name image exists.
+  # The Cluster training image uses the local Spark image as its base.
+  note "Building $MODE infrastructure from workspace sources"
+  "$DEPLOY_DIR/platform/platform.sh" "$MODE" build
+  note "Building $MODE applications from workspace sources"
+  openrec_compose_apps build
 }
 
 openrec_start_apps() {
   local -a options=()
   note "Starting ${MODE} application containers"
-  if [[ "${OPENREC_REUSE_IMAGES:-false}" == true ]]; then
+  if [[ "$OPENREC_BUNDLE" == true ]]; then
+    openrec_compose_apps up -d --no-build --pull never --wait --wait-timeout 300
+  elif [[ "${OPENREC_REUSE_IMAGES:-false}" == true ]]; then
     source "${DEPLOY_DIR}/common/local-source.sh"
     openrec_start_local_source "$MODE"
   else
@@ -146,7 +157,16 @@ openrec_start_web() {
   if command -v setsid >/dev/null 2>&1; then launch+=(setsid); fi
   if [[ "$MODE" == cluster ]]; then attempts=90; fi
   port_in_use 12345 && die "Web Demo port 12345 is already occupied"
-  "${launch[@]}" "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.7.jar" \
+  if [[ "$OPENREC_BUNDLE" == true ]]; then
+    docker run -d --pull never --network host --user "$(id -u):$(id -g)" \
+      --label "openrec.web=$STATE_DIR" -e SERVING_GRAPH_TOKEN -e DEMO_EXPOSURE_MODE \
+      -v "$DEPLOY_DIR/bundle:/jars:ro" "$OPENREC_JRE_IMAGE" java -jar /jars/web.jar \
+      --server.port=12345 "$@" >"$STATE_DIR/web.cid"
+    note "Web Demo logs: docker logs $(cat "$STATE_DIR/web.cid")"
+    wait_for_url "Web Demo" http://127.0.0.1:12345/ "$attempts"
+    return
+  fi
+  "${launch[@]}" "${JAVA}" -jar "${BUILD_DIR}/openrec/web/target/rec-example-web-0.2.8.jar" \
     --server.port=12345 "$@" 9>&- </dev/null >"${LOG_DIR}/web.log" 2>&1 &
   pid=$!
   echo "$pid" >"${STATE_DIR}/web.pid"

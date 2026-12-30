@@ -56,7 +56,15 @@ openrec_import_data() {
         --min-auc "${OPENREC_DEFAULT_MIN_AUC:-0.70}" \
         || { die "input/model artifacts changed since preparation; restart initialization"; return 1; }
     note "Importing ${OPENREC_DATA_DIR} with artifacts from ${OPENREC_MODEL_ROOT}"
-    "${JAVA}" -cp "${BUILD_DIR}/openrec/init/target/rec-example-init-0.2.7-jar-with-dependencies.jar" \
+    if [[ "${OPENREC_BUNDLE:-false}" == true ]]; then
+        docker run --rm --pull never --network host --user "$(id -u):$(id -g)" \
+            -v "$DEPLOY_DIR/bundle:/jars:ro" -v "$OPENREC_DATA_DIR:/data:ro" \
+            -v "$OPENREC_MODEL_ROOT:/model:ro" "$OPENREC_JRE_IMAGE" java -cp /jars/init.jar \
+            com.openrec.example.InitServingData "$mode" \
+            127.0.0.1 6380 127.0.0.1 9200 elastic openrec-es-password /data /model
+        return
+    fi
+    "${JAVA}" -cp "${BUILD_DIR}/openrec/init/target/rec-example-init-0.2.8-jar-with-dependencies.jar" \
         com.openrec.example.InitServingData "${mode}" \
         127.0.0.1 6380 127.0.0.1 9200 elastic openrec-es-password \
         "${OPENREC_DATA_DIR}" "${OPENREC_MODEL_ROOT}"

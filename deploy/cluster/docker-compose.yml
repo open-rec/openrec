@@ -4,6 +4,7 @@ include:
   - path:
       - ../../../rec-server/docker-compose.cluster.yml
       - ./rec-cpu.override.yml
+      - ../common/server-image.yml
   - path:
       - ../../../rank-engine/docker-compose.cluster.yml
       - ./rank-init.override.yml

@@ -2,6 +2,15 @@
 # A stale PID file must not stop another checkout or an unrelated process.
 openrec_stop_web() {
   local file="$STATE_DIR/web.pid" pid argument jar="" attempt
+  if [[ -s "$STATE_DIR/web.cid" ]]; then
+    local id owner
+    id="$(cat "$STATE_DIR/web.cid")"
+    if [[ "$id" =~ ^[a-f0-9]{64}$ ]]; then
+      owner="$(docker inspect -f '{{index .Config.Labels "openrec.web"}}' "$id" 2>/dev/null || true)"
+      if [[ "$owner" == "$STATE_DIR" ]]; then docker rm -f "$id" >/dev/null || return 1; fi
+    fi
+    rm -f "$STATE_DIR/web.cid"
+  fi
   [[ -f "$file" ]] || return 0
   pid="$(cat "$file")" || return 1
   if [[ "$pid" =~ ^[1-9][0-9]*$ ]] && kill -0 "$pid" 2>/dev/null; then

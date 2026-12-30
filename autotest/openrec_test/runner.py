@@ -28,7 +28,7 @@ CLUSTER = {
 
 FUNCTIONAL = {"api": ["integration/test_api.py"],
               "demo": ["integration/test_demo.py"],
-              "ui": ["integration/test_ui.py"],
+              "ui": ["integration/test_ui.py", "integration/test_language.py"],
               "models-ui": ["integration/test_models_ui.py"]}
 
 def plan(args):

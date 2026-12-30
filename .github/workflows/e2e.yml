@@ -1,0 +1,182 @@
+name: E2E
+
+on:
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}-${{ inputs.mode || 'both' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      modes: ${{ steps.plan.outputs.modes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: openrec/openrec
+          persist-credentials: false
+      - name: Select acceptance targets
+        id: plan
+        working-directory: openrec/openrec
+        env:
+          MODE: ${{ inputs.mode || 'both' }}
+        run: |
+          case "$MODE" in
+            standalone) modes='["standalone"]' ;;
+            cluster) modes='["cluster"]' ;;
+            both) modes='["standalone","cluster"]' ;;
+            *) exit 2 ;;
+          esac
+          {
+            echo "contract=$(jq -er '.contracts.bootstrap_artifacts' release/openrec.json)"
+            echo "modes=$modes"
+          } >> "$GITHUB_OUTPUT"
+      - name: Resolve components once
+        working-directory: openrec/openrec
+        env:
+          OPENREC_SHALLOW: 'true'
+        run: ./scripts/ci/timed.sh Checkout ./scripts/release/checkout-components.sh
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            openrec/rank-engine/requirements/common.txt
+            openrec/openrec/scripts/ci/model.sh
+      - name: Restore sample model for the exact data, training code and feature definitions
+        uses: actions/cache@v6
+        with:
+          path: openrec/openrec/dist/openrec-model-*
+          key: model-linux-py312-v1-${{ steps.plan.outputs.contract }}-${{ hashFiles('openrec/openrec/VERSION', 'openrec/openrec/data/test/**', 'openrec/openrec/model/feature/**', 'openrec/openrec/model/bundle.py', 'openrec/openrec/scripts/ci/model.sh', 'openrec/openrec/init/tools/ensure-model-artifacts.sh', 'openrec/rec-algorithm/algorithm/**', 'openrec/rec-algorithm/tool/**', 'openrec/rank-engine/requirements/common.txt') }}
+      - name: Validate cached model or train on CPU
+        working-directory: openrec/openrec
+        run: ./scripts/ci/timed.sh Model ./scripts/ci/model.sh
+      - name: Compile Java once and assemble the actual distribution
+        working-directory: openrec/openrec
+        run: ./scripts/ci/timed.sh Workspace ./scripts/release/package-workspace.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: workspace-${{ github.sha }}
+          path: |
+            openrec/openrec/dist/openrec-workspace-*
+            openrec/openrec/dist/openrec-model-*
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+          overwrite: true
+
+  acceptance:
+    name: ${{ matrix.mode == 'cluster' && 'Cluster E2E' || 'Standalone E2E' }}
+    runs-on: ubuntu-latest
+    needs: workspace
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(needs.workspace.outputs.modes) }}
+    env:
+      MODE: ${{ matrix.mode }}
+      COMPOSE_PARALLEL_LIMIT: '2'
+      MAVEN_OPTS: -Xms128m -Xmx768m
+      ZOOKEEPER_HEAP: '256'
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+      SPARK_WORKER_MEMORY: 1g
+      SPARK_DAEMON_MEMORY: 384m
+      FLINK_JOBMANAGER_MEMORY: 768m
+      FLINK_TASKMANAGER_MEMORY: 1024m
+      FLINK_TASK_SLOTS: '1'
+      HBASE_MASTER_HEAPSIZE: 512m
+      HBASE_REGIONSERVER_HEAPSIZE: 768m
+      HIVE_METASTORE_HEAP: -Xmx512m
+      HIVESERVER2_HEAP: -Xmx768m
+      ELASTIC_HEAP: -Xms1g -Xmx1g
+      OPENREC_SPARK_TOTAL_EXECUTOR_CORES: '2'
+      # This job validates functionality while all platform services share one runner.
+      # Keep online latency targets separate from this resource-constrained check.
+      RECOMMEND_DEADLINE_MS: '10000'
+      OPENREC_GRAPH_NODE_TIMEOUT_MS: '1000'
+    steps:
+      - name: Reclaim hosted runner disk space
+        if: matrix.mode == 'cluster'
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h /
+      - uses: actions/download-artifact@v8
+        with:
+          name: workspace-${{ github.sha }}
+          path: packages
+      - name: Extract the candidate
+        run: |
+          (cd packages && sha256sum -c openrec-workspace-*.sha256 openrec-model-*.sha256)
+          mkdir openrec
+          tar xzf packages/openrec-workspace-*.tar.gz -C openrec --strip-components=1
+      - name: Run the packaged launcher and verify the complete chain
+        working-directory: openrec/openrec
+        run: ./scripts/ci/timed.sh "Start $MODE" ../start.sh "$MODE"
+      - name: Check cross-partition history joins with the candidate Spark image
+        if: matrix.mode == 'cluster'
+        working-directory: openrec/openrec
+        run: |
+          source deploy/common/images.sh
+          openrec_image_names "$PWD"
+          # Log4j resolves the OS hostname before Spark reads SPARK_LOCAL_IP.
+          # Provide a loopback mapping without enabling a network or external DNS.
+          docker run --rm --pull never --network none \
+            --hostname openrec-spark-test --add-host openrec-spark-test:127.0.0.1 \
+            -e SPARK_LOCAL_IP=127.0.0.1 \
+            -v "$PWD/benchmark:/tmp/benchmark:ro" -w /tmp --entrypoint bash "$SPARK_IMAGE" -ec '
+              export PYTHONPATH="/opt/spark/python:$(echo /opt/spark/python/lib/py4j-*.zip)"
+              python3 -c "import pyspark, socket; socket.gethostbyname(socket.gethostname())"
+              python3 -m unittest benchmark.tests.test_cluster_history -v'
+      - name: Capture diagnostics
+        if: failure()
+        working-directory: openrec/openrec
+        run: |
+          out="deploy/$MODE/.runtime/ci-logs"
+          mkdir -p "$out"
+          free -h > "$out/memory.txt"
+          df -h > "$out/disk.txt"
+          docker stats --no-stream > "$out/docker-stats.txt" 2>&1 || true
+          docker ps -a > "$out/docker-ps.txt" 2>&1 || true
+          docker compose -f "deploy/$MODE/docker-compose.yml" logs --no-color > "$out/business.log" 2>&1 || true
+          for service in redis elasticsearch airflow-scheduler spark-master; do
+            docker logs --tail 1000 "$service" > "$out/$service.log" 2>&1 || true
+          done
+          if [[ -s "deploy/$MODE/.runtime/web.cid" ]]; then
+            docker logs "$(cat "deploy/$MODE/.runtime/web.cid")" > "$out/web.log" 2>&1 || true
+          fi
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.mode }}-e2e-logs
+          path: openrec/openrec/deploy/${{ matrix.mode }}/.runtime/
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: true
+          overwrite: true
+      - name: Stop distribution
+        if: always() && hashFiles('openrec/openrec/deploy/stop.sh') != ''
+        working-directory: openrec
+        run: |
+          options=()
+          if [[ "$MODE" == standalone ]]; then options+=(--with-storage); fi
+          ./stop.sh "$MODE" "${options[@]}" || true

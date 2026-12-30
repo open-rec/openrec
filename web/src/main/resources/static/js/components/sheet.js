@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { $, element } from "../state.js";
 import { observe, suspend } from "../features/exposure.js";
 
@@ -15,7 +16,7 @@ function show(title, body, cleanup) {
 
 export function showPanel(id) {
   const panel = $(id);
-  show(id === "activity" ? "行为记录" : "推荐设置", panel, () => $(id + "Host").append(panel));
+  show(id === "activity" ? t("行为记录") : t("推荐设置"), panel, () => $(id + "Host").append(panel));
 }
 export function fields(entries) {
   const list = element("dl", "", "fields");
@@ -33,26 +34,26 @@ export function explain(item) {
   body.append(element("h3", item.title || item.id), element("p", item.id));
   const contributions = Object.entries(item.recallScores ?? {});
   if (!contributions.length && item.recallFrom) contributions.push([item.recallFrom, item.recallScore]);
-  body.append(element("h4", "召回来源"));
+  body.append(element("h4", t("召回来源")));
   if (contributions.length) body.append(fields(contributions.map(([key, value]) => [key, score(value)])));
-  else body.append(element("p", "当前榜单未返回分路分数"));
+  else body.append(element("p", t("当前榜单未返回分路分数")));
   const ranking = [
-    ["最终分数", score(item.score)],
-    ["排序分数", score(item.rankScore)],
+    [t("最终分数"), score(item.score)],
+    [t("排序分数"), score(item.rankScore)],
   ];
-  if (ctx.timedOut || ctx.degraded) ranking.push(["执行状态", ctx.timedOut ? "请求超时" : "发生降级"]);
-  body.append(element("h4", "候选与排序"), fields(ranking));
-  if (item.rankScore == null) body.append(element("small", "本次没有返回模型排序分数。"));
+  if (ctx.timedOut || ctx.degraded) ranking.push([t("执行状态"), ctx.timedOut ? t("请求超时") : t("发生降级")]);
+  body.append(element("h4", t("候选与排序")), fields(ranking));
+  if (item.rankScore == null) body.append(element("small", t("本次没有返回模型排序分数。")));
   if (ctx.runtime || ctx.ab_id) {
     const route = [
       ["Runtime", ctx.runtime],
-      ["运行图版本", ctx.graphVersion],
+      [t("运行图版本"), ctx.graphVersion],
     ];
-    if (ctx.ab_id) route.push(["实验 ID", ctx.ab_id], ["修订版本", ctx.revision], ["分组", ctx.group_id]);
-    route.push(["请求 ID", ctx.requestId], ["追踪 ID", ctx.traceId]);
-    body.append(element("h4", ctx.source === "preview" ? "只读体验" : "本次请求"), fields(route));
+    if (ctx.ab_id) route.push([t("实验 ID"), ctx.ab_id], [t("修订版本"), ctx.revision], [t("分组"), ctx.group_id]);
+    route.push([t("请求 ID"), ctx.requestId], [t("追踪 ID"), ctx.traceId]);
+    body.append(element("h4", ctx.source === "preview" ? t("只读体验") : t("本次请求")), fields(route));
   }
-  show("推荐解释", body);
+  show(t("推荐解释"), body);
 }
 
 $("close").onclick = () => sheet.close();

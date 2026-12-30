@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build application jars in a mode-specific isolated workspace.
 openrec_prepare_build() {
+  if [[ "${OPENREC_BUNDLE:-false}" == true ]]; then mkdir -p "$LOG_DIR"; return; fi
   source "${OPENREC_ROOT}/scripts/lib/maven-repository.sh"
   openrec_setup_maven_repository
   MVN_ARGS=()
@@ -11,6 +12,7 @@ openrec_prepare_build() {
 }
 
 openrec_build_java() {
+  if [[ "${OPENREC_BUNDLE:-false}" == true ]]; then note "Using prebuilt Java artifacts"; return; fi
   local component
   local -a components=(rec-server sdk/java-client openrec/init openrec/web)
   if [[ "$MODE" == cluster ]]; then components+=(data-processor); fi
