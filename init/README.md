@@ -19,7 +19,7 @@ cd rec-server && mvn -pl proto -am clean install -DskipTests && cd ..
 cd openrec/init && mvn clean package -DskipTests
 ```
 
-Produces `target/rec-example-init-0.2.7-jar-with-dependencies.jar`.
+Produces `target/rec-example-init-0.2.8-jar-with-dependencies.jar`.
 
 ## run
 
@@ -31,7 +31,7 @@ Start Redis and Elasticsearch from the sibling `bigdata-platform` repository fir
 ```
 
 ```shell
-java -cp init/target/rec-example-init-0.2.7-jar-with-dependencies.jar \
+java -cp init/target/rec-example-init-0.2.8-jar-with-dependencies.jar \
   com.openrec.example.InitServingData <standalone|cluster> <redis_host> <redis_port> <es_host> <es_port> <es_user> <es_password> [data_dir] [model_dir]
 ```
 
@@ -48,7 +48,7 @@ java -cp init/target/rec-example-init-0.2.7-jar-with-dependencies.jar \
 
 ```shell
 cd openrec
-java -cp init/target/rec-example-init-0.2.7-jar-with-dependencies.jar \
+java -cp init/target/rec-example-init-0.2.8-jar-with-dependencies.jar \
   com.openrec.example.InitServingData standalone 127.0.0.1 6380 127.0.0.1 9200 elastic 'openrec-es-password'
 ```
 

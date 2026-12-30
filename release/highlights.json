@@ -1,5 +1,5 @@
 {
-  "version": "0.2.7",
-  "en": "Build item and user recommendation graphs from reusable components. Validate connections before publishing, review version history and try the new Web Demo on desktop or mobile.",
-  "zh-CN": "从组件库搭建物品和用户推荐图，发布前校验上下游依赖，发布后查看版本历史。新版 Web Demo 支持桌面和手机浏览。"
+  "version": "0.2.8",
+  "en": "Try Standalone or Cluster from one workspace with prebuilt applications and a sample model. Check the host before startup and explore the Web Demo and console in English or Simplified Chinese.",
+  "zh-CN": "两种部署模式共用一个体验包，内置预编译应用和示例模型。启动前自动检查环境，Web Demo 与控制台支持中英文切换。"
 }

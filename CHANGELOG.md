@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.8 — 2026-12-30
+
+- Run Standalone or Cluster from a single workspace with pinned source snapshots, prebuilt Java applications, a verified sample model and versioned images.
+- Check host prerequisites and port conflicts before startup. Use CPU ranking and training by default in the workspace, with an optional GPU ranking image.
+- Switch between English and Simplified Chinese in the Web Demo and console. Explore recommendation explanations and graph editing in the [product tour](https://github.com/open-rec/.github/blob/master/docs/tour.md).
+- Share the tested workspace and CPU images between the two E2E jobs and the release workflow. Keep independent scheduled and manual checks.
+
 ## 0.2.7 — 2026-12-30
 
 - Unify Standalone, Cluster and platform launchers under `deploy/`. Adapt the Web Demo to phone, tablet and desktop layouts.

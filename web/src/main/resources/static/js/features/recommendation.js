@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { $, identity, preview, state, element } from "../state.js";
 import { read } from "../api.js";
 import { renderCards } from "../components/card.js";
@@ -16,7 +17,7 @@ function resetView() {
   $("detail").hidden = true;
   $("relatedGrid").replaceChildren();
   $("count").textContent = $("timing").textContent = $("source").textContent = "";
-  $("heading").textContent = "推荐结果";
+  $("heading").textContent = t("推荐结果");
   $("count").hidden = $("decision").hidden = $("timing").hidden = false;
   $("empty").hidden = false;
   $("decision").classList.remove("preview");
@@ -36,10 +37,10 @@ export async function load() {
   for (const tab of $("tabs").children)
     tab.setAttribute("aria-pressed", String(tab.dataset.tab === state.tab));
   if (plan && expired()) {
-    $("empty").textContent = "原体验版本不可用，请重新选择或跟随线上";
+    $("empty").textContent = t("原体验版本不可用，请重新选择或跟随线上");
     return;
   }
-  $("empty").textContent = plan ? "正在加载指定体验…" : "正在加载…";
+  $("empty").textContent = plan ? t("正在加载指定体验…") : t("正在加载…");
   const params = { ...identity(), size: state.pageSize };
   if (plan) {
     Object.assign(params, { ab_id: plan.ab_id, revision: plan.revision });
@@ -57,18 +58,18 @@ export async function load() {
         ctx.revision !== plan.revision ||
         (params.group_id && ctx.group_id !== params.group_id))
     )
-      throw new Error("体验身份未确认");
+      throw new Error(t("体验身份未确认"));
     $("decision").classList.toggle("preview", ctx.source === "preview");
     $("decision").textContent = describe(ctx);
     $("decision").title = ctx.graphVersion || "";
-    $("source").textContent = data.source || "";
+    $("source").textContent = t(data.source || "");
     $("timing").textContent = Math.round(performance.now() - start) + " ms";
-    $("timing").title = "浏览器请求往返耗时";
-    $("count").textContent = (data.items?.length || 0) + " 条";
+    $("timing").title = t("浏览器请求往返耗时");
+    $("count").textContent = (data.items?.length || 0) + t(" 条");
     if (data.error || !data.items?.length) {
       $("empty").textContent =
         data.error ||
-        (plan ? "指定体验暂无候选，请切换用户或实验。" : "暂无可用候选。试试切换用户、场景或重置曝光。");
+        (plan ? t("指定体验暂无候选，请切换用户或实验。") : t("暂无可用候选。试试切换用户、场景或重置曝光。"));
       return;
     }
     $("empty").hidden = true;
@@ -76,7 +77,7 @@ export async function load() {
     observe();
   } catch (error) {
     if (sequence !== state.sequence) return;
-    $("empty").textContent = plan ? "指定体验不可用，请重新选择或跟随线上" : "加载失败 · " + error.message;
+    $("empty").textContent = plan ? t("指定体验不可用，请重新选择或跟随线上") : t("加载失败 · ") + error.message;
     if (plan) refreshPlans(invalidate);
   } finally {
     if (sequence === state.sequence) refreshCounters();
@@ -91,7 +92,7 @@ function returnToList() {
   $("relatedGrid").replaceChildren();
   $("detail").hidden = true;
   $("grid").hidden = false;
-  $("heading").textContent = "推荐结果";
+  $("heading").textContent = t("推荐结果");
   $("count").hidden = $("decision").hidden = $("timing").hidden = false;
   focus.focus({ preventScroll: true });
   window.scrollTo(0, scroll);
@@ -116,11 +117,11 @@ async function openDetail(item, story) {
   const sequence = ++state.sequence;
   $("grid").hidden = true;
   $("detail").hidden = false;
-  $("heading").textContent = "物品详情";
+  $("heading").textContent = t("物品详情");
   $("count").hidden = $("decision").hidden = $("timing").hidden = true;
   const info = element("details", "");
   info.append(
-    element("summary", "全部物品字段"),
+    element("summary", t("全部物品字段")),
     fields(
       [
         "id",
@@ -144,7 +145,7 @@ async function openDetail(item, story) {
   );
   $("relatedGrid").replaceChildren();
   $("relatedEmpty").hidden = false;
-  $("relatedEmpty").textContent = "相关推荐加载中…";
+  $("relatedEmpty").textContent = t("相关推荐加载中…");
   $("detailBack").focus({ preventScroll: true });
   window.scrollTo(0, 0);
   try {
@@ -153,11 +154,11 @@ async function openDetail(item, story) {
     if (!state.detail || sequence !== state.sequence) return;
     refreshCounters();
     $("relatedEmpty").hidden = !!data.items?.length;
-    $("relatedEmpty").textContent = data.error || "暂无相关推荐";
+    $("relatedEmpty").textContent = data.error || t("暂无相关推荐");
     renderCards($("relatedGrid"), data, openDetail);
     observe();
   } catch (error) {
     if (state.detail && sequence === state.sequence)
-      $("relatedEmpty").textContent = "相关推荐加载失败 · " + error.message;
+      $("relatedEmpty").textContent = t("相关推荐加载失败 · ") + error.message;
   }
 }

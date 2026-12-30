@@ -1,8 +1,6 @@
 name: Cluster E2E
 
 on:
-  push:
-    branches: ['release/**']
   workflow_dispatch:
   schedule:
     - cron: '41 17 * * 6'
@@ -10,98 +8,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: cluster-e2e
-  cancel-in-progress: false
-
 jobs:
   acceptance:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      # Hosted runners use upstream registries instead of the local mirror defaults.
-      AIRFLOW_IMAGE: apache/airflow:3.3.0-python3.12
-      PROMETHEUS_IMAGE: prom/prometheus:v3.5.0
-      GRAFANA_IMAGE: grafana/grafana:12.1.0
-      REDIS_EXPORTER_IMAGE: oliver006/redis_exporter:v1.77.0
-      ELASTICSEARCH_EXPORTER_IMAGE: prometheuscommunity/elasticsearch-exporter:v1.9.0
-      KAFKA_EXPORTER_IMAGE: danielqsj/kafka-exporter:v1.9.0
-      BLACKBOX_EXPORTER_IMAGE: prom/blackbox-exporter:v0.27.0
-      COMPOSE_PARALLEL_LIMIT: '2'
-      MAVEN_OPTS: -Xms128m -Xmx768m
-      ZOOKEEPER_HEAP: '256'
-      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
-      SPARK_WORKER_MEMORY: 1g
-      SPARK_DAEMON_MEMORY: 384m
-      FLINK_JOBMANAGER_MEMORY: 768m
-      FLINK_TASKMANAGER_MEMORY: 1024m
-      FLINK_TASK_SLOTS: '1'
-      HBASE_MASTER_HEAPSIZE: 512m
-      HBASE_REGIONSERVER_HEAPSIZE: 768m
-      HIVE_METASTORE_HEAP: -Xmx512m
-      HIVESERVER2_HEAP: -Xmx768m
-      ELASTIC_HEAP: -Xms1g -Xmx1g
-      OPENREC_SPARK_TOTAL_EXECUTOR_CORES: '2'
-      # This job validates functionality while all platform services share one runner.
-      # Keep online latency targets separate from this resource-constrained check.
-      RECOMMEND_DEADLINE_MS: '10000'
-      OPENREC_GRAPH_NODE_TIMEOUT_MS: '1000'
-    steps:
-      - name: Reclaim hosted runner disk space
-        run: |
-          echo "Resources before cleanup"
-          free -h
-          df -h /
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
-          docker system prune --all --force
-          echo "Resources after cleanup"
-          free -h
-          df -h /
-
-      - name: Check out distribution
-        uses: actions/checkout@v7
-        with:
-          path: openrec/openrec
-          clean: true
-
-      - name: Set up Java 21 for all Java components
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
-      - name: Check out manifest components
-        working-directory: openrec/openrec
-        run: ./scripts/release/checkout-components.sh
-
-      - name: Start and verify the complete cluster distribution
-        working-directory: openrec
-        run: ./openrec/deploy/start.sh cluster
-
-      - name: Capture diagnostics
-        if: failure()
-        working-directory: openrec
-        run: |
-          mkdir -p openrec/deploy/cluster/.runtime/ci-logs
-          free -h > openrec/deploy/cluster/.runtime/ci-logs/memory.txt 2>&1 || true
-          df -h > openrec/deploy/cluster/.runtime/ci-logs/disk.txt 2>&1 || true
-          docker stats --no-stream > openrec/deploy/cluster/.runtime/ci-logs/docker-stats.txt 2>&1 || true
-          docker ps -a > openrec/deploy/cluster/.runtime/ci-logs/docker-ps.txt 2>&1 || true
-          docker compose -f openrec/deploy/cluster/docker-compose.yml logs --no-color > openrec/deploy/cluster/.runtime/ci-logs/business.log 2>&1 || true
-          docker logs airflow-scheduler > openrec/deploy/cluster/.runtime/ci-logs/airflow-scheduler.log 2>&1 || true
-          docker logs spark-master > openrec/deploy/cluster/.runtime/ci-logs/spark-master.log 2>&1 || true
-
-      - name: Upload diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: cluster-e2e-logs
-          path: openrec/openrec/deploy/cluster/.runtime/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Stop cluster distribution
-        if: always()
-        working-directory: openrec
-        run: ./openrec/deploy/stop.sh cluster || true
+    uses: ./.github/workflows/e2e.yml
+    with:
+      mode: cluster

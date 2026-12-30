@@ -6,12 +6,14 @@ the [Web Demo](../web) on port 12345, the console on 8095 and rec-server on 1357
 
 | Goal | [Standalone](standalone/) | [Cluster](cluster/) |
 |---|---|---|
+| Check tools, resources and actual port bindings | `./deploy/doctor.sh standalone` | `./deploy/doctor.sh cluster` |
 | Start | `./deploy/start.sh standalone` | `./deploy/start.sh cluster` |
 | Stop applications, keep infrastructure running | `./deploy/stop.sh standalone` | `./deploy/stop.sh cluster --keep-platform` |
 | Stop applications and infrastructure, retain volumes | `./deploy/stop.sh standalone --with-storage` | `./deploy/stop.sh cluster` |
 | Rebuild local code with existing images | `./deploy/start.sh standalone --reuse-images` | `./deploy/start.sh cluster --reuse-images` |
 
-Use `./deploy/start.sh cluster --local` to select domestic build mirrors.
+The [prebuilt workspace](../docs/workspace.md) also exposes these commands at its root.
+Pass `--local` in either mode for domestic mirrors. For Cluster, `--gpu` requests one NVIDIA device for ranking.
 Set `CONSOLE_PIP_INDEX_URL` to override the console package index in either mode.
 CI uses the default upstream sources. For two application replicas, read the
 [HA guide](../docs/reliability.md) before setting `OPENREC_HA=true`.

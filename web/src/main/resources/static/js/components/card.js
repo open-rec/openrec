@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { $, state, toast } from "../state.js";
 import { earlyClick } from "../features/exposure.js";
 import { report } from "../features/feedback.js";
@@ -54,10 +55,10 @@ function actions(node, item) {
     if (!ok || !node.isConnected) return;
     if (scope) {
       node.classList.add("disliked");
-      toast("已记录负反馈，下次推荐生效");
+      toast(t("已记录负反馈，下次推荐生效"));
     } else {
       button.classList.add("done");
-      toast(act === "buy" ? "已记录购买" : "已记录收藏");
+      toast(act === "buy" ? t("已记录购买") : t("已记录收藏"));
     }
   });
 }
@@ -72,14 +73,14 @@ function card(item, fresh, openDetail) {
   find("fresh").hidden = !fresh;
   const count = Object.keys(item.recallScores || {}).length;
   const badge = find("badge");
-  badge.textContent = (item.recallFrom || "直接召回") + (count > 1 ? " +" + (count - 1) : "");
+  badge.textContent = (item.recallFrom || t("直接召回")) + (count > 1 ? " +" + (count - 1) : "");
   badge.title = badge.textContent;
   find("total").textContent = score(item.score);
   find("card-title").textContent = item.title || item.id;
   find("card-title").title = item.title || item.id;
   find("tags").textContent = item.resolved
     ? [item.id, item.category].filter(Boolean).join(" · ")
-    : "缺少物品资料 · " + item.id;
+    : t("缺少物品资料 · ") + item.id;
   node.classList.toggle("unresolved", !item.resolved);
   find("explain").onclick = () => explain(item);
   if (item.list.context.source === "preview") {
@@ -89,7 +90,7 @@ function card(item, fresh, openDetail) {
   const story = find("story");
   story.tabIndex = 0;
   story.setAttribute("role", "button");
-  story.setAttribute("aria-label", "查看详情 " + (item.title || item.id));
+  story.setAttribute("aria-label", t("查看详情 ") + (item.title || item.id));
   story.onkeydown = (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();

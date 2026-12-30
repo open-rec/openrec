@@ -1,0 +1,3 @@
+services:
+  rec-server:
+    image: ${OPENREC_SERVER_IMAGE:-openrec/rec-server:latest}

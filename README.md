@@ -13,30 +13,35 @@ supplies, then use the same API with streaming features and trained ranking mode
 
 ## Quick start
 
-Start in an empty directory on Linux with Git, Bash, Docker Compose v2, JDK 21,
-Maven 3.9+, Python 3, curl and rsync. The sample runs on CPU.
+Start in an empty directory on Linux x86-64 with Docker Engine, Compose v2.20+,
+Bash, Python 3.10+, curl, tar, gzip and GNU coreutils. The
+[workspace](docs/workspace.md) includes the Java applications and sample model.
+Docker downloads the images on first use.
 
 <!-- openrec:release -->
 ```bash
-git clone --branch v0.2.7 --depth 1 https://github.com/open-rec/openrec.git openrec-workspace/openrec
-cd openrec-workspace/openrec
-./scripts/release/checkout-components.sh
-./deploy/start.sh standalone
+name=openrec-workspace-0.2.8
+base=https://github.com/open-rec/openrec/releases/download/v0.2.8
+curl -fLO "$base/$name.tar.gz" &&
+  curl -fLO "$base/$name.sha256" &&
+  sha256sum --check "$name.sha256" &&
+  tar -xzf "$name.tar.gz" &&
+  cd "$name" &&
+  ./start.sh standalone
 ```
 
-**[v0.2.7](https://github.com/open-rec/openrec/releases/tag/v0.2.7)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.7/release/VALIDATION.md)
+**[v0.2.8](https://github.com/open-rec/openrec/releases/tag/v0.2.8)** · [Validation](https://github.com/open-rec/openrec/blob/v0.2.8/release/VALIDATION.md)
 
-Build item and user recommendation graphs from reusable components. Validate connections before publishing, review version history and try the new Web Demo on desktop or mobile.
+Try Standalone or Cluster from one workspace with prebuilt applications and a sample model. Check the host before startup and explore the Web Demo and console in English or Simplified Chinese.
 <!-- /openrec:release -->
 
 Open the [Web Demo](http://127.0.0.1:12345), select a user and open an item.
 Inspect the graph in the [console](http://127.0.0.1:8095) or
 [send your first request](docs/first-request.md#send-a-recommendation-request).
 
-The quick start above uses the launchers shipped with the tagged release.
-For a checkout of this source tree, run `./deploy/start.sh standalone`. Use
-`./deploy/stop.sh standalone --with-storage` to stop the demo and keep the
-data. See [deployment commands](deploy) for both modes.
+From the extracted workspace, run `./stop.sh standalone --with-storage` to
+stop the demo and retain the data. Run `./doctor.sh cluster` to check the host
+before `./start.sh cluster`. For a source build, see [deployment commands](deploy).
 
 Use a trusted development network for the sample ports and credentials.
 

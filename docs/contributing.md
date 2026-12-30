@@ -24,20 +24,25 @@
 
 ```mermaid
 flowchart LR
-    PR[Pull request or release branch push] --> Quality[Policy · syntax · Compose]
-    Quality --> Build[Cross-repository build and tests]
-    E2E[Release branch push, schedule or manual dispatch] --> Standalone[Standalone E2E]
-    E2E --> Cluster[Cluster startup E2E on GitHub-hosted runner]
-    Tag[Version tag] --> Bundle[Validated release bundle + checksums]
-    Bundle --> Verify[Verify organization and experiment lock] --> Publish[GitHub Release]
+    PR[Pull request or release branch push] --> Quality[Autotest · distribution · Java and feature parity]
+    E2E[Release branch push or full E2E dispatch] --> Workspace[CPU model and workspace]
+    Workspace --> Images[Five parallel image groups]
+    Images --> Standalone[Standalone E2E]
+    Images --> Cluster[Cluster E2E]
+    Tag[Version tag] --> Verify[Check commit, organization and artifacts]
+    Quality --> Verify
+    Standalone --> Verify
+    Cluster --> Verify
+    Verify --> Publish[Versioned images and GitHub Release]
 ```
 
 | Workflow | Trigger | Runner | Coverage |
 |---|---|---|---|
 | `quality.yml` | Pull request or release branch push | GitHub-hosted | Manifest, links, generated files, shell, Python DAGs, benchmark, evaluation, Compose, Java build/tests, Python/Flink/Spark feature parity |
-| `standalone-e2e.yml` | Release branch push, schedule, manual | GitHub-hosted | Complete standalone startup and recommendation acceptance |
-| `cluster-e2e.yml` | Release branch push, schedule, manual | GitHub-hosted | Cluster startup, platform smoke, feature parity, warmup, recall diagnostics, ranked recommendations, Kafka ingestion |
-| `release.yml` | `v*` tag | GitHub-hosted | Version consistency, source and model archives, SHA-256 checksums, organization checks, GitHub Release |
+| `e2e.yml` | Release branch push, manual | GitHub-hosted | Assemble one workspace and verify both launchers against the same images |
+| `standalone-e2e.yml` | Schedule, manual | GitHub-hosted | Complete standalone startup and recommendation acceptance |
+| `cluster-e2e.yml` | Schedule, manual | GitHub-hosted | Cluster startup, platform smoke, feature parity, warmup, recall diagnostics, ranked recommendations, Kafka ingestion |
+| `release.yml` | `v*` tag | GitHub-hosted | Verify the candidate, publish images, source, workspace, model and checksums |
 
 Cluster CI runs on a GitHub-hosted runner with constrained JVM heaps, reduced parallelism, and an
 explicit disk-space cleanup step. It runs on release branch pushes, on a schedule or by manual dispatch. It starts Kafka, HDFS, Hive, HBase, Spark, Flink, Airflow,

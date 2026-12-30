@@ -1,3 +1,4 @@
+import { t } from "../i18n.js";
 import { $, state, preview } from "../state.js";
 import { read } from "../api.js";
 
@@ -15,12 +16,12 @@ export function controls() {
   $("groupControl").hidden = !plan || expired();
   const status =
     state.tab !== "guess"
-      ? "仅用于猜你喜欢"
+      ? t("仅用于猜你喜欢")
       : !catalogReady
-        ? "实验目录暂不可用"
+        ? t("实验目录暂不可用")
         : !state.catalog.length
-          ? "暂无生效实验"
-          : "选择实验，进入只读体验";
+          ? t("暂无生效实验")
+          : t("选择实验，进入只读体验");
   const select = $("experiment");
   select.selectedIndex =
     state.tab === "guess"
@@ -34,12 +35,12 @@ export function controls() {
 }
 
 export function describe(ctx) {
-  if (state.tab !== "guess") return "实时读取召回表 · 不参与实验";
-  const parts = [ctx.source === "preview" ? "指定体验 · 只读，不计入报表" : "跟随线上"];
-  if (ctx.ab_id) parts.push(ctx.ab_id + " / r" + ctx.revision + " / " + ctx.group_id + " 组");
-  else parts.push("未入组");
+  if (state.tab !== "guess") return t("实时读取召回表 · 不参与实验");
+  const parts = [ctx.source === "preview" ? t("指定体验 · 只读，不计入报表") : t("跟随线上")];
+  if (ctx.ab_id) parts.push(ctx.ab_id + " / r" + ctx.revision + " / " + ctx.group_id + t(" 组"));
+  else parts.push(t("未入组"));
   if (ctx.runtime) parts.push(ctx.runtime);
-  if (ctx.timedOut || ctx.degraded) parts.push(ctx.timedOut ? "超时" : "降级");
+  if (ctx.timedOut || ctx.degraded) parts.push(ctx.timedOut ? t("超时") : t("降级"));
   return parts.join(" · ");
 }
 
@@ -59,7 +60,7 @@ export async function refreshPlans(invalidate) {
   // Keep the original selection pinned until the user explicitly leaves preview.
   if (!wasExpired && expired()) {
     state.previous.clear();
-    if (state.tab === "guess") invalidate("原体验版本不可用，请重新选择或跟随线上");
+    if (state.tab === "guess") invalidate(t("原体验版本不可用，请重新选择或跟随线上"));
   }
   controls();
 }

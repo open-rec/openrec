@@ -30,6 +30,11 @@ if PYTHONPATH="${WORKSPACE}/rec-algorithm" python3 \
   exit 0
 fi
 
+if [[ "${1:-}" == --check-only || "${OPENREC_BUNDLE:-false}" == true ]]; then
+  echo "error: sample artifacts do not match. Extract a clean workspace or use the source build for custom data." >&2
+  exit 1
+fi
+
 echo "model artifacts are missing or stale; rebuilding from ${DATA_DIR}"
 if ! docker image inspect openrec/rank-engine:latest >/dev/null 2>&1; then
   if [[ "${OPENREC_REUSE_IMAGES:-false}" == true ]]; then

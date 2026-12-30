@@ -48,17 +48,10 @@ jobs:
         with:
           path: openrec/openrec
 
-      - name: Set up Java 21 for all Java components
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-
       - name: Check out manifest components
         working-directory: openrec/openrec
         env:
-          OPENREC_COMPONENTS: bigdata-platform rec-server sdk rec-console rank-engine rec-algorithm data-processor
+          OPENREC_SHALLOW: 'true'
         run: ./scripts/release/checkout-components.sh
 
       - name: Set up Python
@@ -67,7 +60,7 @@ jobs:
           python-version: '3.11'
           cache: pip
 
-      - name: Install feature parity and public dataset test dependencies
+      - name: Install distribution and public dataset test dependencies
         working-directory: openrec/openrec
         run: python -m pip install numpy pytest -r evaluation/requirements.txt
 
@@ -98,6 +91,33 @@ jobs:
         working-directory: openrec/openrec
         run: python scripts/ci/verify_sdk_feature_contract.py
 
+  java:
+    name: Java 21 and feature parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: openrec/openrec
+          persist-credentials: false
+      - name: Resolve Java and feature contract sources
+        working-directory: openrec/openrec
+        env:
+          OPENREC_SHALLOW: 'true'
+          OPENREC_COMPONENTS: rec-server sdk rec-algorithm rank-engine data-processor
+        run: ./scripts/release/checkout-components.sh
+      - name: Set up Java 21 for all Java components
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install feature parity dependencies
+        run: python -m pip install numpy pytest 'pandas>=2.1,<4'
       - name: Build and test Java 21 components
         working-directory: openrec/openrec
         run: ./scripts/ci/build-components.sh

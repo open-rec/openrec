@@ -1,3 +1,4 @@
+import { initLanguage, t } from "./i18n.js";
 import { $, state, toast } from "./state.js";
 import { read } from "./api.js";
 import { icons } from "./components/illustration.js";
@@ -14,13 +15,25 @@ function changeTab(tab) {
 }
 
 async function boot() {
+  // A locale switch must keep read-only previews pinned to their original revision.
+  const restored = history.state?.languageSwitch;
+  if (restored) history.replaceState(null, "");
+  initLanguage(() => {
+    const { userId, scene, tab, experiment } = state;
+    history.replaceState({ languageSwitch: { userId, scene, tab, experiment, group: $("group").value } }, "");
+  });
   icons(document);
   icons($("card").content);
   const config = await read("/api/config").catch((error) => {
-    toast("无法读取演示配置 · " + error.message, true);
+    toast(t("无法读取演示配置 · ") + error.message, true);
     return {};
   });
   for (const key of ["userId", "scene", "pageSize", "exposureMode"]) state[key] = config[key] ?? state[key];
+  if (restored) {
+    state.userId = restored.userId;
+    state.scene = restored.scene;
+    state.tab = restored.tab;
+  }
   $("userId").value = state.userId;
   $("userId").disabled = false;
   for (const scene of new Set([...(config.scenes || []), state.scene]))
@@ -29,13 +42,13 @@ async function boot() {
   for (const counter of document.querySelectorAll(".counters [data-type]")) {
     if (config.affectingBehaviours?.includes(counter.dataset.type)) {
       counter.classList.add("affecting");
-      counter.title = "影响下次推荐";
+      counter.title = t("影响下次推荐");
     }
   }
   $("exposureNote").textContent =
     state.exposureMode === "viewport"
-      ? "卡片至少一半进入视口并持续一秒后记录曝光。提前点击可见卡片也会记录曝光。"
-      : "当前使用服务端曝光。在线实验分组由浏览器按卡片可见性记录曝光。";
+      ? t("卡片至少一半进入视口并持续一秒后记录曝光。提前点击可见卡片也会记录曝光。")
+      : t("当前使用服务端曝光。在线实验分组由浏览器按卡片可见性记录曝光。");
   $("tabs").onclick = (event) => {
     const button = event.target.closest("[data-tab]");
     if (button) changeTab(button.dataset.tab);
@@ -83,7 +96,13 @@ async function boot() {
   setInterval(() => {
     if (!document.hidden) refreshPlans(invalidate);
   }, 30000);
-  refreshPlans(invalidate);
+  if (restored?.experiment) {
+    selectPlan(restored.experiment);
+    $("group").value = restored.group;
+    await refreshPlans(invalidate);
+  } else {
+    refreshPlans(invalidate);
+  }
   load();
 }
 boot();

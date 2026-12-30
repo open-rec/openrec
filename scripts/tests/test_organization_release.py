@@ -16,6 +16,18 @@ SPEC.loader.exec_module(org)
 
 
 class OrganizationReleaseTest(unittest.TestCase):
+    def test_workspace_release_instructions(self):
+        for version in ("0.2.6", "0.2.7", "0.2.8", "0.2.10"):
+            block = org.release_block(version, {"en": "Highlights"}, "en")
+            if version in ("0.2.6", "0.2.7"):
+                self.assertIn("git clone --branch v" + version, block)
+            else:
+                self.assertIn("openrec-workspace-" + version, block)
+                self.assertIn('curl -fLO "$base/$name.tar.gz"', block)
+                self.assertIn('sha256sum --check "$name.sha256"', block)
+                self.assertIn('cd "$name"', block)
+                self.assertIn("./start.sh standalone", block)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

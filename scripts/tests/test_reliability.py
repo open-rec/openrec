@@ -16,7 +16,11 @@ class ReliabilityTest(unittest.TestCase):
         version = (ROOT / "VERSION").read_text().strip()
         self.assertIn(f"rec-example-init-{version}-jar-with-dependencies.jar",
                       (ROOT / "init/tools/init.sh").read_text())
-        self.assertIn(f"rec-spark-{version}.jar", (ROOT / "deploy/cluster/start.sh").read_text())
+        # The processor is pinned independently of the web and init modules.
+        processor = WORKSPACE / "data-processor/VERSION"
+        if processor.exists():
+            self.assertIn(f"rec-spark-{processor.read_text().strip()}.jar",
+                          (ROOT / "deploy/cluster/start.sh").read_text())
         self.assertIn(f"rec-example-web-{version}.jar", (ROOT / "deploy/common/startup.sh").read_text())
 
     @unittest.skipUnless(shutil.which("docker") and (WORKSPACE / "bigdata-platform").is_dir(),

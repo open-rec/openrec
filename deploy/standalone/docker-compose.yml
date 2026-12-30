@@ -1,5 +1,7 @@
 name: openrec-standalone-apps
 
 include:
-  - path: ../../../rec-server/docker-compose.standalone.yml
+  - path:
+      - ../../../rec-server/docker-compose.standalone.yml
+      - ../common/server-image.yml
   - path: ../../../rec-console/docker-compose.standalone.yml

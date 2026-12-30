@@ -4,6 +4,8 @@
 
 Run commands from the distribution root after checking out the components. Keep the sample credentials and exposed ports on a trusted development network.
 
+For a sample deployment without a local build toolchain, see the [workspace instructions](workspace.md).
+
 ## Deployment modes
 
 | Concern | Standalone | Cluster |

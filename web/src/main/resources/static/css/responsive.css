@@ -201,3 +201,16 @@
     padding: 2px 0;
   }
 }
+
+.top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+#language { border: 1px solid var(--edge); background: white; min-width: 44px; padding: 0 8px; }
+:lang(en) #sheet .panel-row label { grid-template-columns: 82px minmax(0, 1fr); }
+@media (max-width: 760px) {
+  #language { min-height: 44px; }
+  :lang(en) .card-foot button { padding: 0 5px; }
+}
+@media (max-width: 360px) {
+  .topbar { gap: 6px; }
+  #reload svg { display: none; }
+  #reload { padding-inline: 6px; }
+}

@@ -7,16 +7,19 @@ source "${SCRIPT_DIR}/../common/startup.sh"
 
 for argument in "$@"; do
   case "${argument}" in
+    --local) export OPENREC_LOCAL=true ;;
     --reuse-images) export OPENREC_REUSE_IMAGES=true ;;
-    -h|--help) echo "Usage: ${0##*/} [--reuse-images]"; exit 0 ;;
+    -h|--help) echo "Usage: ${0##*/} [--local] [--reuse-images]"; exit 0 ;;
     *) echo "error: unknown option: ${argument}" >&2; exit 2 ;;
   esac
 done
 
+note "Checking prerequisites for $MODE"
 openrec_check_tools
 source "${SCRIPT_DIR}/init.sh"
 openrec_lock_startup
 openrec_check_web_pid
+openrec_fetch_images
 
 # Standalone supports switching directly from Cluster. Never stop the shared platform.
 if [[ "$running_containers" == *"|openrec-cluster-apps|"* ]] ||
@@ -66,7 +69,7 @@ openrec_start_web
 
 cat <<EOF
 
-Standalone recommendation chain is ready.
+Standalone recommendation chain is ready after ${SECONDS}s.
 Web Demo:  http://127.0.0.1:12345
 Rec Server: http://127.0.0.1:13579
 Console:    http://127.0.0.1:8095

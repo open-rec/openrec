@@ -64,6 +64,7 @@ class StartupTest(unittest.TestCase):
                 path.write_text("#!/bin/bash\n" + body + "\n")
                 path.chmod(0o755)
 
+            script("scripts/runtime/doctor.py", "pass")
             script("scripts/lib/java.sh", "openrec_setup_java() { JAVA=java; }")
             script("scripts/lib/maven-repository.sh", "openrec_setup_maven_repository() { :; }")
             script("deploy/common/local-source.sh",
