@@ -1,24 +1,27 @@
-# OpenRec v0.2.6 components
+# OpenRec v0.2.7 components
 
-The [distribution manifest](openrec.json) pins all seven source revisions.
-Run `./scripts/release/checkout-components.sh` in the distribution checkout
-to reproduce this set. The unchanged algorithm stays at v0.2.5. The Go
-module tag is `go-client/v0.2.6`.
+The [distribution manifest](openrec.json) pins all seven components. Run
+`./scripts/release/checkout-components.sh` from the distribution root to
+check out the exact revisions. The Go module tag is `go-client/v0.2.7`.
 
 | Repository | Version | Commit |
 |---|---|---|
-| [bigdata-platform](https://github.com/open-rec/bigdata-platform/tree/9f0161e7b33078275ba8b5c59b3a366b5b23bcd6) | v0.2.6 | `9f0161e7b33078275ba8b5c59b3a366b5b23bcd6` |
-| [data-processor](https://github.com/open-rec/data-processor/tree/741c6db27c55c5d7ef4c3edd68182066e72adc90) | v0.2.6 | `741c6db27c55c5d7ef4c3edd68182066e72adc90` |
-| [rank-engine](https://github.com/open-rec/rank-engine/tree/d730e0bbaa8de8a9a5e76f56d48d97b37e75b715) | v0.2.6 | `d730e0bbaa8de8a9a5e76f56d48d97b37e75b715` |
-| [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/0b09bb1e2824869a213e1e030c699fe279580b85) | v0.2.5 | `0b09bb1e2824869a213e1e030c699fe279580b85` |
-| [rec-console](https://github.com/open-rec/rec-console/tree/03af788ae7d880d97679678f002fb3d6becb51ce) | v0.2.6 | `03af788ae7d880d97679678f002fb3d6becb51ce` |
-| [rec-server](https://github.com/open-rec/rec-server/tree/461dd5c8f7f68d6ede362866af856c2820b731e8) | v0.2.6 | `461dd5c8f7f68d6ede362866af856c2820b731e8` |
-| [sdk](https://github.com/open-rec/sdk/tree/9e177c0c6068ed99b99e879f65b583f97620756d) | v0.2.6 | `9e177c0c6068ed99b99e879f65b583f97620756d` |
+| [bigdata-platform](https://github.com/open-rec/bigdata-platform/tree/c7e79edd327e27e5cec1eefdcf80fb2f3c5cb756) | v0.2.7 | `c7e79edd327e27e5cec1eefdcf80fb2f3c5cb756` |
+| [data-processor](https://github.com/open-rec/data-processor/tree/d87eb0df26c3eda95bf14bb3286dcef3d40017fc) | v0.2.7 | `d87eb0df26c3eda95bf14bb3286dcef3d40017fc` |
+| [rank-engine](https://github.com/open-rec/rank-engine/tree/60c190ef47ad11b84831105c956c7c9233976e4f) | v0.2.7 | `60c190ef47ad11b84831105c956c7c9233976e4f` |
+| [rec-algorithm](https://github.com/open-rec/rec-algorithm/tree/b9159fc58de4bd0821517c7f68d49c518c3b6993) | v0.2.7 | `b9159fc58de4bd0821517c7f68d49c518c3b6993` |
+| [rec-console](https://github.com/open-rec/rec-console/tree/b00e7aeafb0aaefb95e5f4c19d32f4433070d2eb) | v0.2.7 | `b00e7aeafb0aaefb95e5f4c19d32f4433070d2eb` |
+| [rec-server](https://github.com/open-rec/rec-server/tree/ba4bed770a5f28f7cf57aa77c02668506dcc6329) | v0.2.7 | `ba4bed770a5f28f7cf57aa77c02668506dcc6329` |
+| [sdk](https://github.com/open-rec/sdk/tree/3ca4c9188cccbf6c014e934a3824405fdbce3322) | v0.2.7 | `3ca4c9188cccbf6c014e934a3824405fdbce3322` |
 
-Build rec-server before the Java SDK and data-processor. Both workflows
-use the rec-server revision above. Rank-engine uses the pinned algorithm
-with feature catalog 19 and bootstrap build 21. The recommendation API
-and Kafka envelope retain their previous versions.
+Build rec-server before the Java SDK and data-processor. Their workflows use
+the same rec-proto revision. Rank-engine installs the pinned rec-algorithm
+with feature catalog 19 and bootstrap build 21. The recommendation API and
+Kafka mutation envelope remain at version 1.
 
-See the [upgrade and rollback instructions](../RELEASE_NOTES.md#upgrade-and-rollback)
-before migrating metadata, runtime snapshots and model storage.
+The [experiment lock](https://github.com/open-rec/experiments/blob/release/0.2.7/openrec_experiments/compatibility.json)
+records the corresponding distribution and algorithm commits. The organization
+profile and research code are separate from the installation.
+
+Review the [upgrade and rollback instructions](../RELEASE_NOTES.md#upgrade-and-rollback)
+before changing runtime metadata or model storage.

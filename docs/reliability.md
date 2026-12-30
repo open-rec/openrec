@@ -6,20 +6,20 @@ Kafka dependency. Cluster uses a shared PostgreSQL database for publications, co
 history, experiment plans and pending operations. The application database has its
 own volume and application role, independent of the Airflow and Hive databases.
 
-See the [Standalone topology](../standalone/README.md), [Cluster data paths](../cluster/README.md)
-and [two-replica routing diagram](../cluster/README.md#optional-application-replicas).
+See the [Standalone topology](../deploy/standalone/README.md), [Cluster data paths](../deploy/cluster/README.md)
+and [two-replica routing diagram](../deploy/cluster/README.md#optional-application-replicas).
 
 ## Start two application replicas
 
-From a matching source checkout, follow the [Cluster prerequisites](../cluster/README.md).
+From a matching source checkout, follow the [Cluster prerequisites](../deploy/cluster/README.md).
 For a fresh deployment, supply secrets through the environment before first startup.
 Set `APP_DB_ADMIN_PASSWORD`, `OPENREC_METADATA_USER`, `OPENREC_METADATA_PASSWORD`
 and `SERVING_GRAPH_TOKEN`. Keep the same values on subsequent runs.
 
 ```bash
-OPENREC_HA=true ./cluster/start.sh
-python3 cluster/ha/compose.py ps
-./cluster/stop.sh --keep-platform
+OPENREC_HA=true ./deploy/start.sh cluster
+python3 deploy/cluster/ha/compose.py ps
+./deploy/stop.sh cluster --keep-platform
 ```
 
 The default Cluster example still starts one instance of each application. With HA enabled,
@@ -32,42 +32,69 @@ detection. Check the response before retrying operations with the same idempoten
 | Service | Port | Shared state | Local state |
 |---|---:|---|---|
 | rec-server | 13579 | Immutable runtime revisions in PostgreSQL | Compiled plans and one durable outbox per replica |
-| rank-engine | 8123 | Model artifacts and active records under `/models` | Warmed inference executors and feature snapshots |
-| rec-console | 8095 | Metadata and publication locks in PostgreSQL | Application process and caches |
+| rank-engine | 8123 | Model revisions in PostgreSQL and immutable model artifacts under `/models` | Warmed inference executors and feature snapshots |
+| rec-console | 8095 | Catalog, confirmed state, operations, experiment reports and advisory locks in PostgreSQL | Application process and caches |
 
 Allow memory for both feature snapshots and both JVMs. This example runs on one Docker host.
 HAProxy, the database, the host, model storage and infrastructure dependencies remain failure
 domains. For multi-host deployment supply redundant ingress, a managed or replicated database,
-shared model storage with advisory file locking and atomic rename, and persistent per-instance
+model storage available at identical paths on every ranker, and persistent per-instance
 outbox disks. Review capacity, backups, restore procedures and network isolation separately.
 The optional topology covers the application layer only.
 
 ## Upgrade and verify
 
 1. Back up the old console data directory, model volume and database, then stop old writers.
-   Rebuild images before using `--reuse-images`. Older console images lack the PostgreSQL driver.
-2. The console imports legacy JSON in `serving_graph`, `experiments` and `models` once on a
-   fresh metadata store. Use the volume containing the authoritative history for that first start.
-   The import leaves the input files unchanged. An empty runtime database starts from classpath
+   Rebuild images before using `--reuse-images`. Older console and rank-engine images lack the PostgreSQL driver.
+2. The console imports existing SQL documents or legacy JSON plus both daily DAG histories
+   into structured tables on first connection. Mount the authoritative volume for this step.
+   The original documents and files remain unchanged. Check `python -m rec_console.manage pending`
+   in the new console environment. See the [console migration and recovery guide](https://github.com/open-rec/rec-console/blob/master/docs/deployment.md#metadata-storage).
+   An empty rec-server runtime database starts from classpath
    graphs. Restore previous publications and revalidate live plans from the console before opening
    traffic on a first upgrade from an in-memory server. Check both item and user routes.
 3. Check each instance directly on the service network. With the `X-OpenRec-Token` header,
    `GET /internal/serving-graph/sync` should show matching positive `current` and `desired`
-   revisions and a recent `lastSync` in epoch seconds. Compare `model_revisions` on each
-   rank-engine health response. A replica only announces readiness after local verification.
+   revisions and a recent `lastSync` in epoch seconds. Compare `model_revisions` and
+   `model_runtime.current` with `model_runtime.desired` on each rank-engine health response.
+   Check both targets and confirm `unavailable_targets` is empty.
 4. Stop writers before restoring a backup. Restore compatible model artifacts, active records
    and metadata together. Restart the application replicas and verify the desired revisions.
    Restore individual configurations by publishing a new revision through the console.
    Never clear a volume just to reset a failed health check.
 
+## Runtime storage and startup
+
 For an external PostgreSQL service set `OPENREC_METADATA_URL` for the console and
-`OPENREC_RUNTIME_JDBC` for the JVM, pointing at the same database, plus the application
-credentials above. The bundled database remains part of the standard Cluster profile.
-The application role needs schema usage and table creation. The database is absent from
-request-time routing. During a database outage the last verified local runtime keeps serving,
-new publications fail, and cold replicas wait for a verified snapshot. Publication uses
-compare-and-set and replicas poll every two seconds. Several revisions can briefly coexist.
-A rejection or lost response calls for reading back the active state before retrying.
+`OPENREC_RUNTIME_JDBC` for the JVM, plus the application credentials above. Cluster
+defaults `RANK_RUNTIME_URL` to the console URL. The application role needs schema
+usage and table creation. Serving graphs and ranking models have independent revisions.
+The model table stores paths, load parameters and checksums. Provision identical model
+and feature files at those paths before scaling out. The default rank namespace follows
+the bootstrap manifest. Use an explicit `RANK_RUNTIME_NAMESPACE` only when all replicas
+should share that namespace across restarts and bundle changes.
+
+| Situation | Serving behavior |
+|---|---|
+| Empty store | rec-server initializes the local graphs. Rankers use configured defaults or import a verified legacy release for the same bundle. |
+| Storage unreachable on cold start | Log the outage and warm local defaults. Check `usingDefaults` on the graph sync endpoint and `model_runtime.source` on each ranker. |
+| Storage unavailable after synchronization | Serve the last verified configuration. Managed publications fail. |
+| Known revision fails validation | Keep the prior runtime in memory and withhold readiness until the published configuration can be verified. |
+
+Replicas poll every two seconds and prepare changes locally. A cold replica may serve
+different recommendations from a warm peer until recovery. Check revisions before
+adding capacity when strict version parity is required. Read back the active version
+after a rejected publication or lost response. The console keeps an unconfirmed
+commit pending and compares the serving revision and both artifact digests
+before recording success. Item and user synchronization run independently.
+
+For a single instance, set `OPENREC_RUNTIME_JDBC=''` to use in-memory graphs and
+`RANK_RUNTIME_URL=''` to use local model records. Stop old writers before changing
+backends. In the default namespace a confirmed publication archives an existing
+local record as `<target>.migrated.json`. Keep these archives with the volume
+and republish the intended releases when returning to file mode. An explicit
+namespace skips migration. The HA template requires PostgreSQL for the
+server and console.
 
 ## Recover one replica
 
@@ -79,7 +106,7 @@ A rejection or lost response calls for reading back the active state before retr
    pause publishers and restore connectivity first. For a 409, read back the version
    and review the accepted change before submitting an update.
 3. After fixing the cause, restart only the affected service. For example, from the
-   distribution root run `python3 cluster/ha/compose.py restart rec-server-peer`.
+   distribution root run `python3 deploy/cluster/ha/compose.py restart rec-server-peer`.
    Confirm the revisions match and exercise both recommendation routes. Allow the
    gateway to observe two passing checks before working on the next replica.
 4. Query `/internal/serving-graph/facts` with the management token on **each** server.
@@ -98,10 +125,12 @@ Keep a maintenance window for the restart.
 
 ## Observe and respond
 
-Prometheus loads the [application alert rules](../platform/monitoring/reliability.rules.yml).
+Prometheus loads the [application alert rules](../deploy/platform/monitoring/reliability.rules.yml).
 HA mode scrapes both instances separately. Inspect the Alerts page and configure notification
 delivery for your environment. The sample thresholds are starting points.
 
+* `OpenRecRankRuntimeUnavailable` warns after one minute of failed model runtime reads.
+  A ready ranker may still be serving a default or a previous publication.
 * For revision drift or pending models, compare both instances, check PostgreSQL connectivity
   and verify the artifact paths and digests. An invalid model or runtime must be fixed or
   rolled back before a restarted replica can receive traffic.

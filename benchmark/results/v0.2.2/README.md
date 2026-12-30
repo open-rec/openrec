@@ -156,7 +156,7 @@ the cause of any particular timeout.
 
 Two changes address the observed behavior.
 
-- On large local Linux hosts, [Standalone startup](../../../standalone/README.md#cpu-placement-on-large-linux-hosts)
+- On large local Linux hosts, [Standalone startup](../../../deploy/standalone/README.md#cpu-placement-on-large-linux-hosts)
   can place rec-server and Elasticsearch on one NUMA node. Here the two containers
   shared logical CPUs `0-23`, each on a distinct physical core. This restricts
   where they run. Other processes may still use those cores. The old deployment

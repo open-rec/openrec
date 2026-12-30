@@ -29,13 +29,15 @@ LOCK = "openrec_experiments/compatibility.json"
 
 def release_block(version, highlights, language):
     tag = "v" + version
+    # A release page must give the command that actually exists in the pinned tag.
+    start_command = "./standalone/start.sh" if version == "0.2.6" else "./deploy/start.sh standalone"
     label = "验证记录" if language == "zh-CN" else "Validation"
     return f"""{BEGIN}
 ```bash
 git clone --branch {tag} --depth 1 {DIST}.git openrec-workspace/openrec
 cd openrec-workspace/openrec
 ./scripts/release/checkout-components.sh
-./standalone/start.sh
+{start_command}
 ```
 
 **[{tag}]({DIST}/releases/tag/{tag})** · [{label}]({DIST}/blob/{tag}/release/VALIDATION.md)
@@ -228,8 +230,8 @@ def audit(root, mode):
         path = "profile/architecture.md"
         profile = read(".github", path)
         try:
-            updated = sync_architecture(profile, read("openrec", "standalone/README.md"),
-                                        read("openrec", "cluster/README.md"))
+            updated = sync_architecture(profile, read("openrec", "deploy/standalone/README.md"),
+                                        read("openrec", "deploy/cluster/README.md"))
             if updated != profile:
                 if mode == "write":
                     changes[local_path(".github", path)] = updated

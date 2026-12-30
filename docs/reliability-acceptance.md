@@ -80,7 +80,7 @@ python3 -m benchmark.cluster.soak --server http://127.0.0.1:13579 --clients 8 --
 ```
 
 ```bash
-./cluster/verify_daily_recall.sh
+./deploy/cluster/verify/daily_recall.sh
 ```
 
 Use the printed prefix to match every event ID from `<prefix>-click-0` through the

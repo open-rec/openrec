@@ -39,11 +39,16 @@ flowchart TD
 
 | Deployment | Traffic entry | Runtime and control state | Recovery |
 |---|---|---|---|
-| [Standalone](../standalone/README.md) | Direct service ports | Independent SQLite volumes for server and console | Restart and verify each DAG, in-memory observations reset |
-| [Cluster](../cluster/README.md) | Direct service ports | Application PostgreSQL, model releases on shared storage, local SQLite outbox | Restore the verified revision and replay pending facts |
-| [Cluster with replicas](../cluster/README.md#optional-application-replicas) | HAProxy on the same three ports | Same contracts with a private outbox per server | Route to healthy peers while a replica restarts and synchronizes |
+| [Standalone](../deploy/standalone/README.md) | Direct service ports | Independent SQLite volumes for server and console | Restart and verify each DAG, in-memory observations reset |
+| [Cluster](../deploy/cluster/README.md) | Direct service ports | Application PostgreSQL, model releases on shared storage, local SQLite outbox | Restore the verified revision and replay pending facts |
+| [Cluster with replicas](../deploy/cluster/README.md#optional-application-replicas) | HAProxy on the same three ports | Same contracts with a private outbox per server | Route to healthy peers while a replica restarts and synchronizes |
 
 The [recovery guide](reliability.md) covers deployment, admission checks and failure handling.
+The console records catalog versions, pending operations, confirmed publications
+and experiment reports in its own tables. It compares those records with the
+serving state reported by rec-server, rank-engine and Elasticsearch. Serving
+requests do not query the console tables.
+
 The two-replica example applies to the three application services. Infrastructure replication
 and failover remain the responsibility of the deployment.
 
@@ -99,7 +104,10 @@ sequenceDiagram
     A->>D: read cumulative training data
     A->>E: publish staged recall/model artifact
     M->>E: validate and activate recall aliases
-    M->>R: validate and activate model release
+    M->>R: request model activation
+    R->>DB: commit verified model paths and digests per target
+    R->>DB: poll for the latest item and user revisions
+    R->>E: verify model and feature files before local activation
     M->>O: Publish with expected generation
     O->>DB: Commit one immutable runtime revision
     O->>DB: Replicas poll for desired revision
@@ -161,8 +169,10 @@ and retain a compatible model when rolling software back.
 A publication compares the expected generation with the shared revision. Concurrent
 stale writes return HTTP 409. A read from a different replica may observe the preceding
 revision until synchronization finishes. The server executes its local graph without
-a database query per request. The two rankers load verified model artifacts from a
-shared directory and expose their active revisions in `/health`.
+a database query per request. Rankers use PostgreSQL to synchronize model revisions,
+load artifacts at identical paths and expose their active revisions in `/health`.
+See [runtime storage and startup](reliability.md#runtime-storage-and-startup) for
+the optional local mode and behavior during a database outage.
 
 In replicated mode Airflow and the algorithm runner contact application services through
 the gateway. Model management and runtime publication have separate health checks

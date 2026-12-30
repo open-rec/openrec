@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 
 def measure(spark, args):
-    from jobs.spark.analytics.job import run
-    from jobs.spark.common.io import read_events
-    from jobs.spark.recall.popularity import hot
+    from spark.analytics.job import run
+    from spark.common.io import read_events
+    from spark.recall.popularity import hot
 
     settings = SimpleNamespace(date_from=args.date, date_to=args.date, scene=args.scene,
                                event_path=args.event_path)

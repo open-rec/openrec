@@ -44,9 +44,9 @@ def add_serving(workspace, services, volumes, jars, version, password):
             fi
             exec kafka-server-start.sh /tmp/broker.properties
         """]}
-    volumes["rank-state"] = {}
     services["gateway"]["ports"].append("127.0.0.1::8095")
     for suffix in ("", "-peer"):
+        volumes["rank-state" + suffix] = {}
         services["rec-console" + suffix] = {
             "image": os.environ.get("OPENREC_TEST_CONSOLE_IMAGE", "openrec/rec-console:latest"),
             "environment": {"PGUSER": "openrec", "PGPASSWORD": password, "OPENREC_MODE": "cluster",
@@ -58,24 +58,24 @@ def add_serving(workspace, services, volumes, jars, version, password):
                             "PYTHONDONTWRITEBYTECODE": "1"},
             "volumes": [f"{workspace}/rec-console/rec_console:/opt/rec-console/rec_console:ro"],
             "ports": ["127.0.0.1::8095"]}
-        ranking = services["rank-engine" + suffix] = {
+        services["rank-engine" + suffix] = {
             "image": os.environ.get("OPENREC_TEST_RANK_IMAGE", "openrec/rank-engine:latest"),
             "ports": ["127.0.0.1::8123"], "entrypoint": ["bash", "start.sh"], "working_dir": "/opt/openrec/rank-engine",
-            "volumes": ["rank-state:/models", f"{model}:/bootstrap-models:ro",
+            "volumes": [f"rank-state{suffix}:/models", f"{model}:/bootstrap-models:ro",
                         f"{workspace}/rank-engine:/opt/openrec/rank-engine:ro",
                         f"{workspace}/rec-algorithm:/algorithm:ro"],
             "environment": {"REDIS_HOST": "redis", "MODEL_REQUIRED": "true", "MODEL_DEVICE": "cpu",
                             "MODEL_STATE_DIR": "/models/active", "MODEL_SYNC_SECONDS": "2",
-                            "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "1", "MODEL_TYPE": "lr",
+                            "RANK_RUNTIME_URL": "postgresql://postgresql:5432/openrec",
+                            "PGUSER": "openrec", "PGPASSWORD": password,
+                            "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "1",
+                            "RANK_BOOTSTRAP_ROOT": "/bootstrap-models",
+                            "ITEM_MODEL_TYPE": "lr", "USER_MODEL_TYPE": "fm",
                             "PYTHONPATH": "/algorithm", "PYTHONDONTWRITEBYTECODE": "1"},
             "depends_on": {"seed": {"condition": "service_completed_successfully"}},
             "healthcheck": {"test": ["CMD", "python", "-c",
                                      "import urllib.request; urllib.request.urlopen('http://localhost:8123/health')"],
                             "interval": "2s", "retries": 60}}
-        for target, prefix in (("item", ""), ("user", "USER_")):
-            base = f"/bootstrap-models/rank/{target}/lr/lr"
-            ranking["environment"][prefix + "MODEL_PATH"] = base + ".pth"
-            ranking["environment"][prefix + "MODEL_FEATURE_PATH"] = base + ".features.json"
         server = services["rec-server" + suffix]
         server["depends_on"]["rank-engine" + suffix] = {"condition": "service_healthy"}
         server["environment"].update(RANK_HOST="gateway", RANK_PORT="8123",
@@ -86,13 +86,11 @@ def add_serving(workspace, services, volumes, jars, version, password):
 
 def stack(workspace, token, password):
     root = workspace / "openrec"
-    platform = workspace / "bigdata-platform"
-    pg = json.loads(subprocess.check_output(
-        ["docker", "compose", "-f", str(platform / "docker-compose.yml"),
-         "-f", str(root / "platform/cluster.yml"), "--profile", "postgresql",
-         "config", "--format", "json", "postgresql"],
-        env={**os.environ, "OPENREC_PLATFORM_DIR": str(root / "platform"),
-             "AIRFLOW_DAGS_PATH": str(root / "cluster/airflow/dags")}))["services"]["postgresql"]
+    platform = json.loads(subprocess.check_output([
+        str(root / "deploy/platform/platform.sh"), "cluster", "config", "--format", "json",
+        "postgresql", "elasticsearch"]))["services"]
+    pg = platform["postgresql"]
+    es = platform["elasticsearch"]
     pg.pop("profiles", None)
     pg.pop("networks", None)
     pg.update(restart="no")
@@ -101,8 +99,11 @@ def stack(workspace, token, password):
                              POSTGRES_PASSWORD=secrets.token_hex(24))
     services = {"postgresql": pg, "redis": {"image": "redis:7.2-alpine"}}
     services["elasticsearch"] = {
-        "image": os.environ.get("OPENREC_TEST_ES_IMAGE", "openrec/elasticsearch:8.5.0"),
-        "environment": {"ELASTIC_PASSWORD": password, "ES_JAVA_OPTS": "-Xms512m -Xmx512m -XX:ActiveProcessorCount=3"},
+        "image": os.environ.get("OPENREC_TEST_ES_IMAGE", es["image"]),
+        "environment": {"ELASTIC_PASSWORD": password, "ES_CLUSTER_NAME": es["environment"]["ES_CLUSTER_NAME"],
+                        "ES_JAVA_OPTS": "-Xms512m -Xmx512m -XX:ActiveProcessorCount=3"},
+        "volumes": [mount for mount in es["volumes"] if mount["type"] == "bind"
+                    and mount["target"] == "/usr/share/elasticsearch/config/elasticsearch.yml"],
         "ulimits": {"memlock": {"soft": -1, "hard": -1}},
         "healthcheck": {
             "test": ["CMD-SHELL", "curl -kfsS -u elastic:$$ELASTIC_PASSWORD https://localhost:9200/_cluster/health >/dev/null"],
@@ -137,7 +138,7 @@ def stack(workspace, token, password):
         }
     services["gateway"] = {
         "image": "haproxy:3.0-alpine", "ports": ["127.0.0.1::13579"],
-        "volumes": [f"{root}/cluster/ha/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]}
+        "volumes": [f"{root}/deploy/cluster/ha/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]}
     if FULL:
         add_serving(workspace, services, volumes, jars, version, password)
     return {"services": services, "volumes": volumes}
@@ -177,15 +178,31 @@ def main(workspace):
         with opener.open(req, timeout=45) as response:
             return json.load(response)
 
-    def verify_publications(first, peer, gateway, revision):
+    def publish_model(family):
         rank = endpoint("rank-engine", "8123")
         rank_peer = endpoint("rank-engine-peer", "8123")
-        path = "/bootstrap-models/rank/item/lr/lr"
-        json_api(rank + "/model/load", {"type": "lr", "model": path + ".pth",
-                                        "feature": path + ".features.json"})
-        model_revision = json_api(rank + "/health")["data"]["model_revisions"]["item"]
-        wait_for("rank followers apply the verified release", lambda:
-                 json_api(rank_peer + "/health")["data"]["model_revisions"].get("item") == model_revision)
+        path = f"/bootstrap-models/rank/item/{family}/{family}"
+        result = json_api(rank + "/model/load", {"type": family, "model": path + ".pth",
+                                                  "feature": path + ".features.json"})
+        if result["code"] != 0:
+            raise RuntimeError("rank model publication failed")
+        leader = json_api(rank + "/health")["data"]
+        version = leader["model_runtime"]["current"]["item"]
+        if version <= 0:
+            raise RuntimeError("rank-engine failed to publish a runtime revision")
+
+        def applied():
+            follower = json_api(rank_peer + "/health")["data"]
+            runtime = follower["model_runtime"]
+            return (runtime["current"].get("item") == runtime["desired"].get("item") == version
+                    and follower["model"]["type"] == family
+                    and follower["model_revisions"] == leader["model_revisions"])
+
+        wait_for("rank follower applies the release with an independent state volume", applied)
+        return version
+
+    def verify_publications(first, peer, gateway, revision):
+        publish_model("lr")
         control = endpoint("rec-console", "8095") + "/api/serving-graph"
         via_proxy = endpoint("gateway", "8095") + "/api/serving-graph"
         current = json_api(control)
@@ -279,6 +296,7 @@ def main(workspace):
         if FULL:
             wait_for("ranked item and user responses on both replicas",
                      lambda: all(serving(url) for url in (first, peer, gateway)), 160)
+            model_version = publish_model("fm")
         expected = call(first, "plans")
         if expected != call(peer, "plans"):
             raise RuntimeError("replicas disagree on experiment catalog")
@@ -296,10 +314,34 @@ def main(workspace):
             raise RuntimeError("publication acknowledged without database")
         if FULL:
             wait_for("ranked responses during database outage", lambda: serving(gateway))
+            compose("kill", "-s", "SIGKILL", "rank-engine-peer", "rec-server-peer")
+            restart_one("rank-engine-peer")
+            restart_one("rec-server-peer")
+            rank_peer = endpoint("rank-engine-peer", "8123")
+            peer = endpoint("rec-server-peer")
+
+            def defaults_ready():
+                data = json_api(rank_peer + "/health")["data"]
+                state = call(peer)
+                return (data["model"]["type"] == "lr" and data["user_model"]["type"] == "fm"
+                        and data["model_runtime"]["source"] == {"item": "default", "user": "default"}
+                        and "item" in data["model_runtime"]["unavailable_targets"]
+                        and state["usingDefaults"] and not state["synchronized"] and serving(peer))
+
+            wait_for("cold replicas serve local defaults during a database outage", defaults_ready, 100)
         compose("start", "postgresql")
         wait_for("database recovery", lambda: compose(
             "exec", "-T", "postgresql", "pg_isready", "-d", "openrec", "-U", "openrec", capture=True
         ).endswith("accepting connections"))
+        if FULL:
+            def recovered():
+                data = json_api(rank_peer + "/health")["data"]
+                return (data["model"]["type"] == "fm" and data["model_runtime"]["current"]["item"] == model_version
+                        and data["user_model"]["type"] == "fm"
+                        and data["model_runtime"]["source"] == {"item": "runtime", "user": "default"}
+                        and synced(peer, 2) and serving(peer))
+
+            wait_for("cold replicas restore published graphs and model after database recovery", recovered, 100)
         compose("kill", "-s", "SIGKILL", "rec-server")
         wait_for("control traffic failover", lambda: call(gateway, "plans") == expected)
         if FULL:

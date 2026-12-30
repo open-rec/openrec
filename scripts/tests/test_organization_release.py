@@ -58,8 +58,8 @@ class OrganizationReleaseTest(unittest.TestCase):
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(content)
         chart = chr(96) * 3 + "mermaid\nflowchart LR\n    A --> {}\n" + chr(96) * 3
-        for name, path, modes in (("openrec", "standalone/README.md", ("Local",)),
-                                  ("openrec", "cluster/README.md", ("Cluster", "HA")),
+        for name, path, modes in (("openrec", "deploy/standalone/README.md", ("Local",)),
+                                  ("openrec", "deploy/cluster/README.md", ("Cluster", "HA")),
                                   (".github", "profile/architecture.md", ("Local", "Cluster", "HA"))):
             text = "\n".join(chart.format(mode) for mode in modes)
             self.pages[name, path] = text

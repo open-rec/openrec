@@ -11,7 +11,7 @@ from pathlib import Path
 import unittest
 
 
-SOURCE = Path(__file__).resolve().parents[2] / "cluster/airflow/dags/openrec_cluster_bootstrap.py"
+SOURCE = Path(__file__).resolve().parents[2] / "deploy/cluster/airflow/dags/openrec_cluster_bootstrap.py"
 with patch.object(sys, "path", [str(SOURCE.parent), *sys.path]):
     from openrec_workflows import probe_channels
     from openrec_workflows.endpoints import SERVER_HOST
@@ -36,9 +36,9 @@ class ClusterRecallValidationTest(unittest.TestCase):
         self.assertEqual(probe_channels("openrec_daily_user_recall", ["text_search"]), {"user_search"})
 
     def test_live_fixture_keeps_expected_click_visible_and_future_click_hidden(self):
-        script = SOURCE.parents[2] / "verify_feature_parity_e2e.sh"
+        script = SOURCE.parents[2] / "verify/feature_parity.sh"
         generator = script.read_text().split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
-        fixture = (script.parents[2] / "openrec/model/feature/catalog"
+        fixture = (script.parents[3] / "model/feature/catalog"
                    / "event-feature-parity.json")
         with TemporaryDirectory() as folder:
             mutations = Path(folder) / "mutations"
@@ -89,7 +89,7 @@ class ClusterRecallValidationTest(unittest.TestCase):
 
     def test_smoke_triggers_exist_in_bundled_recall_data(self):
         triggers = namespace["SMOKE_TRIGGER_ITEMS"]
-        root = SOURCE.parents[3] / "model" / "recall" / "item"
+        root = SOURCE.parents[4] / "model" / "recall" / "item"
         if not root.is_dir():
             self.skipTest("requires generated bootstrap recall fixtures")
         for table, key in [("item_cf_i2i", "left_item"),

@@ -17,8 +17,9 @@ inside a trusted environment. Supply a private `SERVING_GRAPH_TOKEN` to the thre
    warmup and checks it again with its ordinary time budgets. A failed update preserves the
    previous plan. An experiment can only use published, enabled Runtime versions.
 3. In **路由与流量**, preview a user. This runs the live router without executing the graph.
-   Open **猜你喜欢** in the Web Demo with the same identity and scene. The list header shows
-   the actual experiment, revision, group, runtime and graph version. Leave it in **跟随线上**
+   Open **猜你喜欢** in the [Web Demo](../web/) with the same identity and scene.
+   On a phone open **设置**. The list header shows the experiment, revision, group and Runtime.
+   Select **推荐解释** for the graph version and request IDs. Leave it in **跟随线上**
    to collect ordinary traffic. Select a specific experiment to inspect either group read-only.
 4. Let a card remain at least half visible for one second, then click it. In **效果报表** choose
    **计算报表**. Cluster ingestion is asynchronous. Recompute after both history streams have

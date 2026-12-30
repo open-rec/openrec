@@ -10,7 +10,7 @@ from unittest.mock import patch
 import unittest
 
 WORKSPACE = Path(__file__).resolve().parents[3]
-DAGS = WORKSPACE / 'openrec/cluster/airflow/dags'
+DAGS = WORKSPACE / 'openrec/deploy/cluster/airflow/dags'
 
 
 with patch.object(sys, "path", [str(DAGS), *sys.path]):
@@ -20,7 +20,7 @@ with patch.object(sys, "path", [str(DAGS), *sys.path]):
 
 class RecallContractTest(unittest.TestCase):
     def test_console_matches_airflow_bundle(self):
-        console = WORKSPACE / "rec-console/rec_console/config/workflows.json"
+        console = WORKSPACE / "rec-console/rec_console/resources/workflows.json"
         with patch.object(sys, "path", [str(DAGS.parent), *sys.path]):
             publish = runpy.run_path(str(DAGS.parent / "publish_catalog.py"))
             self.assertEqual(publish["console_catalog"](), json.loads(console.read_text()))
@@ -50,8 +50,8 @@ class RecallContractTest(unittest.TestCase):
             self.skipTest('requires sibling source repositories')
         manifest_path = WORKSPACE / 'openrec/model/default.manifest.json'
         manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else None
-        publisher = runpy.run_path(str(WORKSPACE / 'rec-algorithm/jobs/spark/recall/catalog.py'))['SERVING_TABLES']
-        tree = ast.parse((WORKSPACE / 'rec-algorithm/publisher/spark.py').read_text())
+        publisher = runpy.run_path(str(WORKSPACE / 'rec-algorithm/spark/recall/catalog.py'))['SERVING_TABLES']
+        tree = ast.parse((WORKSPACE / 'rec-algorithm/spark/publisher/embedding.py').read_text())
         publish = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
                        and node.name == 'publish_embedding')
         defaults = dict(zip((arg.arg for arg in publish.args.args[-len(publish.args.defaults):]),

@@ -102,7 +102,7 @@ the wider mask on the original node still saw 14 warmup failures at
 clients with 20 workers. Wider placement alone cannot guarantee stability.
 Keep the current defaults,
 size the serving set for the actual host and repeat the strict checks
-before raising concurrency. The [Cluster placement guide](../../../../cluster/README.md#optional-cpu-placement)
+before raising concurrency. The [Cluster placement guide](../../../../deploy/cluster/README.md#optional-cpu-placement)
 covers shared and split CPU sets. The presets affect four online services.
 These test stacks restricted the supporting containers too.
 

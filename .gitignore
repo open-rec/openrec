@@ -23,3 +23,5 @@ data/douban
 /model/default.manifest.json
 /model/.bundle-*/
 /evaluation/.runtime/
+/deploy/standalone/.runtime/
+/deploy/cluster/.runtime/

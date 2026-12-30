@@ -26,7 +26,7 @@ class DistributionPathsTest(unittest.TestCase):
             for name in ("rec-server/pom.xml", "sdk/java-client/pom.xml", "data-processor/pom.xml"):
                 (workspace / name).touch()
             fixture = '{"data":{"results":[]}}\n'
-            (workspace / "sdk/testdata/recommend.json").write_text(fixture)
+            (workspace / "sdk/testdata/recommend-item.json").write_text(fixture)
             shutil.copy2(ROOT / "scripts/ci/build-components.sh", root / "scripts/ci/build-components.sh")
             (root / "scripts/lib/java.sh").write_text("openrec_setup_java() { :; }\n")
             # Execute the real staging commands, replacing only Maven execution.
@@ -34,9 +34,9 @@ class DistributionPathsTest(unittest.TestCase):
   case "$2" in
     */rec-server/pom.xml)
       mkdir -p "${BUILD_ROOT}/rec-server/contrib/target"
-      touch "${BUILD_ROOT}/rec-server/contrib/target/rec-contrib-0.2.6.jar" ;;
+      touch "${BUILD_ROOT}/rec-server/contrib/target/rec-contrib-0.2.7.jar" ;;
     */sdk/java-client/pom.xml)
-      (cd "$(dirname "$2")" && cmp ../testdata/recommend.json "${WORKSPACE}/sdk/testdata/recommend.json") ;;
+      (cd "$(dirname "$2")" && cmp ../testdata/recommend-item.json "${WORKSPACE}/sdk/testdata/recommend-item.json") ;;
   esac
 }
 ''')
@@ -44,7 +44,14 @@ class DistributionPathsTest(unittest.TestCase):
                                     cwd=temporary, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
             self.assertTrue((root / ".runtime/ci-build/data-processor/pom.xml").is_file())
-            self.assertEqual((root / ".runtime/ci-build/sdk/testdata/recommend.json").read_text(), fixture)
+            self.assertEqual((root / ".runtime/ci-build/sdk/testdata/recommend-item.json").read_text(), fixture)
+
+    def test_only_deploy_owns_launchers(self):
+        # Older checkouts may have ignored logs or build outputs in the old directories.
+        for entry in ("standalone/start.sh", "standalone/stop.sh", "cluster/start.sh",
+                      "cluster/stop.sh", "platform/platform.sh"):
+            self.assertFalse((ROOT / entry).exists())
+            self.assertTrue((ROOT / "deploy" / entry).is_file())
 
     def test_workflow_local_entry_points_resolve_from_working_directory(self):
         references = 0
@@ -61,7 +68,7 @@ class DistributionPathsTest(unittest.TestCase):
                     self.assertTrue(value == "openrec" or value.startswith("openrec/"), value)
                     cwd = WORKSPACE if value == "openrec" else WORKSPACE / value.removeprefix("openrec/")
                     self.assertTrue(cwd.is_dir(), str(cwd))
-                for entry in re.findall(r"(?:\./)?(?:scripts|openrec|bigdata-platform)/[\w/.-]+\.(?:sh|py|yml)\b", line):
+                for entry in re.findall(r"(?:\./)?(?:scripts|openrec|deploy|bigdata-platform)/[\w/.-]+\.(?:sh|py|yml)\b", line):
                     path = cwd / entry
                     self.assertTrue(path.is_file(), f"{workflow.name}: {path}")
                     if path.suffix == ".sh":
@@ -76,11 +83,18 @@ class DistributionPathsTest(unittest.TestCase):
             root = Path(temporary) / "workspace" / "openrec"
             root.mkdir(parents=True)
             files = ["VERSION", "release/openrec.json", "scripts/release/package-release.sh",
-                     "scripts/release/validate_distribution.py", "standalone/start.sh", "cluster/start.sh",
-                     "scripts/lib/startup.sh", "cluster/airflow/dags/openrec_workflows/catalog.json",
-                     "cluster/airflow/dags/openrec_workflows/__init__.py",
-                     "cluster/airflow/dags/openrec_workflows/daily.py",
-                     "init/tools/ensure-model-artifacts.sh"]
+                     "scripts/release/validate_distribution.py", "deploy/start.sh", "deploy/stop.sh",
+                     "deploy/standalone/start.sh", "deploy/cluster/start.sh",
+                     "deploy/standalone/stop.sh", "deploy/cluster/stop.sh",
+                     "deploy/common/command.sh", "deploy/common/environment.sh", "deploy/common/build.sh",
+                     "deploy/common/stop-web.sh", "deploy/common/local-source.sh", "deploy/platform/platform.sh",
+                     "deploy/common/startup.sh", "deploy/cluster/airflow/dags/openrec_workflows/catalog.json",
+                     "deploy/cluster/airflow/dags/openrec_workflows/__init__.py",
+                     "deploy/cluster/airflow/dags/openrec_workflows/daily.py",
+                     "deploy/standalone/docker-compose.yml", "deploy/cluster/docker-compose.yml",
+                     "deploy/cluster/verify/feature_parity.sh", "deploy/platform/monitoring.yml",
+                     "web/src/main/resources/static/js/features/recommendation.js",
+                     "web/src/main/resources/static/css/responsive.css", "init/tools/ensure-model-artifacts.sh"]
             for name in files:
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)

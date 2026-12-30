@@ -20,7 +20,7 @@ matches the active mode. Python 3.10+ and the local Docker CLI are required.
 Smoke checks service readiness, recall, ranking and user creation and deletion.
 The [autotest guide](../autotest) explains how to run API, Web Demo and Chromium tests
 and inspect the HTML, JSON and JUnit reports. Cluster `--suite full` also exercises the
-five lifecycle checks in `cluster/`, including daily publication and model rollback.
+five lifecycle checks in `deploy/cluster/verify/`, including daily publication and model rollback.
 Use disposable data for full regression.
 
 ## Evaluation

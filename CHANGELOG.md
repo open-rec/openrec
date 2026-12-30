@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.7 — 2026-12-30
+
+- Unify Standalone, Cluster and platform launchers under `deploy/`. Adapt the Web Demo to phone, tablet and desktop layouts.
+- Edit item and user Runtime graphs with reusable recall components, typed dependencies and server validation. Record catalog and publication history.
+- Configure and synchronize ranking models independently for items and users. Reorganize Spark jobs, stream projections and SDK contract tests.
+- Refresh both organization profiles and align the experiment compatibility lock with the distribution.
+
 ## 0.2.6 — 2026-12-29
 
 - Restore verified serving graphs, experiment plans and console history with SQLite on Standalone and PostgreSQL in Cluster.
@@ -23,7 +30,7 @@
 - Split rec-console into seven pages with shared JSON requests, error reporting and page controls.
   Cluster returns the workflow catalog in `GET /api/config`.
 - Define Airflow metadata, recall algorithms and configuration limits in one
-  [workflow catalog](cluster/airflow/README.md#workflow-catalog). Verify the bundled
+  [workflow catalog](deploy/cluster/airflow/README.md#workflow-catalog). Verify the bundled
   console copy in CI and build both daily recall DAGs with one factory.
 - Share startup helpers between Standalone and Cluster. Check host ports before model
   preparation and prevent concurrent launches from the same checkout when `flock` is available.

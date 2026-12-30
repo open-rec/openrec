@@ -1,0 +1,8 @@
+# Merged with rank-engine before Compose imports the service into the assembly.
+services:
+  rank-engine:
+    cpuset: "${OPENREC_CLUSTER_RANK_CPUSET:-}"
+    environment:
+      OPENREC_REPLAY_RANK_MODEL: ${OPENREC_REPLAY_RANK_MODEL:-}
+      MODEL_STATE_DIR: ${OPENREC_MODEL_STATE_DIR:-/models/active}
+      RANK_RUNTIME_URL: ${RANK_RUNTIME_URL-${OPENREC_METADATA_URL:-postgresql://postgresql:5432/openrec}}

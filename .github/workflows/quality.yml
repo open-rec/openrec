@@ -94,7 +94,7 @@ jobs:
         working-directory: openrec/openrec
         run: python scripts/ci/verify_rank_feature_contract.py
 
-      - name: Verify SDK feature and event contracts
+      - name: Verify SDK request and response contracts
         working-directory: openrec/openrec
         run: python scripts/ci/verify_sdk_feature_contract.py
 

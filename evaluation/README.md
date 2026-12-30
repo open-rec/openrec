@@ -17,13 +17,13 @@ from the distribution root. The hourly replay and strategy comparison keep their
 
 | Directory | Responsibility | Entry points |
 | --- | --- | --- |
-| [data](data/) | Synthetic and public dataset splits, event history | `./evaluation/run.sh prepare` and `public` |
-| [serving](serving/) | Item API client, tab replay, runtime verification, pressure and trace diagnostics | `./evaluation/run.sh standalone` or `cluster`, `python3 -m evaluation.serving.pressure` |
-| [analysis](analysis/) | Ranking metrics, paired analysis and rolling windows | `./evaluation/run.sh paired` and `rolling` |
-| [strategies](strategies/) | Serving graph policies and strategy comparison | `python3 -m evaluation.strategies.policies`, `python3 -m evaluation.strategies` |
-| [news](news/) | Hourly news replay, visibility checks, Spark workload and reporting | `python3 -m evaluation.news`, `evaluation.news.visibility` and `evaluation.news.report` |
-| [tests](tests/) | Protocol and result regression tests | `python3 -m unittest discover -s evaluation/tests -t .` |
-| [results](results/) | Versioned reports and measured summaries | Keep raw events and private replay files out of Git |
+| [data](data) | Synthetic and public dataset splits, event history | `./evaluation/run.sh prepare` and `public` |
+| [serving](serving) | Item API client, tab replay, runtime verification, pressure and trace diagnostics | `./evaluation/run.sh standalone` or `cluster`, `python3 -m evaluation.serving.pressure` |
+| [analysis](analysis) | Ranking metrics, paired analysis and rolling windows | `./evaluation/run.sh paired` and `rolling` |
+| [strategies](strategies) | Serving graph policies and strategy comparison | `python3 -m evaluation.strategies.policies`, `python3 -m evaluation.strategies` |
+| [news](news) | Hourly news replay, visibility checks, Spark workload and reporting | `python3 -m evaluation.news`, `evaluation.news.visibility` and `evaluation.news.report` |
+| [tests](tests) | Protocol and result regression tests | `python3 -m unittest discover -s evaluation/tests -t .` |
+| [results](results) | Versioned reports and measured summaries | Keep raw events and private replay files out of Git |
 
 ## What gets measured · openrec-tabs-v1
 
@@ -134,7 +134,7 @@ export OPENREC_EVALUATION_WEB=http://127.0.0.1:12345
 export DEMO_EXPOSURE_MODE=viewport
 export REC_SERVER_JAVA_TOOL_OPTIONS="-XX:MaxGCPauseMillis=40 -Dcollector.fake-expose.enabled=false"
 
-./standalone/start.sh
+./deploy/start.sh standalone
 ./evaluation/run.sh standalone --split "$split" --output evaluation/.runtime/standalone
 ```
 
@@ -142,7 +142,7 @@ For Cluster, use the same environment variables and prepared split on the other 
 
 ```bash
 export OPENREC_REPLAY_RANK_MODEL=lr
-./cluster/start.sh
+./deploy/start.sh cluster
 rank=(--rank-server http://127.0.0.1:8123 --rank-model "$OPENREC_REPLAY_RANK_MODEL")
 ./evaluation/run.sh cluster "${rank[@]}" --split "$split" --output evaluation/.runtime/cluster
 ```
@@ -340,7 +340,7 @@ export OPENREC_MODEL_ROOT="$root/$day/models/$policy"
 export OPENREC_REPLAY_RANK_MODEL="$family"
 export DEMO_EXPOSURE_MODE=viewport
 export REC_SERVER_JAVA_TOOL_OPTIONS="-XX:MaxGCPauseMillis=40 -Dcollector.fake-expose.enabled=false"
-./cluster/start.sh
+./deploy/start.sh cluster
 ```
 
 Run the read-only parity check in a Python environment with the same rank-engine
@@ -349,7 +349,8 @@ It compares the Java-imported feature data with vectors rebuilt from historical
 CSVs. It never activates a model. Use the mapped Redis port of that deployment.
 
 ```bash
-REDIS_HOST=127.0.0.1 REDIS_PORT=6380 python3 ../rank-engine/verify_replay.py \
+PYTHONPATH="../rank-engine${PYTHONPATH:+:$PYTHONPATH}" REDIS_HOST=127.0.0.1 REDIS_PORT=6380 \
+    python3 -m core.server.verify_replay \
     --data "$split/train" --model-root "$OPENREC_MODEL_ROOT"
 ```
 
@@ -439,7 +440,7 @@ mkdir -p "$work/scores"
 Use the base bundle for startup and the same replay isolation and exposure
 settings as in [rolling evaluation](#rolling-event-time-evaluation).
 Keep the sampled bundles out of the bootstrap cache. Check them separately
-with `verify_replay.py`. Both objectives use the same serving tables and
+with `python3 -m core.server.verify_replay`. Both objectives use the same serving tables and
 feature sidecar. The training cutoff in the LightGBM manifest is the last
 fitting decision. The parent cutoff remains valid for the other rankers.
 

@@ -22,7 +22,7 @@ def verify_release_catalog_check():
     """Exercise the actual E2E assertion with current and mismatched catalogs."""
     from algorithm.feature.feature_catalog import FeatureCatalog
 
-    script = ROOT / "cluster/verify_rank_model.sh"
+    script = ROOT / "deploy/cluster/verify/rank_model.sh"
     match = re.search(
         r"python3 -c '([^']+)'\s+\"\$\{VERSION_ONE\}\"", script.read_text()
     )
@@ -69,9 +69,9 @@ def verify_release_catalog_check():
 
 
 def main():
-    from jobs.spark.runner import rank_command
+    from spark.runner import rank_command
 
-    dag_path = ROOT / "cluster/airflow/dags/openrec_rank_model.py"
+    dag_path = ROOT / "deploy/cluster/airflow/dags/openrec_rank_model.py"
     tree = ast.parse(dag_path.read_text())
     factory = next(
         node

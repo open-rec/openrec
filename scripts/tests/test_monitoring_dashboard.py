@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DASHBOARD = ROOT / "platform/monitoring/grafana/json/rec-server-api.json"
+DASHBOARD = ROOT / "deploy/platform/monitoring/grafana/json/rec-server-api.json"
 
 
 class MonitoringDashboardTest(unittest.TestCase):
@@ -54,3 +54,25 @@ class MonitoringDashboardTest(unittest.TestCase):
         self.assertIn("elasticsearch_jvm_memory_max_bytes", heap["expr"])
         self.assertEqual(heap["expr"].count('area="heap"'), 2)
         self.assertIn("> 0", heap["expr"])
+
+    def test_rank_quality_tracks_real_lookups_and_execution(self):
+        metrics = {
+            21: ("candidate_feature_hits_total", "batch_size_sum"),
+            22: ("source_user_feature_hits_total", "batch_size_count"),
+            23: ("all_candidates_missing_total",),
+            24: ("batch_size_bucket",),
+            25: ("prediction_seconds_bucket",),
+        }
+        for number, names in metrics.items():
+            panel = self.panels[number]
+            query = panel["targets"][0]["expr"]
+            self.assertIn("target_type,model_type", query)
+            for name in names:
+                self.assertIn("openrec_rank_" + name, query)
+            if number in (21, 22):
+                fields = panel["fieldConfig"]["defaults"]
+                self.assertEqual((fields["unit"], fields["min"], fields["max"]), ("percentunit", 0, 1))
+                self.assertIn("> 0", query)
+            if number in (24, 25):
+                self.assertIn("histogram_quantile(0.95", query)
+                self.assertIn("le,target_type,model_type", query)

@@ -8,7 +8,7 @@ python3 scripts/release/validate_distribution.py
 python3 scripts/release/organization.py --distribution
 python3 model/feature/catalog/validate_catalog.py
 python3 model/feature/catalog/publish_catalog.py --check
-python3 cluster/airflow/publish_catalog.py --check
+python3 deploy/cluster/airflow/publish_catalog.py --check
 
 mapfile -t shell_files < <(find . -type d \( -name .git -o -name .runtime -o -name target -o -name node_modules \
   -o -name __pycache__ -o -name build -o -name dist -o -name logs \) -prune \
@@ -36,9 +36,9 @@ for root, directories, files in os.walk("."):
             ast.parse(path.read_bytes(), filename=str(path))
 PYTHON
 
-docker compose -f standalone/docker-compose.yml config --quiet
-docker compose -f cluster/docker-compose.yml config --quiet
-python3 cluster/ha/compose.py config --quiet
+docker compose -f deploy/standalone/docker-compose.yml config --quiet
+docker compose -f deploy/cluster/docker-compose.yml config --quiet
+python3 deploy/cluster/ha/compose.py config --quiet
 
 generated_pattern='(^|/)(target|node_modules|__pycache__|\.pytest_cache|\.runtime)(/|$)|\.(class|iml|iws|pyc)$|(^|/)\.env$'
 if git ls-files | grep -Eq "${generated_pattern}"; then

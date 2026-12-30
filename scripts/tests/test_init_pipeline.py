@@ -57,19 +57,18 @@ class InitPipelineTest(unittest.TestCase):
                 inputs.inspect(root)
 
     def test_replay_settings_select_only_supported_families(self):
-        for family, extension in (("lr", "pth"), ("fm", "pth"), ("lightgbm", "txt"),
-                                  ("other", None)):
+        for family in ("", "lr", "fm", "lightgbm", "other"):
             env = dict(os.environ, WORKSPACE=str(WORKSPACE), OPENREC_REPLAY_EPOCH_SECONDS="1651680000",
                        OPENREC_REPLAY_RANK_MODEL=family)
             result = subprocess.run(["bash", "-eu", "-c", """
 source "$WORKSPACE/openrec/init/tools/init.sh"
 die() { echo "$*" >&2; return 1; }
 openrec_replay_settings
-echo "$OPENREC_BOOTSTRAP_FAMILY $OPENREC_BOOTSTRAP_EXTENSION $DEMO_EXPOSURE_MODE"
+echo "$OPENREC_REPLAY_RANK_MODEL $DEMO_EXPOSURE_MODE"
 """], env=env, capture_output=True, text=True)
-            if extension:
+            if family != "other":
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(result.stdout.strip(), f"{family} {extension} viewport")
+                self.assertEqual(result.stdout.strip(), f"{family or 'lr'} viewport")
             else:
                 self.assertNotEqual(result.returncode, 0)
 

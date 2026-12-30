@@ -79,19 +79,7 @@ public class FeedbackService {
         event.setDeviceId("openrec-web");
         event.setLogin(true);
 
-        EventReq req = new EventReq();
-        req.setCmd(PushCmd.INSERT);
-        req.setData(Collections.singletonList(event));
-
-        JsonRes<String> res;
-        try {
-            res = recClient.pushEvents(req);
-        } catch (RuntimeException e) {
-            log.warn("push {} failed: {}", type, e.getMessage());
-            return false;
-        }
-        if (res == null || res.getCode() != ProtoCode.SUCCESS) {
-            log.warn("push {} rejected: {}", type, res == null ? "no response" : res.getCode());
+        if (!push(type, List.of(event))) {
             return false;
         }
         log.info("pushed {} user={} item={} scene={}", type, userId, itemId, scene);
@@ -134,6 +122,14 @@ public class FeedbackService {
             events.add(event);
         }
 
+        if (!push(type, events)) {
+            return false;
+        }
+        log.info("pushed {} x{} user={} scene={}", type, events.size(), userId, scene);
+        return true;
+    }
+
+    private boolean push(String type, List<Event> events) {
         EventReq req = new EventReq();
         req.setCmd(PushCmd.INSERT);
         req.setData(events);
@@ -142,14 +138,17 @@ public class FeedbackService {
         try {
             res = recClient.pushEvents(req);
         } catch (RuntimeException e) {
-            log.warn("batch push {} failed: {}", type, e.getMessage());
+            log.warn("push {} x{} failed: {}", type, events.size(), e.getMessage());
             return false;
         }
-        if (res == null || res.getCode() != ProtoCode.SUCCESS) {
-            log.warn("batch push {} rejected: {}", type, res == null ? "no response" : res.getCode());
+        if (res == null) {
+            log.warn("push {} x{} returned no response", type, events.size());
             return false;
         }
-        log.info("pushed {} x{} user={} scene={}", type, events.size(), userId, scene);
+        if (res.getCode() != ProtoCode.SUCCESS || !res.isStatus()) {
+            log.warn("push {} x{} rejected code={} status={}", type, events.size(), res.getCode(), res.isStatus());
+            return false;
+        }
         return true;
     }
 

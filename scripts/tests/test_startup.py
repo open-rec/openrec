@@ -12,15 +12,48 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class StartupTest(unittest.TestCase):
+    def test_unified_launchers_resolve_outside_checkout_and_reject_invalid_options(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for command in ("start", "stop"):
+                entry = ROOT / "deploy" / f"{command}.sh"
+                self.assertTrue(os.access(entry, os.X_OK))
+                for mode in ("standalone", "cluster"):
+                    for option, expected in (("--help", 0), ("--invalid", 2)):
+                        with self.subTest(command=command, mode=mode, option=option):
+                            result = subprocess.run([entry, mode, option], cwd=tmp, text=True,
+                                                    capture_output=True, timeout=5)
+                            self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                for args in [[], ["unknown"], ["../cluster"]]:
+                    result = subprocess.run([entry, *args], cwd=tmp, text=True, capture_output=True, timeout=5)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("standalone|cluster", result.stderr)
+
+    def test_stop_ignores_recycled_web_pid(self):
+        with tempfile.TemporaryDirectory() as tmp, subprocess.Popen(["sleep", "15"]) as unrelated:
+            try:
+                pid_file = Path(tmp) / "web.pid"
+                pid_file.write_text(str(unrelated.pid))
+                result = subprocess.run(["bash", "-ec", 'source "$1"; openrec_stop_web', "test",
+                                         ROOT / "deploy/common/stop-web.sh"], cwd=tmp,
+                                        env=dict(os.environ, STATE_DIR=tmp, BUILD_DIR=tmp),
+                                        text=True, capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("stale", result.stderr)
+                self.assertFalse(pid_file.exists())
+                self.assertIsNone(unrelated.poll())
+            finally:
+                unrelated.terminate()
+
     def launch(self, containers="", listener="", fail_at="up", web_pid=None, locked=False,
                mode="cluster", extra=(), embedding=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "openrec"
-            launcher = root / mode
+            launcher = root / "deploy" / mode
             launcher.mkdir(parents=True)
-            shutil.copyfile(ROOT / mode / "start.sh", launcher / "start.sh")
+            shutil.copy2(ROOT / "deploy" / mode / "start.sh", launcher / "start.sh")
+            shutil.copy2(ROOT / "deploy/start.sh", root / "deploy/start.sh")
+            shutil.copytree(ROOT / "deploy/common", root / "deploy/common")
             (root / "scripts/lib").mkdir(parents=True)
-            shutil.copyfile(ROOT / "scripts/lib/startup.sh", root / "scripts/lib/startup.sh")
             if web_pid is not None:
                 (launcher / ".runtime").mkdir()
                 (launcher / ".runtime/web.pid").write_text(str(web_pid))
@@ -33,7 +66,7 @@ class StartupTest(unittest.TestCase):
 
             script("scripts/lib/java.sh", "openrec_setup_java() { JAVA=java; }")
             script("scripts/lib/maven-repository.sh", "openrec_setup_maven_repository() { :; }")
-            script("scripts/lib/local-source.sh",
+            script("deploy/common/local-source.sh",
                    'openrec_start_local_source() { echo "local $*" >> "$CALLS"; }')
             script("bin/mvn", 'echo "mvn $*" >> "$CALLS"')
             script("bin/rsync", "exit 0")
@@ -58,7 +91,7 @@ case "$1 $2" in
   "compose -f") if [[ "$4" == up ]]; then echo "apps $*" >> "$CALLS"; else echo diagnostics >> "$CALLS"; fi ;;
   *) echo diagnostics >> "$CALLS" ;;
 esac""")
-            script(mode + "/init.sh", """
+            script("deploy/" + mode + "/init.sh", """
 port_in_use() { [[ "$1" == "$LISTENER" ]]; }
 openrec_prepare_init() {
   smoke_user=user smoke_scene=scene smoke_item_query=item smoke_user_query=user
@@ -69,10 +102,10 @@ openrec_prepare_init() {
 wait_for_hiveserver2() { :; }
 openrec_initialize() { echo initialize >> "$CALLS"; }
 openrec_verify_custom_data() { echo "verify $*" >> "$CALLS"; }""")
-            script("platform/platform.sh", """
+            script("deploy/platform/platform.sh", """
 echo "$*" >> "$CALLS"
 [[ "$2" != "$FAIL_AT" ]] || exit 17""")
-            script("cluster/stop.sh", 'echo "stop$*" >> "$CALLS"')
+            script("deploy/cluster/stop.sh", 'echo "stop$*" >> "$CALLS"')
             calls = root / "calls"
             calls.touch()
             env = dict(PATH=f'{root / "bin"}:{os.environ["PATH"]}', CALLS=str(calls),
@@ -83,7 +116,7 @@ echo "$*" >> "$CALLS"
             try:
                 if locked:
                     fcntl.flock(fd, fcntl.LOCK_EX)
-                result = subprocess.run(["bash", mode + "/start.sh", *extra], cwd=root, env=env,
+                result = subprocess.run(["bash", "deploy/start.sh", mode, *extra], cwd=root, env=env,
                                         capture_output=True, text=True, timeout=10)
             finally:
                 os.close(fd)
@@ -103,8 +136,8 @@ echo "$*" >> "$CALLS"
 
     def test_conflict_does_not_touch_models_or_running_services(self):
         for project, owner, advice in [
-            ("openrec-cluster-apps", "Cluster", "cluster/stop.sh --keep-platform"),
-            ("openrec-standalone-apps", "Standalone", "standalone/stop.sh"),
+            ("openrec-cluster-apps", "Cluster", "deploy/stop.sh cluster --keep-platform"),
+            ("openrec-standalone-apps", "Standalone", "deploy/stop.sh standalone"),
             ("other-project", "container", "other-server"),
         ]:
             with self.subTest(project=project):

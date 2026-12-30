@@ -10,11 +10,11 @@ you select a different model directory.
 # Run from openrec/. Relative paths are resolved from the invoking directory.
 OPENREC_DATA_DIR=/absolute/path/to/my-data \
 OPENREC_MODEL_ROOT=/absolute/path/to/my-models \
-./standalone/start.sh
+./deploy/start.sh standalone
 
 OPENREC_DATA_DIR=/absolute/path/to/my-data \
 OPENREC_MODEL_ROOT=/absolute/path/to/my-models \
-./cluster/start.sh
+./deploy/start.sh cluster
 ```
 
 The input directory must contain `user.csv`, `item.csv`, and `event.csv`, with the
@@ -27,8 +27,8 @@ existing model quality gate. `OPENREC_DEFAULT_MIN_AUC` controls that gate (defau
 
 ## Responsibilities
 
-- `standalone/init.sh` owns standalone import and serving-store checks.
-- `cluster/init.sh` owns cluster import and serving-store checks.
+- `deploy/standalone/init.sh` owns standalone import and serving-store checks.
+- `deploy/cluster/init.sh` owns cluster import and serving-store checks.
 - `init/tools/init.sh` shares path resolution, preparation, and import primitives.
 - `init/tools/init-input.py` checks the raw input contract and selects warmup samples.
 - `init/tools/ensure-model-artifacts.sh` invokes rec-algorithm's artifact validator and
@@ -52,12 +52,28 @@ item/user LR, FM, and LightGBM artifacts from the raw data. Initial generation
 requires the training image and can take substantially longer than reuse.
 Standalone still bypasses online ranking even though it prepares the common bundle.
 
-Cluster mounts the selected model root into rank-engine. Persisted active-model
-state is namespaced by the bootstrap manifest hash, so a different bundle does not
+## Ranking model selection
+
+Cluster mounts `OPENREC_MODEL_ROOT` at `/bootstrap-models` and the rank-engine
+configuration at `/etc/rank-engine/models.yaml`, both read-only. The default file is
+`rank-engine/conf/models.yaml`. Set `RANK_MODEL_CONFIG` to an absolute host path
+to use a different file. Choose `lr`, `fm` or `lightgbm` independently under
+`item.type` and `user.type`. Standard bundle paths follow the selected family.
+The launcher forwards `ITEM_MODEL_TYPE` and `USER_MODEL_TYPE` overrides. Historical
+replay continues to select both targets with `OPENREC_REPLAY_RANK_MODEL`.
+
+The file sets startup defaults. A publication for one target leaves the other
+target independent. Check `model.type`, `user_model.type` and `model_runtime.source`
+in the rank-engine `/health` response after startup.
+
+The bootstrap manifest hash identifies the runtime namespace, so a different bundle does not
 restore a model published for the previous bundle. Releases within the same bundle
-continue to survive restarts. On the first startup after this change, the legacy
-unnamespaced `/models/active` state is not restored; the selected bootstrap LR models
-are used. Existing release artifacts are retained and can be published again.
+continue to survive restarts. If the PostgreSQL target has no publication, rank-engine
+can import its verified file record once from the matching bundle directory.
+Keep the resulting `item.migrated.json` and `user.migrated.json` archives with the
+volume to prevent an old publication from being imported again. The legacy
+unnamespaced `/models/active` state stays separate. An explicit `RANK_RUNTIME_NAMESPACE`
+skips local import. See [runtime storage](reliability.md#runtime-storage-and-startup).
 
 ## Verification and existing data
 

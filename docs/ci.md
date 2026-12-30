@@ -68,7 +68,7 @@ and Kafka are bypassed. Cluster ingestion smoke runs after recommendation smoke,
 
 ## Reproducing cluster CI locally
 
-CI runs `scripts/release/checkout-components.sh` followed by `cluster/start.sh`. The checkout pins
+CI runs `scripts/release/checkout-components.sh` followed by `deploy/start.sh cluster`. The checkout pins
 component sources to `release/openrec.json`; direct local startup builds whatever is in the
 workspace and does not change Git refs. Compare component commits and local modifications first.
 
@@ -95,6 +95,6 @@ warmup, verifies recommendations and sends a uniquely named user through Kafka/p
 Other lifecycle/rollback scripts are separate acceptance flows and are not all run by startup.
 
 On failure, inspect the matching run ID and task in Airflow. The startup error handler saves
-business-service, scheduler and processor logs under `cluster/.runtime/logs/` before
+business-service, scheduler and processor logs under `deploy/cluster/.runtime/logs/` before
 stopping services; CI also uploads `.runtime/`. Use request IDs to correlate debug diagnostics
 with `graph_trace`. These are application logs, not a guaranteed redacted export.

@@ -17,15 +17,12 @@ openrec_init_paths() {
 }
 
 openrec_replay_settings() {
-    OPENREC_BOOTSTRAP_FAMILY=lr
-    OPENREC_BOOTSTRAP_EXTENSION=pth
     if [[ -n "${OPENREC_REPLAY_EPOCH_SECONDS:-}" ]]; then
         [[ "${OPENREC_REPLAY_EPOCH_SECONDS}" =~ ^[1-9][0-9]{0,9}$ ]] \
             || { die "use positive Unix seconds for the replay cutoff"; return 1; }
-        OPENREC_BOOTSTRAP_FAMILY="${OPENREC_REPLAY_RANK_MODEL:-lr}"
-        case "${OPENREC_BOOTSTRAP_FAMILY}" in
-            lr|fm) ;;
-            lightgbm) OPENREC_BOOTSTRAP_EXTENSION=txt ;;
+        export OPENREC_REPLAY_RANK_MODEL="${OPENREC_REPLAY_RANK_MODEL:-lr}"
+        case "${OPENREC_REPLAY_RANK_MODEL}" in
+            lr|fm|lightgbm) ;;
             *) die "replay model must be lr, fm or lightgbm"; return 1 ;;
         esac
         export DEMO_EXPOSURE_MODE=viewport
@@ -33,7 +30,6 @@ openrec_replay_settings() {
         die "set OPENREC_REPLAY_EPOCH_SECONDS to select a replay model"
         return 1
     fi
-    export OPENREC_BOOTSTRAP_FAMILY OPENREC_BOOTSTRAP_EXTENSION
 }
 
 openrec_prepare_init() {
@@ -45,7 +41,7 @@ openrec_prepare_init() {
     # persisted model cannot silently override the bootstrap model.
     OPENREC_MODEL_STATE_DIR="/models/active/$(sha256sum "${OPENREC_MODEL_ROOT}/default.manifest.json" | cut -d ' ' -f 1)"
     if [[ -n "${OPENREC_REPLAY_EPOCH_SECONDS:-}" ]]; then
-        OPENREC_MODEL_STATE_DIR+="/replay-${OPENREC_BOOTSTRAP_FAMILY}"
+        OPENREC_MODEL_STATE_DIR+="/replay-${OPENREC_REPLAY_RANK_MODEL}"
     fi
     export OPENREC_MODEL_STATE_DIR
 }
@@ -60,7 +56,7 @@ openrec_import_data() {
         --min-auc "${OPENREC_DEFAULT_MIN_AUC:-0.70}" \
         || { die "input/model artifacts changed since preparation; restart initialization"; return 1; }
     note "Importing ${OPENREC_DATA_DIR} with artifacts from ${OPENREC_MODEL_ROOT}"
-    "${JAVA}" -cp "${BUILD_DIR}/openrec/init/target/rec-example-init-0.2.6-jar-with-dependencies.jar" \
+    "${JAVA}" -cp "${BUILD_DIR}/openrec/init/target/rec-example-init-0.2.7-jar-with-dependencies.jar" \
         com.openrec.example.InitServingData "${mode}" \
         127.0.0.1 6380 127.0.0.1 9200 elastic openrec-es-password \
         "${OPENREC_DATA_DIR}" "${OPENREC_MODEL_ROOT}"

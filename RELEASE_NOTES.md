@@ -1,52 +1,69 @@
-# OpenRec v0.2.6
+# OpenRec v0.2.7
 
-## Restore published configurations after restart
+## Edit and validate recommendation graphs
 
-Standalone now saves the serving runtime and console history in separate
-SQLite volumes. Both services recover their state after container recreation.
-Standalone keeps its direct Redis writes and Elasticsearch recall snapshots.
-It runs without Kafka and retains diagnostic A/B observations in memory.
+In the console, open **Online A/B experiments** and select an item or user
+Runtime. Add a recall component, give it a unique channel name and choose a
+compatible index. For example, use the I2I component twice to retrieve
+candidates from ItemCF and content similarity with separate budgets.
 
-## Run two application replicas in Cluster
+The editor uses the component contracts from rec-server. The server checks
+port names, types, dependencies and channel references before accepting a
+graph. An invalid graph or a failed publication probe leaves the previous
+graph in use. The console records catalog definitions and publication
+history in SQLite on Standalone and PostgreSQL on Cluster.
 
-Cluster stores runtime revisions, publication history and A/B configuration in
-a dedicated PostgreSQL database. The default starts one instance of each service.
-On a fresh deployment, set `OPENREC_HA=true` when running `./cluster/start.sh`
-to start two instances each of rec-server, rank-engine and rec-console. HAProxy
-routes requests on the usual ports. The rankers verify shared model releases
-and each server executes a local copy of its serving graph.
+## Run the same application on desktop and mobile
 
-An update with a stale generation returns HTTP 409. Check the latest state before
-retrying. The console shows how many recommendation instances have applied an
-experiment plan. Wait for all replicas before collecting a comparison. Each
-server keeps its own experiment outbox for delivery after a Kafka outage.
-Prometheus checks each replica separately.
+Both deployments now start from the distribution root with
+`./deploy/start.sh standalone` or `./deploy/start.sh cluster`. The responsive
+[Web Demo](https://github.com/open-rec/openrec/blob/v0.2.7/web/docs/usage.md)
+lets you switch users, inspect recommendations and send feedback on a phone
+or a desktop. Standalone uses the sample snapshots and runs without Kafka.
+Cluster adds streaming projections, offline workflows and online ranking.
 
-See [deployment and recovery](https://github.com/open-rec/openrec/blob/v0.2.6/docs/reliability.md)
-for application health checks, optional admission limits and recovery steps.
-A failed process can interrupt requests until the gateway detects it. This
-single-host example does not replicate the host, gateway or database.
+## Configure item and user ranking independently
+
+Rank-engine accepts explicit user or item candidates. Select models for
+each target in `conf/models.yaml` or with environment overrides. Both
+defaults are LR. Cluster uses PostgreSQL to share active revisions and
+shared storage for model files. A replica verifies an updated model before
+activation. Review the [synchronization rules](https://github.com/open-rec/rank-engine/blob/v0.2.7/docs/operations.md#replica-synchronization)
+before changing storage backends.
+
+Spark jobs and publishers now share the `spark` package. Java, Go and Python
+SDKs check response envelopes against common fixtures. The recommendation
+API, Kafka mutation envelope, feature catalog 19 and bootstrap build 21
+remain compatible.
+
+## Model security
+
+Load only trusted model artifacts and restrict write access to model storage
+and the management APIs. The [LightGBM advisory GHSA-fhjh-xqqj-cjf5](https://github.com/advisories/GHSA-fhjh-xqqj-cjf5)
+covers SHAP predictions on untrusted text models through LightGBM 4.7.0.
+The OpenRec scoring paths do not request SHAP contributions. The advisory
+listed no patched release at validation time.
 
 ## Upgrade and rollback
 
-1. Stop publishers, preserve reports and drain pending delivery. Back up
-   console state, model storage, overrides, persistent volumes and checkpoints.
-   Stop the previous deployment with its own stop script.
-2. In a clean v0.2.6 checkout, run `./scripts/release/checkout-components.sh`.
-   Rebuild the [pinned components](https://github.com/open-rec/openrec/blob/v0.2.6/release/COMPONENTS.md).
-   Keep the management token private and consistent. In Cluster set the
-   application database credentials before first startup.
-3. On a fresh metadata store, the console imports legacy JSON once. Mount the
-   authoritative data directory for this step. An empty server database starts
-   with packaged graphs. Restore and verify previous publications and live plans
-   before enabling traffic. Check item and user readiness, model revisions and
-   experiment delivery on each instance.
+1. Pause publishers and drain experiment outboxes. Back up database state,
+   models, checkpoints, deployment settings and input data. Stop v0.2.6
+   with the scripts from its own checkout. Preserve persistent volumes.
+2. Check out v0.2.7 in a fresh workspace, run
+   `./scripts/release/checkout-components.sh` and rebuild the
+   [pinned components](https://github.com/open-rec/openrec/blob/v0.2.7/release/COMPONENTS.md).
+   Replace the old launcher paths in automation. Keep the previous cluster
+   identity and credentials. OpenRec supplies `openrec-es` by default.
+3. Update all serving replicas before publishing a new topology. Preserve
+   the active model records during the first database synchronization.
+   Check both targets, active model revisions, experiment plans and
+   recommendation readiness before restoring traffic.
 
-For rollback, stop writers, preserve pending outboxes and restore the earlier
-checkout with its matching volumes, configuration and model artifacts. Recheck
-routing and readiness before reopening traffic. The old console cannot read the
-new SQL state directly.
+For rollback, pause writers and restore compatible graphs. Stop v0.2.7
+using `./deploy/stop.sh standalone --with-storage` or
+`./deploy/stop.sh cluster`. Restore the previous checkout with its matching
+component versions, volumes, metadata and model files. Verify the active
+graphs and both ranking targets before resuming traffic.
 
-The source and optional [CPU model bundle](https://github.com/open-rec/openrec/tree/v0.2.6/model)
-each have a SHA-256 checksum. See [validation](https://github.com/open-rec/openrec/blob/v0.2.6/release/VALIDATION.md)
-for the fault tests and the scope of the measurements.
+See the [validation record](https://github.com/open-rec/openrec/blob/v0.2.7/release/VALIDATION.md)
+and the [CPU model bundle guide](https://github.com/open-rec/openrec/tree/v0.2.7/model).

@@ -18,11 +18,11 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CLUSTER = {
-    "entity-delete": "verify_entity_delete.sh",
-    "feature-parity": "verify_feature_parity_e2e.sh",
-    "analytics": "verify_data_analytics.sh",
-    "daily-recall": "verify_daily_recall.sh",
-    "rank-model": "verify_rank_model.sh",
+    "entity-delete": "entity_delete.sh",
+    "feature-parity": "feature_parity.sh",
+    "analytics": "data_analytics.sh",
+    "daily-recall": "daily_recall.sh",
+    "rank-model": "rank_model.sh",
 }
 
 
@@ -46,11 +46,11 @@ def plan(args):
         cases.append(("preflight", [sys.executable, "-m", "openrec_test.preflight", *functional]))
     if getattr(args, "restart", False):
         cases.extend([
-            ("stop-standalone", ["bash", str(distribution / "standalone/stop.sh")]),
-            ("stop-cluster", ["bash", str(distribution / "cluster/stop.sh"), "--keep-platform"]),
+            ("stop-standalone", ["bash", str(distribution / "deploy/stop.sh"), "standalone"]),
+            ("stop-cluster", ["bash", str(distribution / "deploy/stop.sh"), "cluster", "--keep-platform"]),
         ])
     if args.start:
-        command = ["bash", str(distribution / f"{args.mode}/start.sh")]
+        command = ["bash", str(distribution / "deploy/start.sh"), args.mode]
         if not getattr(args, "build_images", False):
             command.append("--reuse-images")
         if args.local:
@@ -65,7 +65,7 @@ def plan(args):
             cases.append((name, [sys.executable, "-m", "pytest", *FUNCTIONAL[name],
                 "--mode", args.mode, "-v", "--tb=short"]))
         else:
-            cases.append((name, ["bash", str(distribution / "cluster" / CLUSTER[name])]))
+            cases.append((name, ["bash", str(distribution / "deploy/cluster/verify" / CLUSTER[name])]))
     return cases
 
 

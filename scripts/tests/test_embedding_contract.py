@@ -25,10 +25,10 @@ class EmbeddingContractTest(unittest.TestCase):
             compose = (ROOT / f'rec-server/docker-compose.{mode}.yml').read_text()
             self.assertIn('EMBEDDING_ENABLED: ${EMBEDDING_ENABLED:-false}', compose)
             self.assertIn('http://vllm:8000/v1/embeddings', compose)
-            startup = (ROOT / f'openrec/{mode}/start.sh').read_text()
-            shared = (ROOT / 'openrec/scripts/lib/startup.sh').read_text()
+            startup = (ROOT / f'openrec/deploy/{mode}/start.sh').read_text()
+            shared = (ROOT / 'openrec/deploy/common/startup.sh').read_text()
             self.assertIn('scripts/runtime/verify_embedding.py', shared)
-            self.assertIn('scripts/lib/startup.sh', startup)
+            self.assertIn('../common/startup.sh', startup)
             self.assertLess(startup.index('openrec_start_embedding'),
                             startup.index('openrec_initialize'))
 
